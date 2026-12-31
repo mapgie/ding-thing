@@ -44,11 +44,14 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border:0;border-radiu
 ul{list-style:none;margin:12px 0;padding:0}
 li{display:flex;gap:8px;margin-bottom:8px}
 li button:first-child{flex:1;text-align:left;background:var(--pale);border-color:var(--line);overflow-wrap:anywhere}
-#say{min-height:24px;margin:10px 0 0}
+#from{background:var(--pale);border:2px solid var(--line);border-radius:14px;padding:10px 14px;overflow-wrap:anywhere}
+#from:empty{display:none}
+#say{overflow-wrap:anywhere;min-height:24px;margin:10px 0 0}
 @media(prefers-reduced-motion:reduce){.dot.hit{animation:none;background:#fff}button:active:not(:disabled){transform:none}}
 </style></head><body><main>
 <h1>Ding maker</h1>
 <p>Tap a bar to add a strike. Drag it to move it.</p>
+<p id="from" role="status"></p>
 <div id="box"><div id="pad" role="group" aria-label="Strikes. Time runs left to right, higher notes are at the top."><div id="head"></div></div>
 <div class="under"><span>Start</span><span id="len"></span><span>1.6 seconds</span></div></div>
 <div class="row tools"><button id="play">Ding!</button><button id="rm" disabled>Remove strike</button><button id="undo" disabled>Undo</button><button id="clear">Clear</button><button id="rand">Surprise me</button></div>
@@ -57,8 +60,8 @@ li button:first-child{flex:1;text-align:left;background:var(--pale);border-color
 <h2>Your shelf</h2>
 <div class="row"><input id="name" maxlength="30" aria-label="Name for this ding" autocomplete="off"><button id="keep">Keep it</button></div>
 <ul id="shelf"></ul>
-<p id="none">Nothing here yet. Dings you keep stay in this browser only.</p>
-<div class="row"><button id="wav" hidden>Save as a sound file</button><button id="copy">Copy the recipe</button></div>
+<p id="none">Nothing here yet. Dings you keep stay in this browser only. To open one somewhere else, share its link.</p>
+<div class="row"><button id="share">Share a link</button><button id="wav" hidden>Save as a sound file</button><button id="copy">Copy the recipe</button></div>
 <p id="say" role="status"></p>
 </main>
 <script>
@@ -94,6 +97,23 @@ function wav(x,rate=RATE){
   s(0,'RIFF');b.setUint32(4,36+x.length*2,true);s(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);
   b.setUint32(24,rate,true);b.setUint32(28,rate*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);s(36,'data');b.setUint32(40,x.length*2,true);
   for(let i=0;i<x.length;i++)b.setInt16(44+i*2,Math.round(x[i]*32767),true);return b.buffer}
+// ---- share links: pure, also run by the tests ----
+// The whole ding sits after the # in the address, so it is never sent to the server. README.md describes the format.
+// The version comes last, so a link that was cut short has none and is refused.
+const LINK=1;
+function toLink(name,d){
+  const safe=encodeURIComponent(name.toWellFormed?.()??name).replace(/[!'()*_~]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase()),r=v=>+v.toFixed(3);
+  return `#ding=${safe}&hits=${d.hits.map(([t,n])=>Math.round(t*1000)+'-'+n).join('.')}&pitch=${r(d.pitch)}&soft=${r(d.soft)}&ring=${r(d.ring)}&clang=${r(d.clang)}&v=${LINK}`}
+// Gives null when there is no ding in the address, {bad} when there is one that can't be opened, or {name,d}.
+function fromLink(hash){
+  if(!hash.startsWith('#ding='))return null;
+  const q=new URLSearchParams(hash.slice(1)),v=parseInt(q.get('v'),10),hits=q.get('hits')||'',d={};
+  if(!(v>=1))return{bad:'broken'};
+  if(v>LINK)return{bad:'newer'};
+  if(!/^\d+-\d+(\.\d+-\d+)*$/.test(hits))return{bad:'broken'};
+  d.hits=hits.split('.').map(h=>{const[t,n]=h.split('-');return[t/1000,+n]});
+  for(const k of['pitch','soft','ring','clang']){const x=q.get(k);if(!x||!Number.isFinite(+x))return{bad:'broken'};d[k]=+x}
+  return{name:q.get('ding').trim().slice(0,30),d}}
 </script>
 <script>
 {
@@ -114,7 +134,7 @@ const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}
 const hot=window.claude?.hot,was=hot?.data;
 let d=clean(was?.d)||clean(read('ding.now'))||copy(PRE['Kitchen bell']);
 let shelf=(was?.shelf||read('ding.shelf')||[]);shelf=(Array.isArray(shelf)?shelf:[]).map(s=>({name:String(s?.name||'Ding').slice(0,30),d:clean(s?.d)})).filter(s=>s.d);
-let past=[],sel=-1,ctx,src,buf,turn=0,raf=0,timers=[];
+let past=[],sel=-1,linked=false,ctx,src,buf,turn=0,raf=0,timers=[];
 hot?.snapshot?.(()=>({d,shelf}));
 const say=t=>$('say').textContent=t;
 const note=n=>NOTES[n][0]+(NOTES[n][1]<72?4:NOTES[n][1]<84?5:6);
@@ -157,8 +177,16 @@ function play(){if(!d.hits.length)return;buf||=render(d);
     const step=()=>{const t=(performance.now()-t0)/1000;if(t>end||t>SPAN){h.style.display='none';return}h.style.left=xOf(t)+'px';raf=requestAnimationFrame(step)};step()})}
 const one=i=>sound(render({...d,hits:[[0,d.hits[i][1]]]}),()=>flash(i));
 function mark(){past.push(copy(d));if(past.length>60)past.shift()}
-function changed(){buf=null;write('ding.now',d);draw()}
+function changed(){buf=null;unlink();write('ding.now',d);draw()}
 function use(next){mark();d=copy(next);sel=-1;changed();play()}
+
+// An opened link stays in the address, and the ding saved in this browser stays as it was, until something is changed.
+function unlink(){if(!linked)return;linked=false;$('from').textContent='';try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
+function openLink(){const l=fromLink(location.hash);if(!l)return;
+  const next=l.d&&clean(l.d);linked=true;
+  if(!next){unlink();$('from').textContent=l.bad==='newer'?'That link was made by a newer version of this page. Reload the page, then open the link again.':'That link is incomplete, so the ding can’t be opened. Ask for it to be sent again.';return}
+  turn++;if(ctx)quiet();drag=null;const had=past.length||read('ding.now');if(had)mark();d=next;sel=-1;buf=null;$('name').value=l.name;draw();
+  $('from').textContent=(l.name?'“'+l.name+'”':'A ding')+' has arrived by link. Press Ding! to hear it, then change anything you like.'+(had?' Undo brings back the ding that was here before.':'')}
 
 let drag=null;const pad=$('pad');
 const at=e=>{const r=pad.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return{x,y,t:clamp((x-EDGE-8)/(wide()-8)*SPAN,0,SPAN),n:clamp(N-1-Math.floor(y/r.height*N),0,N-1)}};
@@ -192,10 +220,16 @@ $('rand').onclick=()=>{const R=Math.random,k=2+Math.floor(R()*4),gap=pick([.12,.
 $('pre').onclick=e=>{const b=e.target.closest('button');if(b)use(PRE[b.textContent])};
 $('name').value=pick(NAMES);
 $('keep').onclick=()=>{if(!d.hits.length)return say('Add a strike first.');const name=$('name').value.trim()||pick(NAMES);shelf.unshift({name,d:copy(d)});const ok=write('ding.shelf',shelf);shelfDraw();say(ok?name+' is on your shelf.':name+' is on your shelf, but this browser won’t remember it after you close the page.')};
-$('copy').onclick=async()=>{const r=JSON.stringify({name:$('name').value.trim(),...d,hits:d.hits.map(([t,n])=>[+t.toFixed(3),n])});try{await navigator.clipboard.writeText(r);say('Recipe copied.')}catch{say('Couldn’t copy. Here it is: '+r)}};
+$('copy').onclick=async()=>{const r=JSON.stringify({v:LINK,name:$('name').value.trim(),...d,hits:d.hits.map(([t,n])=>[+t.toFixed(3),n])});try{await navigator.clipboard.writeText(r);say('Recipe copied.')}catch{say('Couldn’t copy. Here it is: '+r)}};
+$('share').hidden=!!window.claude;                          // inside a claude.ai page the address isn't one other people can open
+$('share').onclick=async()=>{if(!d.hits.length)return say('Add a strike first.');
+  const name=$('name').value.trim(),url=location.href.split('#')[0]+toLink(name,d);
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:name||'Ding',url});return say('')}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);say('Link copied. Anyone who opens it can play and change their own copy.')}catch{say('Couldn’t copy. Here it is: '+url)}};
 (async()=>{const dl=await window.claude?.use?.('downloads');if(!dl)return;$('wav').hidden=false;
   $('wav').onclick=async()=>{if(!d.hits.length)return say('Add a strike first.');const f=($('name').value.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'ding')+'.wav';
     try{await dl.save({filename:f,data:new Blob([wav(render(d))],{type:'audio/wav'})});say(f+' saved.')}catch{say('The sound file wasn’t saved.')}}})().catch(()=>{});
 const ro=new ResizeObserver(draw);ro.observe(pad);draw();shelfDraw();
+if(!was)openLink();addEventListener('hashchange',openLink);
 }
 </script></body></html>
