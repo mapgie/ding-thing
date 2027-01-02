@@ -110,7 +110,7 @@ li button:first-child{flex:1;display:flex;justify-content:space-between;align-it
 #dlok{background:#b3202a;color:#fff}
 #allbox{display:flex;align-items:center;min-height:40px;cursor:pointer}.tick0{display:grid;place-items:center;flex:none;width:34px;min-height:44px;cursor:pointer}.tick0 input{width:20px;height:20px;margin:0;cursor:pointer}#allbox .dim{margin-left:4px}
 #ticked{flex-wrap:nowrap}#ticked button{padding-left:8px;padding-right:8px}#twin,#takeout{flex:1 1 auto}#bin{flex:none;width:48px}#bin svg{margin:0;width:22px;height:22px;vertical-align:middle}#laysay:empty{display:none}#laysay button{margin-left:8px}
-footer{margin-top:22px}#guide0 summary{min-height:44px;padding:10px 4px;cursor:pointer;font-weight:500;color:var(--dim)}#moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px 36px;padding:0 4px 12px}#moves h3{margin:8px 0 4px;font-size:16px}#moves dl{margin:0}#moves dl div{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}#moves dd{margin:0;color:var(--dim)}#keys{background:var(--card);border-radius:14px;box-shadow:0 1px 2px var(--shade),0 4px 14px var(--shade)}#keys summary{min-height:44px;padding:10px 14px;cursor:pointer;font-weight:500;border-radius:14px}#keys .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:2px 14px 12px}#keys p{padding:0 14px 14px}.wide{grid-column:1/-1}
+footer{margin-top:22px}#guide0 summary{min-height:44px;padding:10px 4px;cursor:pointer;font-weight:500;color:var(--dim)}#moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px 36px;padding:0 4px 12px}#moves h3{margin:8px 0 4px;font-size:16px}#moves dl{margin:0}#moves dl div{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}#moves dd{margin:0;color:var(--dim)}#caps{flex:1;min-width:0;text-align:center;font-size:15px;color:var(--dim)}.bar[data-key]::after{content:attr(data-key);margin:0 9px 0 auto;min-width:20px;padding:0 5px;border-radius:5px;background:#2a1848;color:#fff3cf;font-size:12px;line-height:17px;text-align:center}#keys{background:var(--card);border-radius:14px;box-shadow:0 1px 2px var(--shade),0 4px 14px var(--shade)}#keys summary{min-height:44px;padding:10px 14px;cursor:pointer;font-weight:500;border-radius:14px}#keys .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:2px 14px 12px}#keys p{padding:0 14px 14px}.wide{grid-column:1/-1}
 #fit{background:light-dark(#ffe3b3,#57401a);border-radius:14px;padding:12px 14px;display:grid;gap:8px}#fit button{background:light-dark(#ffffffb0,#ffffff1f)}
 #guide{border:2px solid var(--top)}:root #guide{border-color:light-dark(#ffd23f,#7a5fc0)}#guide .go{background:var(--ink);color:var(--on)}#guide p{max-width:60ch}.pips{display:flex;gap:4px}.pips i{flex:1;height:5px;border-radius:3px;background:var(--soft)}.pips .on{background:var(--ink)}
 @media(max-width:859px){#name,#lname{max-width:none}#guideme{order:9;margin:-6px auto -4px 0}}
@@ -146,7 +146,7 @@ dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
 <main class="in">
 <div class="side">
 <p id="from" role="status"></p>
-<div class="row"><div class="seg" id="modes" role="group" aria-label="Mode"><button data-mode="compose">Compose</button><button data-mode="playlist">Playlist</button></div><span style="flex:1"></span><button class="plain edit" id="reset">Reset</button></div>
+<div class="row"><div class="seg" id="modes" role="group" aria-label="Mode"><button data-mode="compose">Compose</button><button data-mode="playlist">Playlist</button></div><span id="caps" class="edit" role="status"></span><button class="plain edit" id="reset">Reset</button></div>
 <section class="card plist" aria-labelledby="ph"><div class="head"><h2 id="ph">Playlist</h2><span class="dim" id="total"></span></div><ol id="list"></ol><p id="empty" class="dim">Nothing here yet. Add dings from the lists below. They play one after another, each starting as the one before it ends, and you can use the same ding more than once.</p></section>
 <section id="guide" class="card" aria-labelledby="gh" hidden></section>
 <details id="keys" class="edit"><summary id="keysum"></summary><div class="grid"><label class="f">Scale<select id="scale"></select></label><label class="f">Starts on<select id="root"></select></label><label class="f wide">Each tap adds<select id="tap"></select></label><label class="f">Lowest key<select id="low"></select></label><label class="f">Octaves<select id="octs"><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div><p class="dim" id="rangeof"></p></details>
@@ -641,7 +641,15 @@ function keys(){
   if(drag||rec?.still)return;const k=keysOf(d,T()),key=k.join()+d.scale+d.root;if(key===seen.keys)return;seen.keys=key;K=k;const n=K.length;
   $('inner').style.height=n*24>$('scroll').clientHeight?n*24+'px':'100%';pad.querySelectorAll('.bar').forEach(b=>b.remove());
   K.forEach((m,i)=>{const b=document.createElement('div');b.className='bar'+(inScale(d,m)?'':' odd');b.id='bar'+m;b.textContent=PITCHES[m%12]+(n>12&&m%12===0?m/12-1:'');
-    const inset=i*5.4/n;b.style.cssText=`left:${inset}%;right:${inset}%;top:calc(${(n-1-i)*100/n}% + ${n>18?1:2}px);height:calc(${100/n}% - ${n>18?2:4}px);background-color:${HUES[m%12]}`;pad.insertBefore(b,$('lines'))})}
+    const inset=i*5.4/n;b.style.cssText=`left:${inset}%;right:${inset}%;top:calc(${(n-1-i)*100/n}% + ${n>18?1:2}px);height:calc(${100/n}% - ${n>18?2:4}px);background-color:${HUES[m%12]}`;pad.insertBefore(b,$('lines'))});lettered()}
+// With Caps Lock on, the letters are laid out like a piano, and play. They go by where a key is and not what is printed on it, so the shape holds on every keyboard.
+// A plays the C that puts the most of them on the keys on show. One with no key on show is silent.
+const PIANO={KeyA:0,KeyW:1,KeyS:2,KeyE:3,KeyD:4,KeyF:5,KeyT:6,KeyG:7,KeyY:8,KeyH:9,KeyU:10,KeyJ:11,KeyK:12};let caps=false,doh=60;
+function lettered(){let most=0;for(let c=24;c<=108;c+=12){const n=Object.values(PIANO).filter(x=>K.includes(c+x)).length;if(n>most){most=n;doh=c}}
+  pad.querySelectorAll('.bar').forEach(b=>delete b.dataset.key);if(caps)for(const k in PIANO){const b=$('bar'+(doh+PIANO[k]));if(b)b.dataset.key=k[3]}
+  $('caps').textContent=caps?'Caps Lock is on: letters play notes':''}
+const capsNow=e=>{const on=!!e.getModifierState?.('CapsLock');if(on!==caps){caps=on;lettered()}};
+for(const e of['keydown','keyup','pointerdown'])addEventListener(e,capsNow,true);
 // Scroll the keys so the layer's strikes are in view.
 // Arrows for when the keys don't all fit. They work while recording and playing too, and never touch a strike.
 const reach=()=>{const c=$('scroll'),more=c.scrollHeight>c.clientHeight+2;$('higher').hidden=$('lower').hidden=!more;$('higher').disabled=c.scrollTop<2;$('lower').disabled=c.scrollTop+c.clientHeight>c.scrollHeight-2};
@@ -800,7 +808,7 @@ function record(){
       const c=clicking&&ticks({...d,len:lead}),from=ctx.currentTime+.25;
       main=begin(back,null,from+lead);if(c)main.parts.push(source(c,from));rec.zero=performance.now()+(main.start-ctx.currentTime+late())*1000}
     else if(!d.bpm)d.len=2;
-    say((clicking?'One bar of clicks, then tap along.':others?'The other layers are starting. Tap along.':'Tap the keys, or slide across them. Recording starts when you do.')+(hand==='mouse'?' The number keys work too.':''));
+    say((clicking?'One bar of clicks, then tap along.':others?'The other layers are starting. Tap along.':'Tap the keys, or slide across them. Recording starts when you do.')+(hand==='mouse'?caps?' The letters and number keys work too.':' The number keys work too, or the letters with Caps Lock on.':''));
     draw();follow()})}
 const clock=at=>rec.zero==null?0:(at-rec.zero)/1000;
 function follow(){const step=()=>{if(!rec)return;const t=clock(performance.now());
@@ -962,6 +970,8 @@ pad.addEventListener('keydown',e=>{if(rec||locked()||sel<0||!e.target.classList.
   else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();remove();$('play').focus()}
   else if(e.key==='Enter'||e.key===' '){e.preventDefault();preview(h[1])}});
 addEventListener('keydown',e=>{
+  if(caps&&e.code in PIANO&&mode==='compose'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.matches?.('input[type=text],textarea')&&!document.querySelector('dialog[open]')){e.preventDefault();const n=doh+PIANO[e.code];
+    if(!e.repeat&&K.includes(n))rec?tap(n,e.timeStamp):preview(chord(d,tapAs,n),true);return}
   if(rec){const n=K[KEYS.indexOf(e.code)];if(n&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();tap(n,e.timeStamp)}else if(e.key==='Escape')finish();return}
   if(e.key===' '&&e.target===document.body){e.preventDefault();$('play').click()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&rec)finish()});
@@ -1000,7 +1010,7 @@ function told(text){binned=lpast.at(-1);const e=$('laysay');put(e,text);e.append
 const full0=n=>{$('laysay').textContent=`There’s no room for ${n>1?n+' more':'another'}: a ding can hold ${LAYERS} layers.`};
 $('arrange').onclick=()=>{arranging=!arranging;draw()};
 addEventListener('keydown',e=>{if(mode!=='compose'||rec||document.querySelector('dialog[open]'))return;
-  if(e.key.toLowerCase()==='e'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&!e.target.matches?.('input:not([type=checkbox],[type=range]),textarea,select')){e.preventDefault();$('arrange').onclick();$('lays').scrollIntoView({block:'nearest'});$('arrange').focus()}
+  if(!caps&&e.key?.toLowerCase()==='e'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&!e.target.matches?.('input:not([type=checkbox],[type=range]),textarea,select')){e.preventDefault();$('arrange').onclick();$('lays').scrollIntoView({block:'nearest'});$('arrange').focus()}
   else if(e.key==='Escape'&&arranging&&!e.target.matches?.('input[type=text]')&&!picks.size&&!selecting){arranging=false;draw()}});
 // Each copy goes right under its original, with its own name and colour.
 function twin(list){list=d.tracks.filter(t=>list.includes(t));if(rec||!list.length)return;if(d.tracks.length+list.length>LAYERS)return full0(list.length);seal();const made=[];
@@ -1107,7 +1117,8 @@ function hintDraw(){const alt=/Mac/.test(navigator.platform)?'Option':'Alt';
   const moves=hand==='touch'?{Layers:[['Tap','Choose it'],['Double tap its name','Rename it'],['Hold, then drag','Change the order'],['Swipe left','Delete it'],['Swipe right','Duplicate it'],['Tap its dot','Change its colour'],['Tap its ear','Mute it'],['Tap the pencil','Pick several at once']],
     Strikes:[['Tap the keys','Add one'],['Drag a strike','Move it'],['Press Select, then draw a box','Pick several to move, copy or remove'],['Slide on the note names','See higher or lower keys']]}
     :{Layers:[['Click','Choose it'],['Double-click its name, or F2','Rename it'],[`Drag, or ${alt} ↑ ↓`,'Change the order'],['Delete','Delete it'],[key+' D','Duplicate it'],['Click its dot','Change its colour'],['Click its ear','Mute it'],['E, and Esc to finish','Pick several at once']],
-    Strikes:[['Click the keys','Add one'],['Drag a strike, or arrow keys','Move it'],['Shift and drag','Pick several'],['Delete','Remove what’s picked'],[`${key} C, ${key} V`,'Copy and paste'],['Number keys','Play notes while recording']]};
+    Strikes:[['Click the keys','Add one'],['Drag a strike, or arrow keys','Move it'],['Shift and drag','Pick several'],['Delete','Remove what’s picked'],[`${key} C, ${key} V`,'Copy and paste'],['Number keys','Play notes while recording']],
+    'Caps Lock on':[['A S D F G H J K','Play C D E F G A B C'],['W E T Y U','Play the sharps'],['Several together','Play a chord'],['Caps Lock off','Letters are shortcuts again']]};
   $('movesum').textContent=hand==='touch'?'Touch controls':'Mouse and keyboard controls';
   $('moves').innerHTML=Object.entries(moves).map(([h,l])=>`<section><h3>${h}</h3><dl>${l.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>`).join('');
   $('hint').hidden=!!prefs.hints?.[hand];
