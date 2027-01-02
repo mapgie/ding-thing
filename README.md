@@ -19,7 +19,9 @@ A ding has a scale, which decides the keys on show. Changing it mutes strikes th
 
 Changing the **BPM** speeds the whole ding up or down. **Only move the beat**, offered right after, puts the strikes back where they were and keeps the new beat, for lining the beat up with something you recorded freely.
 
-The Octave setting moves a layer by whole octaves, so it stays in its scale, and the arrows beside it move every note by a step. Dings made when pitch went by semitones still sound as they did, and the page offers to move their strikes to the keys they sound like.
+Every layer follows the ding's scale unless it is given its own in **Keys**. There its notes can also move by steps of the scale, or by semitones with the key going along, and it can sound an octave higher or lower. Layers from when pitch went by semitones still sound as they did, and the page offers to move their strikes to the keys they sound like, in their own key or fitted to the ding's.
+
+The keys are locked while a ding plays. **Unlock**, under them, lets strikes be added, moved and removed as it plays, and every visit starts locked. While an instrument is being made, its layer plays it. It isn't part of the ding, its files or its links until it is saved.
 
 Moving a sound's sliders marks it "(unsaved)". **Save this sound** keeps it under its own name in **My sounds**, next to made instruments, with its pitch, softness, ring length, clang and strum. Volume belongs to the layer. The list stays in the browser, each ding carries the sounds it uses, and My sounds can export one or all of them to a file and import them again.
 
@@ -59,6 +61,7 @@ Everything else goes out as version 3, or as version 4 if the ding plays more th
 | `pitch` | Semitones added to every note, -12 to 12 |
 | `soft`, `ring`, `clang`, `vol` | 0 to 1 |
 | `mute` | 1 if the layer is muted |
+| `key` | The layer's own scale and root, such as `pent6`, or empty when it follows the ding. Only there, on every layer, when a layer has one. |
 | `part`, `layer`, `color` | The layer's job, its name, and its colour. The first two can be empty. |
 | `strum` | 1 if notes placed together are strummed |
 | `low`, `octs` | The layer's lowest key and its range in octaves |

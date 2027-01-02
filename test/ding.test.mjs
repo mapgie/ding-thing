@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 
 // The first script in the page is pure, so it can run here as it is.
 const page=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs,trueKeys,stepAll,inScale}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs,trueKeys,stepAll,inScale}')();
+const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs,trueKeys,stepAll,inScale,transpose,ownKeys,keyed}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs,trueKeys,stepAll,inScale,transpose,ownKeys,keyed}')();
 
 const BELL={hits:[[0,5],[.15,5],[.55,5],[.7,5]],pitch:0,soft:.5,ring:.5,clang:.5};
 const SPOON={hits:[[0,8],[.3,11],[.6,11],[1.2,11],[1.5,9]],pitch:-2,soft:.610450006673149,ring:.4759812336395395,clang:.1};
@@ -204,4 +204,13 @@ test('moving every note goes by steps of the scale, or not at all',()=>{
   const p=clean({len:2,bpm:120,beats:4,scale:'major',root:0,tracks:[{...BELL,pitch:0,hits:[[0,64],[.5,71]]}]}),t=p.tracks[0];
   assert.ok(stepAll(p,t,1));assert.deepEqual(t.hits.map(h=>h[1]),[65,72]);assert.ok(stepAll(p,t,-1));assert.deepEqual(t.hits.map(h=>h[1]),[64,71]);
   t.hits[0][1]=28;assert.equal(stepAll(p,t,-1),false);assert.equal(t.hits[1][1],71);
+});
+
+test('a layer can have its own key, and it travels',()=>{
+  const p=clean({len:2,bpm:120,beats:4,scale:'pent',root:3,tracks:[{...BELL,pitch:3,hits:[[0,63],[.5,64,'pent0'],[1,67]]},{...BELL,pitch:0,hits:[[0,63]]}]}),t=p.tracks[0],before=mix(p);
+  assert.ok(ownKeys(p,t));assert.deepEqual([t.scale,t.root,t.pitch],['pent',6,0]);assert.deepEqual(t.hits,[[0,66],[.5,67,'pent3'],[1,70]]);assert.deepEqual(mix(p),before);
+  assert.equal(p.tracks[1].scale,undefined);assert.match(toLink('x',p),/&key=pent6&.*&key=&v=5$/);assert.deepEqual(fromLink(toLink('x',p)).d,p);assert.deepEqual(clean(JSON.parse(JSON.stringify(p))),p);
+  assert.equal(fromLink(toLink('x',p).replace('pent6','nope6')).bad,'broken');assert.ok(keysOf(p,t).includes(78)&&!keysOf(p,p.tracks[1]).includes(78));
+  const hits=JSON.stringify(t.hits),was={scale:p.scale,root:p.root};p.scale='minor';p.root=0;refit(p,was);assert.equal(JSON.stringify(t.hits),hits);
+  const q=clean({scale:'major',root:0,tracks:[{...BELL,hits:[[0,64]]}]});transpose(q,q.tracks[0],1);assert.equal(q.tracks[0].root,1);transpose(q,q.tracks[0],-1);assert.equal(q.tracks[0].scale,undefined);
 });
