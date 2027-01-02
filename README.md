@@ -4,11 +4,10 @@ A tool for designing short notification sounds.
 
 It is one page, `index.html`, with no build step. Dings you save stay in your browser.
 
-- **Ding** mode is for a quick sound: place strikes on the keys, pick a sound, shape it.
-- **Compose** mode adds recording at the speed you tap, up to 6 layers, loops, BPM and bars, and a metronome. Sliding across the keys records each one as it is reached. A ding plays once, a chosen number of times, or until it is stopped. A layer can repeat inside the ding, so a one-bar rhythm can sit under a four-bar melody. Only its first time round is stored, so the repeats follow every change. Layers can be reordered, renamed, and copied into a new ding. Taps are never moved to fit the beat. The metronome only sounds while recording.
+- **Compose** is for making a ding: place strikes on the keys, pick a sound and shape it, or record at the speed you tap. It has up to 6 layers, loops, BPM and bars, and a metronome. Sliding across the keys records each one as it is reached. A ding plays once, a chosen number of times, or until it is stopped. A layer can repeat inside the ding, so a one-bar rhythm can sit under a four-bar melody. Only its first time round is stored, so the repeats follow every change. Layers can be reordered, renamed, duplicated, and copied into a new ding. Strikes can be selected together to move, copy, paste or remove them. They move by steps of the scale, and paste goes in whole bars after the original. Taps are never moved to fit the beat. The metronome only sounds while recording.
 - **Playlist** mode plays saved dings one after another, up to 40, each starting exactly where the one before ends. A ding set to play more than once does so there too, and one that keeps going until it is stopped plays once. It exports as one sound file, or as a file that Import can read back. Playlists have no share link, because it would be too long.
 
-Ding and Compose work on the same ding. In Compose, "Build a song step by step" leads from a first beat to a verse, a chorus and a playlist.
+"Build a song step by step" leads from a first beat to a verse, a chorus and a playlist.
 
 A ding has a scale, which decides the keys on show. Changing it mutes strikes that no longer fit, and they come back if the scale does. They can also be shifted to the closest notes that fit. Each layer has its own key range, and changing it asks first if any strikes would fall outside it. None of this deletes a strike.
 
