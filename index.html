@@ -781,7 +781,10 @@ function newLayer(job){const j=JOBS[job],used=d.tracks.map(t=>t.kind),kind=[...p
 $('add').onchange=()=>{const job=$('add').value;$('add').value='';if(!job)return;mark();newLayer(job);changed(true);aim();say(`${nameOf(T(),cur)} added, with the ${called(T())} sound. Press Record to play it over the others, or place strikes on the keys.`)};
 $('lay').onchange=()=>{const v=$('lay').value.trim(),t=T();mark();t.name=v===(JOBS[t.part]?.[0]||'Layer '+(cur+1))?'':v;changed(true);$('lay').value=nameOf(t,cur)};
 $('colors').onclick=e=>{const i=[...$('colors').children].indexOf(e.target);if(i<0)return;mark();T().color=i;changed(true)};
-let takes=0;const pattern=()=>{mark();T().hits=starter(T().part,d,guide?.turn||0,takes++);sel=-1;changed(true);aim();play()};
+let takes=0;const pattern=()=>{mark();const take=T().hits.length||!takes?takes++:takes-1;T().hits=starter(T().part,d,guide?.turn||0,take);sel=-1;changed(true);aim();play()};
+// Empties one layer in the guide, after trying an example. Asking for a pattern again gives the same example back.
+function ownIt(i){stop();mark();cur=i;T().hits=[];sel=-1;changed(true);aim();const at=past.length;$('gh')?.focus({preventScroll:true});
+  say(`The ${nameOf(T(),cur).toLowerCase()} is empty and keeps its sound. Press Record to tap your own, or place strikes on the keys.`,'Bring it back',()=>{if(past.length===at&&!rec)$('undo').onclick();else say('You’ve changed things since, so use Undo to step back to it.')})}
 $('fill').onclick=()=>{takes=0;pattern();say('That’s a starting point. Press Stop, then move, add or remove strikes to make it yours.')};
 
 // ---- keys: scale, range and chords ----
@@ -808,7 +811,7 @@ function go(n){
   if(mode!=='compose'){mode='compose'}
   if(JOBSTEP[step]){if(before==='chorus'||before==='verse')verse()&&open!==guide.verse&&load(verse(),guide.verse,guide.verse);const i=d.tracks.findIndex(t=>t.part===step);if(i>=0)cur=i;else if(d.tracks.length<LAYERS)newLayer(step);changed();aim()}
   if(step==='verse'&&verse()&&open!==guide.verse)load(verse(),guide.verse,guide.verse);
-  if(step==='chorus'){if(chorus())load(chorus(),guide.chorus,guide.chorus);else{const next=copy(d);for(const t of next.tracks)if(t.part==='melody')t.hits=[];load(next,free('Chorus'));if(!d.tracks.some(t=>t.part==='melody'))newLayer('melody');cur=Math.max(0,d.tracks.findIndex(t=>t.part==='melody'));takes=1;changed(true)}}
+  if(step==='chorus'){if(chorus())load(chorus(),guide.chorus,guide.chorus);else{const next=copy(d);for(const t of next.tracks)if(t.part==='melody')t.hits=[];load(next,free('Chorus'));if(!d.tracks.some(t=>t.part==='melody'))newLayer('melody');cur=Math.max(0,d.tracks.findIndex(t=>t.part==='melody'));takes=2;changed(true)}}
   say('');draw();$('guide').querySelector('h2')?.focus({preventScroll:true});$('guide').scrollIntoView({block:'nearest'})}
 function begin0(bpm,moody){mark(true);d=clean({bpm,beats:4,len:16*60/bpm,loop:true,scale:moody?'minpent':'pent',root:moody?9:0,tracks:[{...JOBS.rhythm[1],hits:[],part:'rhythm'}]});cur=0;sel=-1;open=null;$('name').value='Verse';guide={step:0,turn:Math.floor(Math.random()*3)};stop();changed(true);go(1)}
 function guideDraw(){
@@ -823,11 +826,11 @@ function guideDraw(){
       const s=document.createElement('select');s.id='mood';s.setAttribute('aria-label','Mood');s.append(opt('bright','Bright'),opt('moody','Moody'));s.style.width='auto';row.append(s);for(const k in TEMPO)add(k,()=>begin0(TEMPO[k],s.value==='moody'),k==='Steady');can=false}
     else if(JOBSTEP[step]){[h.textContent,p.textContent]=JOBSTEP[step];
       if(!mine){p.textContent+=' You’re on another layer at the moment.';add('Go to the '+step+' layer',()=>go(guide.step),true)}
-      else{add(full?'Try another pattern':'Give me a pattern',pattern,!full);p.textContent+=full?' Press Stop to move strikes around, or Record to play your own.':' Press Record and tap it in, place strikes on the keys, or start from a pattern.'}
+      else{add(full?'Try another pattern':'Give me a pattern',pattern,!full);if(full)add('Clear and make my own',()=>ownIt(cur));p.textContent+=full?' Press Stop to move strikes around, or clear it and make your own.':' Press Record and tap it in, place strikes on the keys, or start from a pattern.'}
       if(!full)next='Skip'}
     else if(step==='verse'){h.textContent='That’s your verse';p.textContent='Listen to it loop. If a layer is too loud, turn it down with Volume. When you’re happy, save it.';add(verse()?'Save changes':'Save as the verse',()=>{if(saveAs('verse','Verse'))go(guide.step+1)},true);next=verse()?'Next':'';}
     else if(step==='chorus'){h.textContent='Write a chorus';p.textContent='The rhythm, bass and chords carry on from your verse, and the melody is empty. Make this one bigger: higher notes, longer notes, or an idea that repeats.'+(chor?'':' Record it, place it, or start from a pattern.');
-      const i=d.tracks.findIndex(t=>t.part==='melody');if(i>=0)add(chor?'Try another pattern':'Give me a pattern',()=>{cur=i;pattern()},!chor);if(chor)add(chorus()?'Save changes':'Save as the chorus',()=>{if(saveAs('chorus','Chorus'))go(guide.step+1)},true);next=chorus()?'Next':'Skip'}
+      const i=d.tracks.findIndex(t=>t.part==='melody');if(i>=0)add(chor?'Try another pattern':'Give me a pattern',()=>{cur=i;pattern()},!chor);if(chor)add('Clear and make my own',()=>ownIt(i));if(chor)add(chorus()?'Save changes':'Save as the chorus',()=>{if(saveAs('chorus','Chorus'))go(guide.step+1)},true);next=chorus()?'Next':'Skip'}
     else{h.textContent=mode==='playlist'&&guide.made?'You’ve made a song':'Put it together';next='';
       if(mode==='playlist'&&guide.made){p.textContent='Press Play to hear it from the top. Move sections with the arrows, tap a saved ding to use it again, and export the whole thing from the File menu.';add('Finish',()=>{guide=null;keepGuide();draw()},true)}
       else{p.textContent='A song is sections in an order. This makes a playlist: an intro with just the rhythm and bass, then verse, chorus, verse, chorus. It replaces the playlist you have now, and you can bring that one back.';add('Build my song',assemble,true).disabled=!verse()}}
