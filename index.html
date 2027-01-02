@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Ding maker</title>
-<meta name="claude:search" content="A toy for making notification dings, like a small sound designer or bell synthesiser. Tap a colourful toy xylophone to place strikes, drag them to change note and timing, and use sliders for pitch, harshness, ring length and clang. Dings can be kept on a shelf in the browser, saved as a WAV sound file or copied as a recipe.">
+<meta name="claude:search" content="A toy for making notification dings, like a small sound designer or bell synthesiser. Tap a colourful toy xylophone to place strikes, drag them to change note and timing, pick a sound such as bell, glass, pluck or beep, and use sliders for pitch, harshness, ring length and clang. Dings can be kept on a shelf in the browser, saved as a WAV sound file or copied as a recipe.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
 <style>
@@ -18,6 +18,9 @@ button{min-height:46px;padding:8px 16px;border:2px solid var(--ink);border-radiu
 button:disabled{opacity:.45;cursor:default}
 button:active:not(:disabled){transform:translateY(2px)}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+#kinds button{padding:8px 0}
+[aria-pressed=true]{background:var(--ink);color:var(--on)}
 #play{background:var(--ink);color:var(--on);font-size:22px;font-weight:600;flex:1 1 100%;min-height:58px;border-radius:29px}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .row button{flex:1 1 auto}
@@ -54,7 +57,8 @@ li button:first-child{flex:1;text-align:left;background:var(--pale);border-color
 <p id="from" role="status"></p>
 <div id="box"><div id="pad" role="group" aria-label="Strikes. Time runs left to right, higher notes are at the top."><div id="head"></div></div>
 <div class="under"><span>Start</span><span id="len"></span><span>1.6 seconds</span></div></div>
-<div class="row tools"><button id="play">Ding!</button><button id="rm" disabled>Remove strike</button><button id="undo" disabled>Undo</button><button id="clear">Clear</button><button id="rand">Surprise me</button></div>
+<div class="row tools"><button id="play">Ding!</button><button id="rm" disabled>Remove strike</button><button id="undo" disabled>Undo</button><button id="clear">Clear strikes</button><button id="rand">Surprise me</button><button id="reset">Reset</button></div>
+<h2 id="kindh">Sound</h2><div class="row" id="kinds" role="group" aria-labelledby="kindh"></div>
 <div id="sliders"></div>
 <h2>Start from</h2><div class="row" id="pre"></div>
 <h2>Your shelf</h2>
@@ -68,23 +72,63 @@ li button:first-child{flex:1;text-align:left;background:var(--pale);border-color
 // ---- sound: pure, also run by the tests ----
 const SPAN=1.6,RATE=44100,MAX=16;
 const NOTES=[['E',64],['G',67],['A',69],['C',72],['D',74],['E',76],['G',79],['A',81],['C',84],['D',86],['E',88],['G',91]];
-// Partials: [times the note, loudness, how fast it fades]
-const PARTS=[[1,1,5],[2,.5,7],[2.76,.35,10],[5.4,.2,16],[8.93,.12,24]];
-function strike(freq,d,rate){
-  const mult=Math.pow(4,1-2*d.ring),n=Math.ceil(7/(5*mult)*rate),out=new Float32Array(n),att=.0006*Math.pow(30,d.soft)*rate;
-  PARTS.forEach(([ratio,amp,fade],i)=>{
-    let a=amp*Math.pow(2,(.5-d.soft)*3*i);
-    if(i>1)a*=i===4?Math.max(0,d.clang*2-1):d.clang*2;
+// Every sound takes a note's frequency and the sliders, and gives back one strike. Nothing in here is random, so a ding always sounds the same.
+// Partials: [times the note, loudness, how fast it fades, how clangy it has to be: 0 always there, 1 comes in with clang, 2 only in the top half]
+const MARIMBA=[[1,1,5,0],[2,.5,7,0],[2.76,.35,10,1],[5.4,.2,16,1],[8.93,.12,24,2]];
+const BELL=[[.5,.35,3,0],[1,.7,5,0],[1.19,.55,5,0],[1.5,.25,7,0],[2,1,5,0],[2.008,.45,5,0],[2.74,.4,9,1],[3.01,.3,9,1],[4.1,.3,13,1],[5.43,.25,18,2]];
+const GLASS=[[2,1,3.5,0],[2.007,.5,3.5,0],[4.64,.3,7,0],[8.5,.3,11,1],[13.26,.2,16,2]];
+const KNOCK=[[.5,1,34,0],[.79,.7,42,0],[1.16,.5,55,0],[2.33,.5,40,1],[3.9,.4,36,2]];
+const longer=d=>Math.pow(4,d.ring*2-1);                        // the ring slider: a quarter as long to four times as long
+// Things that are hit: a stack of fading partials. Reach is how strongly softness tilts the high ones.
+function strike(parts,reach=12){return(freq,d,rate)=>{
+  const mult=Math.pow(4,1-2*d.ring),n=Math.ceil(7/(Math.min(...parts.map(p=>p[2]))*mult)*rate),out=new Float32Array(n);
+  parts.forEach(([ratio,amp,fade,need],i)=>{
+    let a=amp*Math.pow(2,(.5-d.soft)*reach*i/(parts.length-1));
+    if(need)a*=need===2?Math.max(0,d.clang*2-1):d.clang*2;
     const f=freq*ratio;if(a<.002||f>rate*.45)return;
     const w=2*Math.PI*f/rate,g=Math.exp(-fade*mult/rate),c=2*g*Math.cos(w),g2=g*g,m=Math.min(n,Math.ceil(7/(fade*mult)*rate));
     let y2=0,y1=a*g*Math.sin(w);
     for(let k=1;k<m;k++){out[k]+=y1;const y=c*y1-g2*y2;y2=y1;y1=y}
   });
+  return ends(out,.0006*Math.pow(30,d.soft)*rate,rate)}}
+// Ease in over att samples and fade the last 20 ms, so nothing clicks.
+function ends(out,att,rate){
+  const n=out.length;
   for(let k=0;k<att*6&&k<n;k++)out[k]*=1-Math.exp(-k/att);
   const f=Math.min(n,Math.round(rate*.02));for(let k=0;k<f;k++)out[n-1-k]*=k/f;
   return out}
+// Things that aren't hit: work out each sample from the time in seconds.
+function shape(seconds,att,rate,at){
+  const out=new Float32Array(Math.ceil(seconds*rate));for(let k=0;k<out.length;k++)out[k]=at(k/rate,k);
+  return ends(out,att*rate,rate)}
+function hiss(){let s=12345;return()=>(s=(s*1103515245+12345)%2147483648)/1073741824-1}
+const TAU=2*Math.PI;
+// A string has a whole ladder of harmonics. Clang stretches the ladder, as in a stiff wire.
+const pluck=(freq,d,rate)=>strike(Array.from({length:20},(_,i)=>{const k=i+1,b=d.clang*d.clang*.012;
+  return[k*Math.sqrt((1+b*k*k)/(1+b)),Math.abs(Math.sin(Math.PI*k*.18))/k,3.5+k*1.1,0]}),7)(freq,d,rate);
+// A held square wave, as in a microwave or an old game. Clang adds a second tone that doesn't agree with it.
+function beep(freq,d,rate){
+  const tone=(f,t)=>{let y=0;for(let k=1;k<12&&f*k<rate*.45;k+=2)y+=Math.sin(TAU*f*k*t)/Math.pow(k,1+d.soft*2);return y};
+  return shape(.16*longer(d),.0005+.006*d.soft,rate,t=>tone(freq,t)+(d.clang>.01?d.clang*.8*tone(freq*1.414,t):0))}
+// A drip: the note slides up as it fades.
+function bubble(freq,d,rate){
+  const fade=11/longer(d),slide=fade*1.6;let p=0;
+  return shape(7/fade,.001+.008*d.soft,rate,t=>{p+=TAU*freq*(1.3-.9*Math.exp(-slide*t))/rate;
+    return Math.exp(-fade*t)*(Math.sin(p)+(1-d.soft)*.5*Math.sin(2*p)+d.clang*.5*Math.sin(2.76*p)*Math.exp(-fade*t))})}
+// Blown, with breath and a wobble. Clang is the pea rattling inside.
+function whistle(freq,d,rate){
+  const long=.3*longer(d),h=hiss();let p=0,lp=0;
+  return shape(long,.006+.02*d.soft,rate,t=>{p+=TAU*freq*(1+.008*Math.sin(TAU*5.5*t)*Math.min(1,t*5)+.03*d.clang*Math.sin(TAU*34*t))/rate;lp+=.35*(h()-lp);
+    return Math.min(1,(long-t)/(long*.3))*(1-d.clang*.45*(1+Math.sin(TAU*34*t)))*(Math.sin(p)+(1-d.soft)*(.4*Math.sin(2*p)+.2*Math.sin(3*p))+(.06+.16*(1-d.soft))*lp)})}
+// Knuckles on a door: a thud with a burst of noise on the front.
+function knock(freq,d,rate){
+  const out=strike(KNOCK,5)(freq,d,rate),h=hiss(),dull=.08+.6*(1-d.soft)**2,len=Math.min(out.length,Math.round(rate*.04));let lp=0;
+  for(let k=0;k<len;k++){lp+=dull*(h()-lp);out[k]+=1.6*lp*Math.exp(-k/rate*140)*Math.min(1,k/(rate*.0008))*(1-k/len)}
+  return out}
+// The names on the left go into links, so they can't change. Dings from before there was a choice are marimba.
+const KINDS={bell:['Bell',strike(BELL)],glass:['Glass',strike(GLASS,8)],pluck:['Pluck',pluck],beep:['Beep',beep],bubble:['Bubble',bubble],whistle:['Whistle',whistle],knock:['Knock',knock],marimba:['Marimba',strike(MARIMBA)]};
 function render(d,rate=RATE){
-  const made={},hits=d.hits.map(([t,n])=>[Math.round(t*rate),made[n]??=strike(440*Math.pow(2,(NOTES[n][1]-69+d.pitch)/12),d,rate)]);
+  const made={},one=KINDS[d.kind||'marimba'][1],hits=d.hits.map(([t,n])=>[Math.round(t*rate),made[n]??=one(440*Math.pow(2,(NOTES[n][1]-69+d.pitch)/12),d,rate)]);
   const out=new Float32Array(Math.max(1,...hits.map(([s,b])=>s+b.length)));
   for(const[s,b]of hits)for(let k=0;k<b.length;k++)out[s+k]+=b[k];
   const level=to=>{let p=0;for(const x of out)p=Math.max(p,Math.abs(x));if(p)for(let k=0;k<out.length;k++)out[k]*=to/p};
@@ -100,10 +144,11 @@ function wav(x,rate=RATE){
 // ---- share links: pure, also run by the tests ----
 // The whole ding sits after the # in the address, so it is never sent to the server. README.md describes the format.
 // The version comes last, so a link that was cut short has none and is refused.
-const LINK=1;
+// Version 2 added the kind of sound. A marimba ding still goes out as version 1, which says all there is to say about it.
+const LINK=2,needs=d=>(d.kind||'marimba')==='marimba'?1:2;
 function toLink(name,d){
   const safe=encodeURIComponent(name.toWellFormed?.()??name).replace(/[!'()*_~]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase()),r=v=>+v.toFixed(3);
-  return `#ding=${safe}&hits=${d.hits.map(([t,n])=>Math.round(t*1000)+'-'+n).join('.')}&pitch=${r(d.pitch)}&soft=${r(d.soft)}&ring=${r(d.ring)}&clang=${r(d.clang)}&v=${LINK}`}
+  return `#ding=${safe}&hits=${d.hits.map(([t,n])=>Math.round(t*1000)+'-'+n).join('.')}&pitch=${r(d.pitch)}&soft=${r(d.soft)}&ring=${r(d.ring)}&clang=${r(d.clang)}${needs(d)>1?'&kind='+d.kind:''}&v=${needs(d)}`}
 // Gives null when there is no ding in the address, {bad} when there is one that can't be opened, or {name,d}.
 function fromLink(hash){
   if(!hash.startsWith('#ding='))return null;
@@ -113,23 +158,24 @@ function fromLink(hash){
   if(!/^\d+-\d+(\.\d+-\d+)*$/.test(hits))return{bad:'broken'};
   d.hits=hits.split('.').map(h=>{const[t,n]=h.split('-');return[t/1000,+n]});
   for(const k of['pitch','soft','ring','clang']){const x=q.get(k);if(!x||!Number.isFinite(+x))return{bad:'broken'};d[k]=+x}
+  if(v>1){const k=q.get('kind');if(!Object.hasOwn(KINDS,k))return{bad:'broken'};d.kind=k}
   return{name:q.get('ding').trim().slice(0,30),d}}
 </script>
 <script>
 {
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const PRE={
- 'Kitchen bell':{hits:[[0,5],[.15,5],[.55,5],[.7,5]],pitch:0,soft:.5,ring:.5,clang:.5},
- 'Doorbell':{hits:[[0,8],[.5,5]],pitch:-3,soft:.75,ring:.7,clang:.2},
- 'Microwave':{hits:[[0,10],[.45,10],[.9,10]],pitch:5,soft:.15,ring:.1,clang:.05},
- 'Raindrops':{hits:[[0,10],[.2,7],[.33,9],[.6,5],[.95,11]],pitch:5,soft:.9,ring:.3,clang:.3},
- 'Ta-da':{hits:[[0,3],[.13,5],[.26,6],[.42,8],[.42,5]],pitch:0,soft:.55,ring:.65,clang:.35},
- 'Grumpy clock':{hits:[[0,0],[.6,0]],pitch:-9,soft:.3,ring:.8,clang:1}};
+ 'Kitchen bell':{kind:'bell',hits:[[0,5],[.15,5],[.55,5],[.7,5]],pitch:0,soft:.5,ring:.5,clang:.5},
+ 'Doorbell':{kind:'bell',hits:[[0,8],[.5,5]],pitch:-3,soft:.75,ring:.7,clang:.2},
+ 'Microwave':{kind:'beep',hits:[[0,10],[.45,10],[.9,10]],pitch:5,soft:.15,ring:.1,clang:.05},
+ 'Raindrops':{kind:'bubble',hits:[[0,10],[.2,7],[.33,9],[.6,5],[.95,11]],pitch:5,soft:.9,ring:.3,clang:.3},
+ 'Ta-da':{kind:'pluck',hits:[[0,3],[.13,5],[.26,6],[.42,8],[.42,5]],pitch:0,soft:.55,ring:.65,clang:.35},
+ 'Grumpy clock':{kind:'bell',hits:[[0,0],[.6,0]],pitch:-9,soft:.3,ring:.8,clang:1}};
 const SL=[['pitch','Low','High',-12,12,1,'Pitch'],['soft','Harsh','Soft',0,1,.01,'Softness'],['ring','Short','Long ring',0,1,.01,'Ring length'],['clang','Pure','Clangy',0,1,.01,'Clang']];
 const HUES=['#ff7468','#ffa24d','#ffe05c','#4fd6a8','#6cc0ff'],N=NOTES.length;
 const NAMES=['Pocket bell','Toast is up','Small triumph','Polite cough','Spoon on glass','Oven gossip','Bright idea','Tea time','Lost marble','Good news'];
 const pick=a=>a[Math.floor(Math.random()*a.length)],copy=o=>JSON.parse(JSON.stringify(o));
-const clean=o=>{try{const h=o.hits.map(([t,n])=>[clamp(+t||0,0,SPAN),clamp(Math.round(+n)||0,0,N-1)]).slice(0,MAX),r={hits:h};for(const[k,,,a,b]of SL)r[k]=Number.isFinite(+o[k])?clamp(+o[k],a,b):PRE['Kitchen bell'][k];return r}catch{return null}};
+const clean=o=>{try{const h=o.hits.map(([t,n])=>[clamp(+t||0,0,SPAN),clamp(Math.round(+n)||0,0,N-1)]).slice(0,MAX),r={kind:Object.hasOwn(KINDS,o.kind)?o.kind:'marimba',hits:h};for(const[k,,,a,b]of SL)r[k]=Number.isFinite(+o[k])?clamp(+o[k],a,b):PRE['Kitchen bell'][k];return r}catch{return null}};
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const hot=window.claude?.hot,was=hot?.data;
 let d=clean(was?.d)||clean(read('ding.now'))||copy(PRE['Kitchen bell']);
@@ -140,6 +186,7 @@ const say=t=>$('say').textContent=t;
 const note=n=>NOTES[n][0]+(NOTES[n][1]<72?4:NOTES[n][1]<84?5:6);
 
 $('sliders').innerHTML=SL.map(([k,a,b,lo,hi,st,name])=>`<label class="s"><span><span>${a}</span><span>${b}</span></span><input type="range" id="${k}" min="${lo}" max="${hi}" step="${st}" aria-label="${name}, ${a.toLowerCase()} to ${b.toLowerCase()}"></label>`).join('');
+$('kinds').innerHTML=Object.keys(KINDS).map(k=>`<button data-kind="${k}">${KINDS[k][0]}</button>`).join('');
 $('pre').innerHTML=Object.keys(PRE).map(k=>`<button>${k}</button>`).join('');
 for(let i=0;i<N;i++){const b=document.createElement('div');b.className='bar';b.id='bar'+i;b.textContent=NOTES[i][0];
   const inset=i*.45;b.style.cssText=`left:${inset}%;right:${inset}%;top:calc(${(N-1-i)*100/N}% + 2px);height:calc(${100/N}% - 4px);background:${HUES[i%5]}`;$('pad').insertBefore(b,$('head'))}
@@ -152,6 +199,7 @@ function draw(){
   while(dots.length>d.hits.length)dots.pop().remove();
   d.hits.forEach(([t,n],i)=>{const b=dots[i];b.style.left=xOf(t)+'px';b.style.top=yOf(n)+'px';b.classList.toggle('sel',i===sel);b.setAttribute('aria-label',`Strike ${i+1}: ${note(n)} at ${t.toFixed(2)} seconds. Arrow keys move it, Delete removes it.`)});
   for(const[k]of SL)$(k).value=d[k];
+  for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.kind===d.kind);
   $('rm').disabled=sel<0;$('clear').disabled=!d.hits.length;$('undo').disabled=!past.length;$('play').disabled=!d.hits.length;
   $('len').textContent=d.hits.length===1?'1 strike':d.hits.length+' strikes'}
 function shelfDraw(){
@@ -213,14 +261,18 @@ for(const[k]of SL){let from=null;const s=$(k);
   s.addEventListener('change',()=>{if(from)past.push(from);from=null;d[k]=+s.value;changed();play()})}
 $('play').onclick=play;$('rm').onclick=remove;
 $('clear').onclick=()=>{mark();d.hits=[];sel=-1;turn++;quiet();changed()};
-$('undo').onclick=()=>{if(!past.length)return;d=past.pop();sel=-1;changed();play()};
+$('undo').onclick=()=>{if(!past.length)return;const{name,...was}=past.pop();d=was;if(name!=null)$('name').value=name;sel=-1;changed();play()};
+// Back to how the page first opens. The shelf stays as it is, and Undo brings back the ding and its name.
+$('reset').onclick=()=>{const name=$('name').value;use(PRE['Kitchen bell']);past.at(-1).name=name;$('name').value=pick(NAMES);say('Back to the start. Your shelf is untouched, and Undo brings your ding back.')};
+$('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.kind!==d.kind){mark();d.kind=b.dataset.kind;changed()}
+  d.hits.length?play():sound(render({...d,hits:[[0,5]]}))};
 $('rand').onclick=()=>{const R=Math.random,k=2+Math.floor(R()*4),gap=pick([.12,.16,.22,.3]);let t=0,n=3+Math.floor(R()*7);const hits=[];
   for(let i=0;i<k;i++){hits.push([Math.min(SPAN,t),n]);t+=gap*pick([1,1,2]);n=clamp(n+pick([-3,-2,-1,1,2,3]),0,N-1)}
-  use({hits,pitch:Math.round(R()*14-7),soft:.25+R()*.7,ring:.15+R()*.7,clang:R()*.9});$('name').value=pick(NAMES)};
+  use({kind:pick(Object.keys(KINDS)),hits,pitch:Math.round(R()*14-7),soft:.25+R()*.7,ring:.15+R()*.7,clang:R()*.9});$('name').value=pick(NAMES)};
 $('pre').onclick=e=>{const b=e.target.closest('button');if(b)use(PRE[b.textContent])};
 $('name').value=pick(NAMES);
 $('keep').onclick=()=>{if(!d.hits.length)return say('Add a strike first.');const name=$('name').value.trim()||pick(NAMES);shelf.unshift({name,d:copy(d)});const ok=write('ding.shelf',shelf);shelfDraw();say(ok?name+' is on your shelf.':name+' is on your shelf, but this browser won’t remember it after you close the page.')};
-$('copy').onclick=async()=>{const r=JSON.stringify({v:LINK,name:$('name').value.trim(),...d,hits:d.hits.map(([t,n])=>[+t.toFixed(3),n])});try{await navigator.clipboard.writeText(r);say('Recipe copied.')}catch{say('Couldn’t copy. Here it is: '+r)}};
+$('copy').onclick=async()=>{const r=JSON.stringify({v:needs(d),name:$('name').value.trim(),...d,hits:d.hits.map(([t,n])=>[+t.toFixed(3),n])});try{await navigator.clipboard.writeText(r);say('Recipe copied.')}catch{say('Couldn’t copy. Here it is: '+r)}};
 $('share').hidden=!!window.claude;                          // inside a claude.ai page the address isn't one other people can open
 $('share').onclick=async()=>{if(!d.hits.length)return say('Add a strike first.');
   const name=$('name').value.trim(),url=location.href.split('#')[0]+toLink(name,d);
