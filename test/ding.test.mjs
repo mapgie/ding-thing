@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 
 // The first script in the page is pure, so it can run here as it is.
 const page=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs}')();
+const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs,trueKeys,stepAll,inScale}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs,trueKeys,stepAll,inScale}')();
 
 const BELL={hits:[[0,5],[.15,5],[.55,5],[.7,5]],pitch:0,soft:.5,ring:.5,clang:.5};
 const SPOON={hits:[[0,8],[.3,11],[.6,11],[1.2,11],[1.5,9]],pitch:-2,soft:.610450006673149,ring:.4759812336395395,clang:.1};
@@ -181,3 +181,15 @@ test('groups travel in links and files, stay together, and dings without them go
   assert.equal(names(four('A','','A','B')),'L0,L2,L1,L3');assert.equal(names(four('','','','')),'L0,L1,L2,L3');
   assert.ok(!('group' in BAND.tracks[0]));assert.doesNotMatch(toLink('Band',BAND),/group/);assert.deepEqual(mix(p),mix(four('','','','')));
   assert.equal(fromLink(link.replace('&group=','&grope=')).bad,'broken')});
+
+test('a layer pitched off its keys can show its real notes and sound the same',()=>{
+  const p=clean({len:2,bpm:120,beats:4,scale:'major',root:0,tracks:[{...BELL,pitch:5,hits:[[0,60],[.5,64],[1,67]]}]}),before=mix(p);
+  assert.equal(trueKeys(p,p.tracks[0]),0);assert.deepEqual(p.tracks[0].hits,[[0,65],[.5,69],[1,72]]);assert.equal(p.tracks[0].pitch,0);assert.deepEqual(mix(p),before);
+  const q=clean({len:2,bpm:120,beats:4,scale:'major',root:0,tracks:[{...BELL,pitch:3,hits:[[0,60],[.5,64]]}]});
+  assert.equal(trueKeys(q,q.tracks[0]),1);assert.ok(q.tracks[0].hits.every(h=>inScale(q,h[1])));
+});
+test('moving every note goes by steps of the scale, or not at all',()=>{
+  const p=clean({len:2,bpm:120,beats:4,scale:'major',root:0,tracks:[{...BELL,pitch:0,hits:[[0,64],[.5,71]]}]}),t=p.tracks[0];
+  assert.ok(stepAll(p,t,1));assert.deepEqual(t.hits.map(h=>h[1]),[65,72]);assert.ok(stepAll(p,t,-1));assert.deepEqual(t.hits.map(h=>h[1]),[64,71]);
+  t.hits[0][1]=28;assert.equal(stepAll(p,t,-1),false);assert.equal(t.hits[1][1],71);
+});

@@ -86,8 +86,8 @@ main{display:grid;gap:18px 24px;grid-template-columns:minmax(0,1fr)}
 #grid{position:relative;aspect-ratio:1;border-radius:14px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;background:linear-gradient(var(--line) 1px,#0000 1px) 0 -1px/100% 25%,linear-gradient(90deg,var(--line) 1px,#0000 1px) -1px 0/25% 100%,var(--soft)}
 #marks span{position:absolute;transform:translate(-50%,50%);white-space:nowrap;font-size:13px;color:var(--ink);opacity:.8;pointer-events:none}
 #spot{position:absolute;width:32px;height:32px;min-height:0;padding:0;margin:0 0 -16px -16px;border-radius:50%;background:var(--rec);border:3px solid var(--card);box-shadow:0 0 0 2px var(--ink);touch-action:none}#spot:active{transform:none}
-.go{background:var(--ink);color:var(--on)}#unsaved button,#maker,#mysounds{flex:1 1 auto}#snsave,#snlist{display:grid;gap:12px}#sounds{max-height:45vh;overflow:auto}#sounds li button:first-child{flex:1;text-align:left}#snsay:empty{display:none}
-#mk{margin:12px 0;padding:12px 0 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}#mk h3{margin:0;font-size:17px}#mk form{display:grid;gap:10px}#mk #gridbox{max-width:380px}#pick1{flex-wrap:nowrap}@media(max-width:400px){#pick1{flex-wrap:wrap}#pick1 select{flex:1 0 100%}}#maker,#mkedit{flex:none;min-width:46px;padding:0 11px}#maker{font-size:20px}#mkedit svg{margin:0;width:20px;height:20px;vertical-align:middle}
+.go{background:var(--ink);color:var(--on)}#unsaved button{flex:1 1 auto}#snsave,#snlist{display:grid;gap:12px}#sounds{max-height:45vh;overflow:auto}#sounds li button:first-child{flex:1;text-align:left}#snsay:empty{display:none}
+#mk{margin:12px 0;padding:12px 0 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}#mk h3{margin:0;font-size:17px}#mk form{display:grid;gap:10px}#mk #gridbox{max-width:380px}#pick1{flex-wrap:nowrap}#mkedit,#mysounds{flex:none;min-width:46px;padding:0 11px}#mkedit svg,#mysounds svg{margin:0;width:20px;height:20px;vertical-align:middle}
 #beat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 ul,ol{list-style:none;margin:0;padding:0}ol:empty,ul:empty{display:none}
 li{display:flex;align-items:center;border-top:1px solid var(--line)}
@@ -101,13 +101,13 @@ li button:first-child{flex:1;display:flex;justify-content:space-between;align-it
 #hint{display:flex;align-items:center;gap:8px;margin:8px 0;padding:8px 6px 8px 12px;border-radius:12px;background:var(--soft);font-size:15px}#hintsay{flex:1;white-space:pre-line}#hintno{flex:none}
 @media(prefers-reduced-motion:reduce){#layers.sort li:not(.lift){transition:none}}
 #layers .mute{width:44px;padding:0;flex:none}#layers .mute svg{margin:0;width:22px;height:22px;vertical-align:middle}#layers .mute[aria-pressed=true]{background:none;color:var(--rec)}
-#layers .sw,#colors button{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--edge);margin-right:9px;vertical-align:-1px}
+#layers .sw,#pots button{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--edge);margin-right:9px;vertical-align:-1px}
 #layers .face{background:var(--c);color:var(--on-c);border:2px solid var(--c)}#layers .face small{color:inherit}#layers .face .strip{background:#ffffff38}#layers .hue .sw{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #1f1038}#layers .face :focus-visible{outline-color:currentColor;outline-offset:-4px}#layers .face .grip{color:inherit;background:none}#layers .face .mute{background:none}#layers .face [aria-pressed=true]{background:none}
 #layers li:is(.on,.lift) .face{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--ink)}#layers li+li{margin-top:8px}
 #layers li.off:not(.group) .face{background:var(--card);color:var(--ink);border-style:dashed}#layers li.off:not(.group) .face :is(small,.grip){color:var(--dim)}#layers li.off .strip{opacity:.5;background:var(--soft)}#layers li.off :focus-visible{outline-color:var(--edge)}
-#layers .group .face{background:var(--soft);color:var(--ink);border-color:var(--soft)}#layers .group .face :is(small,.grip){color:var(--dim)}#layers .group .face :focus-visible{outline-color:var(--edge)}#layers li.kid{margin-left:18px}#layers li.kid::before{content:'';position:absolute;left:-11px;top:-8px;bottom:0;width:3px;background:var(--line)}#ticked button{flex:1 1 auto;white-space:nowrap}@media(max-width:360px){#colors button{width:23px;height:23px}}#layers .fold{flex:none;width:36px;padding:0;background:none}.fold svg{margin:0;width:20px;height:20px;vertical-align:middle}.chips{display:flex;gap:5px;margin-top:4px}.chips i{width:22px;height:8px;border-radius:4px;background:var(--c);box-shadow:0 0 0 1px var(--edge)}.chips .off{background:none}
+#layers .group .face{background:var(--soft);color:var(--ink);border-color:var(--soft)}#layers .group .face :is(small,.grip){color:var(--dim)}#layers .group .face :focus-visible{outline-color:var(--edge)}#layers li.kid{margin-left:18px}#layers li.kid::before{content:'';position:absolute;left:-11px;top:-8px;bottom:0;width:3px;background:var(--line)}#ticked button{flex:1 1 auto;white-space:nowrap}@media(max-width:360px){#pots button{width:24px;height:24px}}#layers .fold{flex:none;width:36px;padding:0;background:none}.fold svg{margin:0;width:20px;height:20px;vertical-align:middle}.chips{display:flex;gap:5px;margin-top:4px}.chips i{width:22px;height:8px;border-radius:4px;background:var(--c);box-shadow:0 0 0 1px var(--edge)}.chips .off{background:none}
 .tag{display:inline-block;padding:0 7px;border-radius:7px;background:var(--soft);color:var(--ink);font-weight:500;overflow-wrap:anywhere}.tag i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px var(--ink);margin-right:5px}
-#lays{position:relative}#colors{position:absolute;z-index:6;left:14px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(344px,calc(100% - 28px));justify-items:center;padding:6px 4px;border-radius:14px;background:var(--card);border:1px solid var(--edge);box-shadow:0 2px 6px var(--shade),0 8px 30px var(--shade)}#layers li .hue{flex:none;display:grid;place-items:center;width:36px;min-height:44px;padding:0;background:none}#layers .hue .sw{margin:0;width:18px;height:18px}.arranging .hue{pointer-events:none}#colors button{width:28px;height:28px;min-height:0;padding:0;margin:8px 0}#colors .check{grid-column:1/-1;justify-self:start;margin:4px 0 0;padding:0 8px;font-size:15px}#colors [aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--ink)}
+#lays{position:relative}#pots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));justify-items:center}#colors{position:absolute;z-index:6;left:14px;display:grid;gap:4px;width:min(344px,calc(100% - 28px));padding:8px;border-radius:14px;background:var(--card);border:1px solid var(--edge);box-shadow:0 2px 6px var(--shade),0 8px 30px var(--shade)}#layers li .hue{flex:none;display:grid;place-items:center;width:36px;min-height:44px;padding:0;background:none}#layers .hue .sw{margin:0;width:18px;height:18px}.arranging .hue{pointer-events:none}#pots button{width:28px;height:28px;min-height:0;padding:0;margin:8px 0}#colors [aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--ink)}
 #adder{display:flex;border-radius:12px;background:var(--soft);overflow:hidden}#adder:focus-within{overflow:visible}#plus{width:48px;padding:0;font-size:24px;line-height:1;background:none}#add{width:40px;padding:0;color:#0000;background-color:#0000;border-color:#0000;border-left-color:var(--edge);border-radius:0 12px 12px 0;background-position:calc(50% - 3px) 55%,calc(50% + 3px) 55%}#add option{color:CanvasText;background:Canvas}
 #arrange,#layundo{min-width:46px;padding:0 11px}#layundo svg,#arrange svg{margin:0;width:20px;height:20px;vertical-align:middle}#arrange[aria-pressed=true]{background:var(--ink);color:var(--on)}#lays:not(.arranging) :is(#allbox,#ticked,.tick0,.grip),.arranging :is(#rep,#hint,#fill,.mute){display:none!important}.arranging #layers [aria-pressed=true]{background:none}
 .face{display:flex;align-items:center;flex:1;min-width:0;border-radius:10px}#layers li{touch-action:pan-y}#layers .swiped{overflow:hidden}#layers .swiped .face{background:var(--card);position:relative;z-index:1}#layers .act{position:absolute;top:0;bottom:0;width:72px;padding:0;border-radius:10px;color:#fff}#layers .act svg{margin:0;width:24px;height:24px;vertical-align:middle}#layers .del{right:0;background:#b3202a}#layers .dup{left:0;background:#0b6b45}#layers.slide .face{transition:transform .16s}@media(prefers-reduced-motion:reduce){#layers.slide .face{transition:none}}
@@ -125,7 +125,7 @@ footer{margin-top:22px}#guide0 summary{min-height:44px;padding:10px 4px;cursor:p
 .seg button{padding:6px 11px}.edit.plain{padding:6px 8px}
 .x{width:44px;flex:none;font-size:20px;line-height:1}
 #fav{width:48px;padding:0;flex:none}#fav svg{margin:0;width:24px;height:24px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8}#fav[aria-pressed=true] svg{fill:#ffc61a}
-#tone summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:500}#moved{margin-left:10px;padding:2px 9px;border-radius:9px;background:var(--soft);font-weight:500}
+#tone summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:500}#moved{padding:3px 10px;border-radius:6px;background:#ffd23f;color:#1d1729;font-size:15px;font-weight:650;box-shadow:0 0 0 1px var(--edge)}#unsaved #back{flex:0 1 auto}
 #sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px}
 .s.compose{grid-column:1/-1}
 .s span{display:flex;justify-content:space-between;font-size:15px}.s output{color:var(--dim)}
@@ -195,7 +195,6 @@ dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
  #layers li.kid{margin-left:16px}#layers li.kid::before{left:-10px;top:-3px;width:1px;background:var(--edge)}
  .chips i{box-shadow:none;height:4px;border-radius:0}
  #adder{border-radius:var(--r)}#add{border-left-color:var(--line);border-radius:0 var(--r) var(--r) 0}
- #moved{background:none;padding:0;color:var(--dim)}
  input[type=range]::-webkit-slider-runnable-track{height:3px}
  input[type=range]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-7.5px;border:0;box-shadow:none}
  footer{margin-top:10px}#guide0 summary{padding:10px 16px}
@@ -256,6 +255,34 @@ dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
  main>.side:not(#panel){margin:0;padding:4px 20px 18px;border-radius:0 0 10px 10px}
  header .in{padding-left:36px}
  #panel{padding-top:20px}}}
+/* ---- reach: things every theme needs. --kk is a line that shows up on that theme's keys ---- */
+:root[data-look]{--kk:#2a1848}:root[data-look=flat]{--kk:var(--ink)}:root[data-look=studio]{--kk:#fff}
+.check input{flex:none}.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#colors .seg{gap:0;border-bottom:1px solid var(--line)}#colors .seg button{flex:1;border:0;background:none}#colors .seg [aria-selected=true]{color:var(--ink);font-weight:650}#colors .seg [aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--ink)}
+#layers .face button:hover:not(:disabled){background:none}
+:root[data-look] #pad :focus-visible{outline:3px solid var(--kk)}
+:root[data-look] .dot.off{opacity:1;background:#0000;border:2px dashed var(--kk);box-shadow:none}:root[data-look] .ghost.off{opacity:.6}
+#addat{position:absolute;z-index:2;width:30px;height:30px;min-height:0;margin:-15px 0 0 -15px;padding:0;border:0;border-radius:50%;background:#ffffff70;opacity:0;pointer-events:none}#addat::before,#addat::after{content:"";position:absolute;background:var(--kk);left:14px;top:5px;width:2px;height:20px}#addat::after{left:5px;top:14px;width:20px;height:2px}#addat:focus{opacity:1}
+#pastall{position:absolute;z-index:3;left:8px;top:8px;background:#fff;color:#2a1848;opacity:0;pointer-events:none}#pastall:focus{opacity:1}
+#nudge{display:inline-flex;gap:4px;flex:none}#nudge button{flex:none}#acts #nudge button{min-width:44px;min-height:44px;padding:0;font-size:18px}#shove0{min-height:44px}#acts #shove0[aria-expanded=true]{outline:2px solid currentColor;outline-offset:-2px}#ticked :is(#upone,#downone){flex:none;width:44px;padding:0;font-size:18px}
+/* Shapes with colours: a family of colours is a shape, hollow when light and dotted when deep */
+.marks :is(.ghost,.rep,.sw,#pots button,.tag i,.chips i){background:var(--m) center/contain no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.marks #pad .ghost{width:14px;height:14px;margin:-7px 0 0 -7px;opacity:1}.marks #pad .rep{width:16px;height:16px}.marks #pad .full .ghost,.marks .full .ghost{width:12px;height:12px;margin:-6px 0 0 -6px}
+.marks #pad .dot:not(.off){background:var(--m) center/contain no-repeat;border:0;border-radius:0;box-shadow:none}.marks .full .dot{width:18px;height:18px;margin:-9px 0 0 -9px}
+.marks #pad .dot.sel{background:var(--m) center/66% no-repeat,#fff;border:2px solid #2a1848;border-radius:50%;outline:2px solid var(--kk)}
+.marks #layers .hue .sw{width:22px;height:22px}.marks .tag i{width:14px;height:14px;vertical-align:-2px}.marks #layers .chips i{width:16px;height:16px}
+.marks #pots [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.marks #layers li:not(.group,.off) .face{background:linear-gradient(var(--c),var(--c)) left/calc(100% - 20px) 100% no-repeat,var(--m) right center/20px 20px repeat-y var(--c);padding-right:22px}
+/* Larger targets */
+.big button:where(:not(.dot,#spot,#addat,#bpmwhat)),.big :is(select,input[type=text],input[type=number],summary){min-height:54px!important}
+.big button:where(:not(.dot,#spot,#addat,#bpmwhat,.act)){min-width:52px!important}
+.big :is(.check,#allbox){min-height:54px}.big input[type=checkbox]{width:28px;height:28px}.big .tick0{width:48px;min-height:54px}.big input[type=range]{height:54px}
+.big #add{width:48px}.big #layers :is(.hue,.grip,.mute,.fold){width:52px}.big #bpmwhat{width:44px;height:44px;line-height:44px;border-radius:50%}.big #spot{width:48px;height:48px;margin:0 0 -24px -24px}
+.big #pots{grid-template-columns:repeat(4,1fr)}.big #pots button{width:48px;height:48px;min-width:48px!important;min-height:48px!important;margin:5px 0}.big #colors{width:min(300px,calc(100% - 28px))}.big #acts #nudge button{min-height:54px}
+@media(max-width:400px){.big #beat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#ac .check{align-items:start;padding:8px 0}#ac .check input{margin-top:2px}#ac small{display:block;font-size:14px;color:var(--dim)}
+#apart{display:grid;gap:8px;justify-items:start;padding:10px 12px;border:1px solid var(--edge);border-radius:8px;font-size:15px}
+#kind option[value=new]{font-weight:600}
 </style>
 <script id="early">// Sets the theme before anything is drawn, so the page doesn't flash another one first.
 try{const p=JSON.parse(localStorage.getItem('ding.prefs'))||{},r=document.documentElement.dataset;if(['tidy','flat','studio'].includes(p.look))r.look=p.look;if(['light','dark'].includes(p.shade))r.shade=p.shade}catch{}</script>
@@ -266,7 +293,7 @@ try{const p=JSON.parse(localStorage.getItem('ding.prefs'))||{},r=document.docume
 <div id="filebox"><button id="file" aria-expanded="false" aria-controls="menu">File ▾</button>
 <div id="menu" hidden><button id="save" class="edit">Save in this browser</button><button id="queue" class="edit">Save and add to song</button>
 <p>Export</p><button id="share" class="edit">Share a link</button><button id="wav"></button><button id="json" class="edit">Ding file (.json)</button><button id="ljson" class="plist">Song file, to edit later (.json)</button><button id="all">All saved dings (.json)</button><button id="copy" class="edit">Copy as text</button>
-<p>Import</p><button id="import">Import…</button><p>Help</p><button id="tips">Show the controls</button></div></div></div></header>
+<p>Import</p><button id="import">Import…</button><p>Help</p><button id="tips">Show the controls</button><button id="access">Accessibility…</button></div></div></div></header>
 <main class="in">
 <div id="nokeep" role="alert" hidden><p></p><button id="backup">Export a backup</button></div>
 <div class="side">
@@ -276,27 +303,27 @@ try{const p=JSON.parse(localStorage.getItem('ding.prefs'))||{},r=document.docume
 <section id="guide" class="card" aria-labelledby="gh" hidden></section>
 <details id="keys" class="edit"><summary id="keysum"></summary><div class="grid"><label class="f">Scale<select id="scale"></select></label><label class="f">Starts on<select id="root"></select></label><label class="f wide">Each tap adds<select id="tap"></select></label><label class="f">Lowest key<select id="low"></select></label><label class="f">Octaves<select id="octs"><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div><p class="dim" id="rangeof"></p></details>
 <div id="fit" class="edit" role="status"><span id="fitsay"></span><div class="row"><button id="shift">Shift them to fit</button><button id="leave">Leave them muted</button><button class="plain" id="cancelscale">Cancel</button></div></div>
-<div id="box" class="edit"><div id="scroll"><div id="inner"><div id="pad" role="group" aria-label="Strikes. Time runs left to right, higher notes are at the top."><div id="lines"></div><div id="head"></div><div id="lasso" hidden></div></div><div id="names"></div></div></div>
-<div class="under"><span id="len"></span><button id="higher" aria-label="Show higher keys" hidden>↑</button><button id="lower" aria-label="Show lower keys" hidden>↓</button><i class="br"></i><b id="locked" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.500A1.500 1.500 0 0 1 20 11.500v9a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 20.500v-9A1.500 1.500 0 0 1 5.500 10zm2.500 0h5V7a2.500 2.500 0 0 0-5 0z"/></svg>Locked while playing</b><div id="acts"><button id="choose" aria-pressed="false">Select</button><button id="every1" hidden>Select all</button><button id="cpy" hidden>Copy</button><button id="pst" hidden>Paste</button><button id="rm" hidden>Remove</button><button id="clear">Clear strikes</button></div><button id="undo" aria-label="Undo the last change to strikes, sound or timing" disabled>Undo</button></div></div>
+<div id="box" class="edit"><div id="scroll"><div id="inner"><div id="pad" role="group" aria-label="Strikes. Time runs left to right, higher notes are at the top."><button type="button" id="addat"></button><button type="button" id="pastall" hidden>Skip past the strikes</button><div id="lines"></div><div id="head"></div><div id="lasso" hidden></div></div><div id="names"></div></div></div>
+<div class="under"><span id="len"></span><button id="higher" aria-label="Show higher keys" hidden>↑</button><button id="lower" aria-label="Show lower keys" hidden>↓</button><i class="br"></i><b id="locked" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.500A1.500 1.500 0 0 1 20 11.500v9a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 20.500v-9A1.500 1.500 0 0 1 5.500 10zm2.500 0h5V7a2.500 2.500 0 0 0-5 0z"/></svg>Locked while playing</b><div id="acts"><button id="choose" aria-pressed="false">Select</button><button id="every1" hidden>Select all</button><button id="cpy" hidden>Copy</button><button id="pst" hidden>Paste</button><button id="shove0" aria-expanded="false" aria-controls="nudge" hidden>Move</button><span id="nudge" role="group" aria-label="Move what’s selected" hidden><button data-by="-.05 0" aria-label="Earlier">←</button><button data-by=".05 0" aria-label="Later">→</button><button data-by="0 1" aria-label="One key higher">↑</button><button data-by="0 -1" aria-label="One key lower">↓</button></span><button id="rm" hidden>Remove</button><button id="clear">Clear strikes</button></div><button id="undo" aria-label="Undo the last change to strikes, sound or timing" disabled>Undo</button></div></div>
 <div class="row"><button id="play"></button><button id="rec" class="compose"></button><span id="loopbox" class="compose plist"><button id="loop" aria-expanded="false" aria-controls="loops"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg><b id="loopn"></b></button><div id="loops" hidden><span class="step">Play it <button id="timesdown" aria-label="One time fewer">−</button><input type="number" id="times" min="1" max="99" inputmode="numeric" aria-label="How many times it plays"><button id="timesup" aria-label="One time more">+</button> <span id="timesay"></span></span><label class="check"><input type="checkbox" id="endless">Keep going until I stop it</label></div></span></div>
-<p id="say" role="status"></p>
+<p id="say" role="status"></p><span id="where" class="unseen" role="status"></span>
 <section class="card plist" aria-labelledby="xh"><div id="songout"><h2 id="xh">Export the whole song</h2><div class="row"><button id="songwav" class="go">Sound file, to listen to</button><button id="songfile">Song file, to edit later</button></div><p class="dim">A song file keeps every ding and their order. It opens here as a song, and can’t be opened as a single ding.</p></div></section>
 </div>
 <div class="side edit" id="panel">
 <section class="card" id="swap" aria-label="Switch between dings" hidden><label class="f" id="swapbox"><span id="swapname"></span><select id="swapto"></select></label><p id="swapsay" role="status"></p><div class="row" id="swapdo"><button id="keepone" class="go">Save</button><button id="keepall">Save all</button><button id="revert" class="plain">Go back to saved</button></div></section>
-<section class="card compose" id="lays" aria-labelledby="lh"><div class="head"><h2 id="lh">Layers</h2><span style="flex:1"></span><button id="layundo" aria-label="Undo the last change to the layers"></button><button id="arrange" aria-pressed="false"></button><span id="adder"><button id="plus" aria-label="Add a layer" title="Add a layer">+</button><select id="add" aria-label="Choose what kind of layer to add" title="Choose what kind"></select></span></div><label id="allbox"><span class="tick0"><input type="checkbox" id="allticks"></span><span id="ticksay"></span></label><ul id="layers"></ul><p id="laysay" role="status"></p><div class="row" id="ticked"><button id="bin" aria-label="Delete ticked layers" title="Delete"></button><button id="twin">Duplicate</button><button id="bind">Group</button><button id="free" hidden>Ungroup</button><button id="takeout">Copy to…</button></div><div id="hint" hidden><p id="hintsay"></p><button id="hintno" class="plain">Got it</button></div><div id="colors" role="group" aria-label="Layer colours" hidden></div><div class="row" id="rep"><span class="step"><span>Repeat this layer</span><button id="repsdown" aria-label="One repeat fewer">−</button><span class="by">×</span><input type="number" id="reps" min="1" max="99" inputmode="numeric" aria-label="How many times this layer plays inside the ding"><button id="repsup" aria-label="One repeat more">+</button></span><label id="partbox" hidden>Part that repeats <select id="every"></select><span id="everys"><input type="number" id="everysec" min="0.2" max="8" step="0.1" inputmode="decimal"> seconds</span></label></div>
+<section class="card compose" id="lays" aria-labelledby="lh"><div class="head"><h2 id="lh">Layers</h2><span style="flex:1"></span><button id="layundo" aria-label="Undo the last change to the layers"></button><button id="arrange" aria-pressed="false"></button><span id="adder"><button id="plus" aria-label="Add a layer" title="Add a layer">+</button><select id="add" aria-label="Choose what kind of layer to add" title="Choose what kind"></select></span></div><label id="allbox"><span class="tick0"><input type="checkbox" id="allticks"></span><span id="ticksay"></span></label><ul id="layers"></ul><p id="laysay" role="status"></p><div class="row" id="ticked"><button id="bin" aria-label="Delete ticked layers" title="Delete"></button><button id="upone" aria-label="Move up" title="Move up">↑</button><button id="downone" aria-label="Move down" title="Move down">↓</button><button id="twin">Duplicate</button><button id="bind">Group</button><button id="free" hidden>Ungroup</button><button id="takeout">Copy to…</button></div><div id="hint" hidden><p id="hintsay"></p><button id="hintno" class="plain">Got it</button></div><div id="colors" role="group" aria-label="Layer colours" hidden></div><div class="row" id="rep"><span class="step"><span>Repeat this layer</span><button id="repsdown" aria-label="One repeat fewer">−</button><span class="by">×</span><input type="number" id="reps" min="1" max="99" inputmode="numeric" aria-label="How many times this layer plays inside the ding"><button id="repsup" aria-label="One repeat more">+</button></span><label id="partbox" hidden>Part that repeats <select id="every"></select><span id="everys"><input type="number" id="everysec" min="0.2" max="8" step="0.1" inputmode="decimal"> seconds</span></label></div>
 <button id="fill" hidden>Give me a pattern to start from</button></section>
 <section class="card" aria-labelledby="sh"><div class="head"><h2 id="sh">Sound</h2><span class="dim" id="which"></span></div>
-<div class="row" id="pick1"><select id="kind" aria-labelledby="sh"></select><button id="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.2L12 17.1l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg></button><button id="mkedit" aria-label="Change this instrument" title="Change this instrument" hidden></button><button id="maker" aria-label="Make an instrument" title="Make an instrument" aria-expanded="false" aria-controls="mk">+</button></div>
-<div class="row" id="unsaved" hidden><button id="keep" class="go">Save this sound</button><button id="back">Reset</button></div>
+<div class="row" id="pick1"><select id="kind" aria-labelledby="sh"></select><button id="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.2L12 17.1l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg></button><button id="mkedit" aria-label="Change this instrument" title="Change this instrument" hidden></button><button id="mysounds" aria-label="My sounds" title="My sounds: keep, import and export them"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h11v2H3zm0 5h11v2H3zm0 5h7v2H3zM17 5h5v2.500h-3V17a3 3 0 1 1-2-2.800z"/></svg></button></div>
 <section id="mk" aria-labelledby="mh" hidden><form><div class="head"><h3 id="mh">Make an instrument</h3><button type="button" id="mback" hidden>Reset</button></div>
 <div class="two"><label class="f">It’s made of<select id="mtype"></select></label><label class="f">You<select id="mplay"></select></label></div>
 <div id="gridbox"><span id="gy1"></span><div id="grid" role="group" aria-label="Shape of the sound"><div id="marks" aria-hidden="true"></div><button type="button" id="spot"></button></div><span class="ends"><span>Short</span><span id="gy0"></span><span>Ringing</span></span></div>
 <p class="dim">Drag the dot. The names are rough directions.</p>
 <label class="f">Name<input type="text" id="mname" maxlength="20" autocomplete="off"></label>
 <div class="row"><button type="button" id="mhear">Hear it</button><span style="flex:1"></span><button type="button" class="plain" id="mno">Cancel</button><button type="button" id="mok" class="go">Save</button></div></form></section>
-<div class="row"><button id="mysounds">My sounds</button></div>
-<details id="tone"><summary><span>Pitch, softness and more</span><small id="moved" hidden>Changed</small></summary><div id="sliders"></div><label class="check"><input type="checkbox" id="strum">Strum notes placed together, like a guitar</label></details></section>
+<div class="row" id="unsaved" hidden><b id="moved" hidden>Changed</b><button id="keep" class="go">Save this sound</button><button id="back">Reset</button></div>
+<div id="apart" hidden><p id="apartsay"></p><button id="match">Move the strikes to match</button></div>
+<details id="tone"><summary><span>Octave, softness and more</span></summary><div id="sliders"></div><label class="check"><input type="checkbox" id="strum">Strum notes placed together, like a guitar</label></details></section>
 <section class="card compose" aria-labelledby="th"><h2 id="th">Timing</h2>
 <label class="check"><input type="checkbox" id="usebeat">Use beats and bars</label>
 <label class="f" id="secs">Length in seconds<input type="number" id="length" min="0.2" max="16" step="0.1" inputmode="decimal"></label>
@@ -319,6 +346,11 @@ try{const p=JSON.parse(localStorage.getItem('ding.prefs'))||{},r=document.docume
 <p id="snsay" role="status"></p><input type="file" id="snpick" accept=".json,.txt,application/json,text/plain" hidden></form></dialog>
 <dialog id="rg" aria-labelledby="rgh" aria-describedby="rgsay"><form method="dialog"><h2 id="rgh">Some strikes won’t fit</h2><p id="rgsay"></p><p class="dim">Nothing will be deleted. Muted strikes come back if you change the keys back.</p>
 <div class="row"><button type="button" id="rgshift" class="go">Move them by octaves</button><button type="button" id="rgmute">Mute them</button><button type="button" class="plain" id="rgno">Cancel</button></div></form></dialog>
+<dialog id="ac" aria-labelledby="ach"><form method="dialog"><h2 id="ach">Accessibility</h2>
+<label class="check"><input type="checkbox" id="acmod"><span>Shortcuts need two extra keys<small id="modsay"></small></span></label>
+<label class="check"><input type="checkbox" id="acmarks"><span>Add shapes to colours<small>Each colour gets a shape on its layers, its strikes and in the colour picker.</small></span></label>
+<label class="check"><input type="checkbox" id="acbig"><span>Larger buttons and keys<small>Easier to hit. More of the page needs scrolling.</small></span></label>
+<p class="dim">These are remembered in this browser.</p><div class="row"><span style="flex:1"></span><button id="acok" class="go">Done</button></div></form></dialog>
 <dialog id="dl" aria-labelledby="dlh" aria-describedby="dlsay"><form method="dialog"><h2 id="dlh"></h2><p id="dlsay"></p><p class="dim">Undo in the Layers panel can bring it back.</p><div class="row"><button type="submit" id="dlok">Delete</button><button type="button" id="dlno">Cancel</button></div></form></dialog>
 <dialog id="sg" aria-labelledby="sgh" aria-describedby="sgsay"><form method="dialog"><h2 id="sgh"></h2><p id="sgsay"></p><div class="row"><button type="button" id="sgok" class="go">Open as a song</button><button type="button" id="sgadd">Only save its dings</button><button type="button" id="sgout">Export the old one</button><button type="button" class="plain" id="sgno">Cancel</button></div></form></dialog>
 <dialog id="lv" aria-labelledby="lvh" aria-describedby="lvsay"><form method="dialog"><h2 id="lvh">Start a blank ding?</h2><p id="lvsay"></p><div class="row"><button type="button" id="lvsave" class="go">Save it first</button><button type="button" id="lvgo">Don’t save</button><button type="button" class="plain" id="lvno">Cancel</button></div></form></dialog>
@@ -378,6 +410,15 @@ function shift(p,only){
       if(strict&&h[2].slice(1)===p.scale+p.root&&inRange(t,n))best=[[],n];
       if(best&&!t.hits.some(o=>o!==h&&!o[2]&&o[1]===best[1]&&Math.abs(o[0]-h[0])<.005)){h[1]=best[1];h.length=2;moved++}}}
   return moved}
+// A layer whose pitch isn't a whole octave sounds at other notes than its keys say. This puts its strikes on the keys they sound like, and it then sounds the same, apart from
+// strikes whose real note isn't in the scale, which go to the closest one that is. Gives how many those were.
+function trueKeys(p,t){const by=t.pitch;let off=0;t.pitch=0;
+  for(const h of t.hits){let n=h[1]+by;while(n<LOWEST)n+=12;while(n>HIGHEST)n-=12;
+    if(!h[2]&&!inScale(p,n)){off++;for(let k=1;k<12;k++){const to=[n+k,n-k].find(x=>x>=LOWEST&&x<=HIGHEST&&inScale(p,x));if(to!=null){n=to;break}}}h[1]=n}
+  return off}
+// Moves all of a layer's strikes up or down by steps of the scale. False, and nothing moves, when there is no room.
+function stepAll(p,t,by){const go=n=>{do n+=by;while(n>=LOWEST&&n<=HIGHEST&&!inScale(p,n));return n},to=t.hits.map(h=>h[2]?h[1]+by*Math.round(12/SCALES[p.scale][1].length):go(h[1]));
+  if(to.some(n=>n<LOWEST||n>HIGHEST))return false;t.hits.forEach((h,i)=>h[1]=to[i]);return true}
 // What one tap adds, as semitones above the key. Fit picks the third and fifth that are in the scale.
 const TAPS={one:['One note',[0]],fit:['A chord that fits the scale'],major:['Major chord',[0,4,7]],minor:['Minor chord',[0,3,7]],power:['Power chord (root, fifth, octave)',[0,7,12]],seven:['Seventh',[0,4,7,10]],min7:['Minor seventh',[0,3,7,10]],maj7:['Major seventh',[0,4,7,11]],sus:['Suspended fourth',[0,5,7]],dim:['Diminished',[0,3,6]],octave:['Octave',[0,12]],gmajor:['Guitar chord, major (six strings)',[0,7,12,16,19,24]],gminor:['Guitar chord, minor (six strings)',[0,7,12,15,19,24]]};
 function chord(p,tap,n){const has=i=>inScale(p,n+i);return(tap==='fit'?[0,[4,3].find(has),[7,6].find(has)].filter(i=>i!=null):TAPS[tap][1]).map(i=>n+i).filter(x=>x<=HIGHEST)}
@@ -613,9 +654,10 @@ function starter(job,p,turn=0,take=0){
       extra:[()=>{if(b%2)add(B-1,top(3))},()=>add(B-.5,top(2)),()=>{if(end)each(0,.5,t=>add(t,top(t*2)))}]})[job][take%3]()}
   return out.length>MAX&&take%3?starter(job,p,turn,0):out.slice(0,MAX)}
 // ---- links and files: pure, also run by the tests ----
-// Layer colours: eight families of three shades, each with a softer version for tired eyes, which is a choice for the page and not part of a ding. A ding holds a place in COLORS, so the order never changes. The first eight are the clear middle shades,
+// Layer colours: eight families of three shades as brights, then the same again as pastels, BRIGHT places further on. A ding holds a place in COLORS, so the order never changes. The first eight are the clear middle shades,
 // each standing in for the darker colour that had its place before. SHADES is the order they are shown in, light to deep. And where a layer's keys can start: E in each octave.
-const COLORS=['#a06bff','#ff4d57','#3d9bff','#35c75a','#ff5fb0','#ff8a1f','#12c2b3','#ffd000','#b0106a','#e0a000','#a6d4ff','#c24a00','#d8c0ff','#ffa39e','#a5eb9c','#ffbfe0','#ffc28a','#98efe6','#fff3a8','#5a1db3','#b5102a','#0b46b8','#0b7033','#006b62'],SOFT=['#a793c9','#d08a86','#86a8cc','#8fb58a','#cf8fb0','#d6a070','#78b0a8','#d9bf6b','#86466a','#b39648','#c6d8ea','#96582f','#d8cde8','#eec6c2','#cbe3c4','#eccddd','#f0d3b8','#c3e2dd','#f1e8bf','#5f4a85','#8a4346','#41618c','#45694a','#3c6966'],SHADES=[13,16,18,14,17,10,12,15,1,5,7,3,6,2,0,4,20,11,9,22,23,21,19,8],FAMILIES=['Red','Orange','Yellow','Green','Teal','Blue','Purple','Pink'],RANGES=[28,40,52,64,76];
+const COLORS=['#a06bff','#ff4d57','#3d9bff','#35c75a','#ff5fb0','#ff8a1f','#12c2b3','#ffd000','#b0106a','#e0a000','#a6d4ff','#c24a00','#d8c0ff','#ffa39e','#a5eb9c','#ffbfe0','#ffc28a','#98efe6','#fff3a8','#5a1db3','#b5102a','#0b46b8','#0b7033','#006b62',
+  '#a793c9','#d08a86','#86a8cc','#8fb58a','#cf8fb0','#d6a070','#78b0a8','#d9bf6b','#86466a','#b39648','#c6d8ea','#96582f','#d8cde8','#eec6c2','#cbe3c4','#eccddd','#f0d3b8','#c3e2dd','#f1e8bf','#5f4a85','#8a4346','#41618c','#45694a','#3c6966'],BRIGHT=24,SHADES=[13,16,18,14,17,10,12,15,1,5,7,3,6,2,0,4,20,11,9,22,23,21,19,8],FAMILIES=['Red','Orange','Yellow','Green','Teal','Blue','Purple','Pink'],RANGES=[28,40,52,64,76];
 // Layers in a group carry its name, and sit next to each other.
 const together=l=>l.filter((t,i)=>!t.group||l.findIndex(o=>o.group===t.group)===i).flatMap(t=>t.group?l.filter(o=>o.group===t.group):[t]);
 // Makes a safe piece out of anything that looks like one, including single dings from before there were layers. Gives null if it can't.
@@ -708,7 +750,7 @@ const PRE={
  'Raindrops':one('bubble',[[0,10],[.2,7],[.33,9],[.6,5],[.95,11]],5,.9,.3,.3),
  'Ta-da':one('pluck',[[0,3],[.13,5],[.26,6],[.42,8],[.42,5]],0,.55,.65,.35),
  'Grumpy clock':one('bell',[[0,0],[.6,0]],-9,.3,.8,1)};
-const SL=[['pitch','Pitch',-12,12,1],['soft','Softness',0,1,.01],['ring','Ring length',0,1,.01],['clang','Clang',0,1,.01],['vol','Volume',0,1,.01]];
+const SL=[['soft','Softness',0,1,.01],['ring','Ring length',0,1,.01],['clang','Clang',0,1,.01],['vol','Volume',0,1,.01]];
 const HUES=['#4fd6a8','#b9aed0','#6cc0ff','#b9aed0','#ff7468','#ff9fc4','#b9aed0','#ffa24d','#b9aed0','#ffe05c','#b9aed0','#c3a6ff'];   // a colour for each note, grey for sharps
 const NAMES=['Pocket bell','Toast is up','Small triumph','Polite cough','Spoon on glass','Oven gossip','Bright idea','Tea time','Lost marble','Good news'];
 const KEYS=['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal'];
@@ -719,6 +761,9 @@ addEventListener('beforeunload',e=>{if(['ding.now','ding.shelf'].some(k=>unkept.
 const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`,PLAY=svg('M6 3v18l15-9z'),STOP=svg('M5 5h14v14H5z'),BELLY='M12 2a2 2 0 0 0-2 2v.6C7 5.500 5 8.200 5 11.500V16l-2 2v1h18v-1l-2-2v-4.500c0-3.300-2-6-5-6.900V4a2 2 0 0 0-2-2zM9.500 20.500a2.500 2.500 0 0 0 5 0z',EAR='<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M6 9.500a6.200 6.200 0 0 1 12.400 0c0 2.900-1.400 4.200-2.700 5.500-1.200 1.200-1.300 2.200-1.700 3.500a3.500 3.500 0 0 1-6.700.1M9.300 9.700a2.900 2.900 0 0 1 5.800 0c0 2.300-2.800 2.400-2.800 4.800"/></svg>',ON=EAR,OFF=ON.replace('</svg>','<path d="M3 3l18 18" stroke="var(--card)" stroke-width="5"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2.200"/></svg>'),PEN=svg('M4 16.500V20h3.500L17.800 9.700l-3.500-3.500zM20.500 7a1 1 0 0 0 0-1.400l-2.100-2.100a1 1 0 0 0-1.400 0l-1.600 1.600 3.500 3.500z'),TWO=svg('M4 3h11v3H7v10H4zM9 8h11v13H9z'),BACK=svg('M9 4v4h5.500a5.500 5.500 0 0 1 0 11H7v-2.500h7.500a3 3 0 0 0 0-6H9v4L3 9.200z'),BIN=svg('M9 3h6l1 2h4v2H4V5h4zM6 8.500h12L17 21H7zM9.700 11l.3 7.500h1.300L11 11zm3.300 0l-.3 7.500H14l.3-7.500z'),GRIP=svg('M8 5h3v3H8zM13 5h3v3h-3zM8 10.500h3v3H8zM13 10.500h3v3h-3zM8 16h3v3H8zM13 16h3v3h-3z'),REC=svg('M12 4a8 8 0 100 16 8 8 0 000-16z');
 const barsOf=p=>Math.round(p.len/bar(p)),fit=(p,bars)=>{p.len=clamp(Math.max(bars,Math.ceil((last(p)-.005)/bar(p))),1,most(p))*bar(p)};
 
+// For a while pastels were a setting for the whole page. Dings made with it on keep their look.
+{const p=read('ding.prefs');if(p?.soft){const to=x=>x?.tracks?.forEach?.((t,i)=>{const c=Number.isInteger(t.color)?t.color:i%BRIGHT;if(c<BRIGHT)t.color=c+BRIGHT}),n=read('ding.now'),l=read('ding.shelf');to(n);if(Array.isArray(l))for(const e of l){to(e?.d);to(e?.draft?.d)}
+  const ok=[n&&['ding.now',n],l&&['ding.shelf',l]].filter(Boolean).every(([k,v])=>write(k,v));if(ok){delete p.soft;write('ding.prefs',p)}}}
 const hot=window.claude?.hot,was=hot?.data;
 const now=was?.d?was:read('ding.now');
 const opened=link=>({...clean(fromLink(link).d),loop:false});     // the examples play once, like anything new
@@ -730,7 +775,7 @@ const readShelf=l=>(Array.isArray(l)?l:[]).map(s=>{const x=s?.draft&&clean(s.dra
 shelf.forEach((s,i)=>{const n=s.name;for(let k=2;shelf.slice(0,i).some(o=>o.name===s.name);k++)s.name=n.slice(0,26)+' '+k});   // a playlist finds its dings by name, so names can't repeat
 let list=was?.list||read('ding.list');list={name:String(list?.name&&list.name!=='My playlist'?list.name:'My song').slice(0,30),loop:!!list?.loop,times:timesOf(list?.times),items:(Array.isArray(list?.items)?list.items:[]).filter(n=>shelf.some(s=>s.name===n)).slice(0,QUEUE)};
 let prefs={favs:[],click:true,...read('ding.prefs')};
-const shade=i=>(prefs.soft?SOFT:COLORS)[i];
+const shade=i=>COLORS[i],ink2=i=>`--c:${COLORS[i]};--m:var(--m${i})`,hueOf=(e,i)=>{e.style.setProperty('--c',COLORS[i]);e.style.setProperty('--m',`var(--m${i})`)},rowMin=()=>prefs.big?44:24;
 let mine=read('ding.instruments');mine=(Array.isArray(mine)?mine:[]).map(cleanSound).filter(Boolean).filter((m,i,a)=>a.findIndex(o=>o.name===m.name)===i);   // sounds saved here, each with its own name
 // A favourite is a built-in kind, or s: and the name of a saved sound. They used to be kinds alone.
 prefs.favs=[...new Set((Array.isArray(prefs.favs)?prefs.favs:[]).map(k=>parts(k)?'s:'+mine.find(m=>m.kind===k)?.name:k))].filter(k=>Object.hasOwn(KINDS,k)||mine.some(m=>'s:'+m.name===k));
@@ -744,7 +789,8 @@ const valueOf=t=>{const h=t.home||t,e=entryOf(t);return e?'s:'+e.name:h.tone||pa
 const fromValue=v=>v.startsWith('s:')?mine.find(m=>m.name===v.slice(2)):v.startsWith('h:')?(({tone,...o})=>({...o,name:tone}))(JSON.parse(v.slice(2))):{kind:v};
 const clash=n=>mine.some(m=>m.name.toLowerCase()===n.toLowerCase())?'You already have a sound called '+n+'.':Object.values(KINDS).some(k=>k[0].toLowerCase()===n.toLowerCase())?n+' is the name of a built-in sound.':'';
 const freeSound=n=>{if(!clash(n))return n;for(let i=2;;i++){const m=n.replace(/ \d+$/,'').slice(0,16)+' '+i;if(!clash(m))return m}};
-const seen={};let drag=null,undoScale=null,K=[],tapAs='one',fitted=false,guide=null;                     // K is the keys on show, lowest first
+const whereIs=(n,s)=>note(n)+' at '+s.toFixed(2)+' seconds',mk0={t:0,n:null},hear=(id,text)=>{$(id).textContent=text};
+const seen={};let nudging=false,asking=false,drag=null,undoScale=null,K=[],tapAs='one',fitted=false,guide=null;                     // K is the keys on show, lowest first
 let mode=prefs.mode==='playlist'?'playlist':'compose',queue=null,cur=0,past=[],sel=-1,linked=false,ctx,rec=null,main=null,shot=null,turn=0,raf=0,soon=0;
 const T=()=>d.tracks[cur];
 // Strikes selected to be moved, copied or removed together, as the strikes themselves. Selecting is on after the Select button. Pocket is what was last copied.
@@ -762,13 +808,13 @@ const keepMode=()=>{if(prefs.mode!==mode){prefs.mode=mode;write('ding.prefs',pre
 let touched=now?now.touched??true:false,swapping=0;const swapSoon=()=>{clearTimeout(swapping);swapping=setTimeout(()=>swapDraw(),120)};   // touched: whether anything has been done to a ding that was never saved
 const keepNow=()=>{homes();keepMode();swapSoon();return write('ding.now',{...d,tracks:d.tracks.map(({id,...t})=>t),name:$('name').value,open,touched})};
 // A layer's name inside a sentence is shown as a tag in quotes, because it's the user's own word and could be "bass" or "all". tag marks the place, and put draws it.
-const tag=i=>'\u0001'+i+'\u0001',put=(e,text)=>e.replaceChildren(...text.split('\u0001').map((x,k)=>{if(k%2===0)return x;const b=document.createElement('span'),sw=document.createElement('i');b.className='tag';sw.style.setProperty('--c',shade(d.tracks[x].color));b.append(sw,'“'+nameOf(d.tracks[x],+x)+'”');return b}));
+const tag=i=>'\u0001'+i+'\u0001',put=(e,text)=>e.replaceChildren(...text.split('\u0001').map((x,k)=>{if(k%2===0)return x;const b=document.createElement('span'),sw=document.createElement('i');b.className='tag';hueOf(sw,d.tracks[x].color);b.append(sw,'“'+nameOf(d.tracks[x],+x)+'”');return b}));
 const say=(t,label,act)=>{put($('say'),t);if(label){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{say('');act()};$('say').append(b)}};
 const note=n=>PITCHES[n%12]+(Math.floor(n/12)-1),nameOf=(t,i)=>t.name||JOBS[t.part]?.[0]||'Layer '+(i+1),esc=x=>x.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const mutedBy=()=>d.tracks.flatMap((t,i)=>{const n=t.hits.filter(h=>h[2]).length;return n?[[i,n]]:[]}),scaleName=()=>PITCHES[d.root]+' '+SCALES[d.scale][0].toLowerCase();
 
 // ---- drawing ----
-$('sliders').innerHTML=SL.map(([k,name,lo,hi,st])=>`<label class="s${k==='vol'?' compose':''}"><span>${name}<output id="${k}o"></output></span><input type="range" id="${k}" min="${lo}" max="${hi}" step="${st}"></label>`).join('');
+$('sliders').innerHTML='<label class="f">Octave<select id="pitch"></select></label><div class="f"><span id="stepsay">Move all its notes</span><div class="row" role="group" aria-labelledby="stepsay"><button id="stepdown" aria-label="Down one step of the scale" title="Down one step of the scale">↓</button><button id="stepup" aria-label="Up one step of the scale" title="Up one step of the scale">↑</button></div></div>'+SL.map(([k,name,lo,hi,st])=>`<label class="s${k==='vol'?' compose':''}"><span>${name}<output id="${k}o"></output></span><input type="range" id="${k}" min="${lo}" max="${hi}" step="${st}"></label>`).join('');
 $('beats').innerHTML=[2,3,4,5,6,7].map(b=>`<option>${b}</option>`).join('');
 // The examples, in one dropdown. It goes back to its first line after each choice, so the same one can be chosen again.
 const EG={},example=(label,list)=>{const g=document.createElement('optgroup');g.label=label;for(const[name,more,act]of list){g.append(new Option(name+' · '+more,name));EG[name]=act}return g},up=()=>$('top').scrollIntoView();
@@ -782,9 +828,11 @@ $('eg').onchange=()=>{const act=EG[$('eg').value];$('eg').value='';act?.()};$('l
 $('scale').innerHTML=Object.entries(SCALES).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');$('root').innerHTML=PITCHES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
 $('tap').innerHTML=Object.entries(TAPS).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');$('low').innerHTML=RANGES.map(n=>`<option value="${n}">E${n/12-1|0}${n===64?' (the usual)':''}</option>`).join('');
 $('add').innerHTML='<option value="">Add a layer…</option>'+Object.entries(JOBS).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('')+'<option value="blank">Something else</option>';
-$('colors').innerHTML=SHADES.map((c,i)=>{const f=FAMILIES[i%8];return`<button style="--c:${shade(c)}" title="${['Light '+f.toLowerCase(),f,'Deep '+f.toLowerCase()][i>>3]}" aria-label="${['Light '+f.toLowerCase(),f,'Deep '+f.toLowerCase()][i>>3]}"></button>`}).join('')+'<label class="check"><input type="checkbox" id="softer">Softer colours, for every layer</label>';
-const pots=()=>[...$('colors').querySelectorAll('button')];$('softer').checked=!!prefs.soft;
-$('softer').onchange=()=>{prefs.soft=$('softer').checked;write('ding.prefs',prefs);pots().forEach((b,i)=>b.style.setProperty('--c',shade(SHADES[i])));draw();swapDraw()};
+$('colors').innerHTML='<div class="seg" role="tablist" aria-label="Kinds of colour"><button role="tab" id="bright" aria-controls="pots">Brights</button><button role="tab" id="pastel" aria-controls="pots">Pastels</button></div><div id="pots" role="tabpanel">'+SHADES.map(()=>'<button></button>').join('')+'</div>';
+let pastel=false;const pots=()=>[...$('pots').children],potAt=i=>SHADES[i]+(pastel?BRIGHT:0);
+function potDraw(on){pastel=on;const c=layerBy(hued)?.color;for(const[id,me]of[['bright',!on],['pastel',on]]){$(id).setAttribute('aria-selected',me);$(id).tabIndex=me?0:-1}$('pots').setAttribute('aria-labelledby',on?'pastel':'bright');
+  pots().forEach((b,i)=>{const f=FAMILIES[i%8],n=['Light '+f.toLowerCase(),f,'Deep '+f.toLowerCase()][i>>3];hueOf(b,potAt(i));b.title=n;b.setAttribute('aria-label',on?n+', pastel':n);b.setAttribute('aria-pressed',potAt(i)===c)})}
+for(const id of['bright','pastel']){$(id).onclick=()=>potDraw(id==='pastel');$(id).onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();potDraw(!pastel);$(pastel?'pastel':'bright').focus()}}}
 // Dark or white writing, whichever shows better on a colour.
 const inkOn=c=>{const[r,g,b]=[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.04?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b>.2?'#1f1038':'#fff'};
 const pad=$('pad'),EDGE=40,wide=()=>pad.clientWidth-EDGE-28;   // room for the note names on the left
@@ -792,7 +840,7 @@ const xOf=t=>EDGE+8+t/d.len*(wide()-8),rowOf=n=>{let i=K.indexOf(n);if(i<0){cons
 // Lay out the keys. They hold still while a strike is being dragged.
 function keys(){
   if(drag||rec?.still)return;const k=keysOf(d,T()),key=k.join()+d.scale+d.root;if(key===seen.keys)return;seen.keys=key;K=k;const n=K.length;
-  $('inner').style.height=n*24>$('scroll').clientHeight?n*24+'px':'100%';pad.querySelectorAll('.bar').forEach(b=>b.remove());
+  $('inner').style.height=n*rowMin()>$('scroll').clientHeight?n*rowMin()+'px':'100%';pad.querySelectorAll('.bar').forEach(b=>b.remove());
   K.forEach((m,i)=>{const b=document.createElement('div');b.className='bar'+(inScale(d,m)?'':' odd');b.id='bar'+m;b.textContent=PITCHES[m%12]+(n>12&&m%12===0?m/12-1:'');
     const inset=i*5.4/n;b.style.cssText=`left:${inset}%;right:${inset}%;top:calc(${(n-1-i)*100/n}% + ${n>18?1:2}px);height:calc(${100/n}% - ${n>18?2:4}px);background-color:${HUES[m%12]}`;pad.insertBefore(b,$('lines'))});lettered()}
 // With Caps Lock on, the letters are laid out like a piano, and play. They go by where a key is and not what is printed on it, so the shape holds on every keyboard.
@@ -814,13 +862,13 @@ const btn=(text,k,label,act)=>{const b=document.createElement('button');b.textCo
 const li=(...c)=>{const l=document.createElement('li');l.append(...c);return l};
 const opt=(v,t)=>new Option(t??v,v);
 const loopSays=p=>p.loop?'keeps going':(p.times||1)>1?'plays '+p.times+' times':'plays once';
-function loopDraw(p){const n=p.times||1;$('loopn').textContent=p.loop?'∞':'×'+n;$('loop').classList.toggle('on',p.loop||n>1);$('loop').title='Loop: '+loopSays(p);$('loop').setAttribute('aria-label',$('loop').title);
+function loopDraw(p){const n=p.times||1;$('loopn').textContent=p.loop?'∞':'×'+n;$('loop').classList.toggle('on',p.loop||n>1);$('loop').title='Loop: '+$('loopn').textContent+', '+loopSays(p);$('loop').setAttribute('aria-label',$('loop').title);
   if(document.activeElement!==$('times'))$('times').value=n;$('timesay').textContent=n===1?'time':'times';$('endless').checked=p.loop;for(const k of['times','timesup','timesdown'])$(k).disabled=p.loop||k==='timesdown'&&n<2||k==='timesup'&&n>=TIMES}
 // A length in words: bars and beats, or seconds.
 const span=s=>{if(!d.bpm)return+s.toFixed(1)+' seconds';const k=Math.round(s*d.bpm/60),b=k/d.beats;return Number.isInteger(b)?b+(b===1?' bar':' bars'):k+(k===1?' beat':' beats')};
 const pl0=()=>mode==='playlist'||!!rec;
 function draw(){homes();
-  const t=T();keys();pad.style.setProperty('--c',shade(t.color));
+  const t=T();keys();hueOf(pad,t.color);
   for(const h of picks)if(!t.hits.includes(h))picks.delete(h);if(pl0())selecting=false;
   let dots=[...pad.querySelectorAll('.dot')];
   while(dots.length<t.hits.length){const b=document.createElement('button');b.className='dot';b.type='button';pad.append(b);dots.push(b)}
@@ -829,15 +877,17 @@ function draw(){homes();
   t.hits.forEach(([s,n],i)=>{const b=dots[i];b.style.left=xOf(s)+'px';b.style.top=yOf(n)+'px';b.classList.toggle('sel',i===sel||picks.has(t.hits[i]));b.classList.toggle('off',!!t.hits[i][2]);b.setAttribute('aria-label',`Strike ${i+1}${picks.has(t.hits[i])?', selected':''}: ${note(n)} at ${s.toFixed(2)} seconds${t.hits[i][2]?', muted because it doesn’t fit the scale or range':''}. Arrow keys move it, Delete removes it.`)});
   const step=d.bpm?60/d.bpm:d.len>4?1:.5;let html='';
   for(let i=1;i*step<d.len-.001;i++)html+=`<div class="tick${d.bpm&&i%d.beats===0?' big':''}" style="left:${xOf(i*step)}px"></div>`;
-  if(t.times>1){for(let i=1;i<=t.times;i++)if(i*t.every<d.len-.001)html+=`<div class="seam" style="left:${xOf(i*t.every)}px"></div>`;for(const[s,n,m]of spread(t).slice(t.hits.length))html+=`<div class="rep${m?' off':''}" style="--c:${shade(t.color)};left:${xOf(s)}px;top:${yOf(n)}px"></div>`}
-  d.tracks.forEach((o,i)=>{if(i!==cur&&!o.mute)for(const[s,n,m]of spread(o))if(rowOf(n)>=0)html+=`<div class="ghost${m?' off':''}" style="--c:${shade(o.color)};left:${xOf(s)}px;top:${yOf(n)}px"></div>`});
+  if(t.times>1){for(let i=1;i<=t.times;i++)if(i*t.every<d.len-.001)html+=`<div class="seam" style="left:${xOf(i*t.every)}px"></div>`;for(const[s,n,m]of spread(t).slice(t.hits.length))html+=`<div class="rep${m?' off':''}" style="${ink2(t.color)};left:${xOf(s)}px;top:${yOf(n)}px"></div>`}
+  d.tracks.forEach((o,i)=>{if(i!==cur&&!o.mute)for(const[s,n,m]of spread(o))if(rowOf(n)>=0)html+=`<div class="ghost${m?' off':''}" style="${ink2(o.color)};left:${xOf(s)}px;top:${yOf(n)}px"></div>`});
   $('lines').innerHTML=html;
-  for(const[k]of SL){$(k).value=t[k];$(k).style.setProperty('--p',(t[k]-$(k).min)/($(k).max-$(k).min)*100+'%');$(k+'o').textContent=k==='pitch'?(t[k]>0?'+':'')+t[k]:Math.round(t[k]*100)+'%'}
+  for(const[k]of SL){$(k).value=t[k];$(k).style.setProperty('--p',(t[k]-$(k).min)/($(k).max-$(k).min)*100+'%');$(k+'o').textContent=Math.round(t[k]*100)+'%'}
+  {const v=t.pitch,odd=!!(v%12),by=Math.abs(v)+' semitone'+(Math.abs(v)===1?'':'s')+(v>0?' higher':' lower');build('pitch',[odd&&v],()=>[...(odd?[opt(v,by)]:[]),opt(12,'One higher'),opt(0,'Normal'),opt(-12,'One lower')]);$('pitch').value=v;$('stepup').disabled=$('stepdown').disabled=!t.hits.length||locked()||!!rec;
+  $('apart').hidden=!odd||!t.hits.length||!!rec||locked();if(odd)put($('apartsay'),`Your layer ${tag(cur)} sounds ${by} than its keys show, so it can leave the scale.`)}
   const pl=mode==='playlist';document.querySelectorAll('.compose,.edit,.plist').forEach(e=>{const c=e.classList;e.hidden=pl?!c.contains('plist'):c.contains('plist')&&!c.contains('compose')});
   if(window.claude)$('share').hidden=true;document.body.classList.toggle('playlist',pl);$('eh').textContent=pl?'Add an example ding':'Start from an example';$('wav').textContent=pl?'Whole song as sound (.wav)':'Sound file (.wav)';{const w=$('eg').whole;if(pl)w.remove();else if(!w.isConnected)$('eg').append(w)}
   for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.mode===mode);
   const n=t.hits.length;$('len').textContent=(n===1?'1 strike':n+' strikes')+(t.times>1?' ×'+t.times:'')+(d.bpm?`, ${barsOf(d)} bar${barsOf(d)>1?'s':''}`:`, ${+d.len.toFixed(1)} seconds`);
-  const lock=locked(),many=picks.size;$('rm').hidden=sel<0&&!many||lock;$('rm').textContent=many>1?'Remove '+many:'Remove';$('cpy').hidden=$('rm').hidden||!!rec;$('pst').hidden=!pocket||lock||!!rec;$('every1').hidden=lock||!!rec||!selecting||many>0;$('choose').hidden=lock||!!rec||!n&&!selecting;$('choose').textContent=selecting||many?'Done':'Select';$('choose').setAttribute('aria-pressed',selecting||many>0);document.body.classList.toggle('picking',selecting&&!lock);if(many||selecting)$('len').textContent=many+' of '+n+' selected';$('locked').hidden=!lock;$('clear').hidden=sel>=0||lock||selecting||many>0;$('clear').disabled=!n||!!rec;$('undo').disabled=!past.some(live0)||!!rec||lock;$('reset').disabled=!!rec||lock;document.body.classList.toggle('lock',lock);
+  const lock=locked(),many=picks.size;$('rm').hidden=sel<0&&!many||lock;$('rm').textContent=many>1?'Remove '+many:'Remove';$('cpy').hidden=$('shove0').hidden=$('rm').hidden||!!rec;if($('shove0').hidden)nudging=false;$('nudge').hidden=!nudging;$('shove0').setAttribute('aria-expanded',nudging);$('pastall').hidden=n<9;$('addat').disabled=lock||!!rec;addDraw();$('pst').hidden=!pocket||lock||!!rec;$('every1').hidden=lock||!!rec||!selecting||many>0;$('choose').hidden=lock||!!rec||!n&&!selecting;$('choose').textContent=selecting||many?'Done':'Select';$('choose').setAttribute('aria-pressed',selecting||many>0);document.body.classList.toggle('picking',selecting&&!lock);if(many||selecting)$('len').textContent=many+' of '+n+' selected';$('locked').hidden=!lock;$('clear').hidden=sel>=0||lock||selecting||many>0;$('clear').disabled=!n||!!rec;$('undo').disabled=!past.some(live0)||!!rec||lock;$('reset').disabled=!!rec||lock;document.body.classList.toggle('lock',lock);
   const on=!!(main||queue)&&!rec;{const say=on?'Stop':'Play',b=$('play');b.innerHTML=on?STOP:PLAY;b.setAttribute('aria-label',say);b.title=say;b.classList.toggle('on',on)}$('play').disabled=!!rec||!on&&(pl?!list.items.length:!d.tracks.some(sounding));
   $('rec').innerHTML=rec?STOP:REC;$('rec').title=rec?'Stop recording':'Record';$('rec').setAttribute('aria-label',$('rec').title);loopDraw(pl?list:d);$('loop').disabled=!!rec;
   {const n=t.times||1,x=document.activeElement;if(x!==$('reps'))$('reps').value=n;$('repsdown').disabled=n<2;$('partbox').hidden=n<2;$('every').hidden=!d.bpm;$('everys').hidden=!!d.bpm;if(n>1){if(d.bpm){const q=60/d.bpm,min=Math.round(least(d,t)/q),now=Math.round(t.every/q);build('every',[min,now,d.beats,d.bpm],()=>{const ks=new Set([now]);for(let k=1;k<d.beats;k++)ks.add(k);for(let b=1;b*d.beats*q*2<=room(d)+1e-6;b++)ks.add(b*d.beats);return[...ks].sort((a,b)=>a-b).map(k=>{const o=opt(k,span(k*q)+(k<min?' (too short)':''));o.disabled=k<min;return o})});$('every').value=now}else if(x!==$('everysec'))$('everysec').value=+t.every.toFixed(2)}}
@@ -845,26 +895,26 @@ function draw(){homes();
   const names=d.tracks.map(nameOf);
   const gone=mutedBy(),count=gone.reduce((a,x)=>a+x[1],0);if(!count)fitted=false;$('fit').hidden=pl||!count||fitted;$('cancelscale').hidden=undoScale!==past.at(-1)||locked();put($('fitsay'),`${count} strike${count>1?'s don’t':' doesn’t'} fit ${scaleName()}${d.tracks.some(o=>o.hits.some(h=>h[2]?.[0]==='R'))?' or the keys on show':''}, so ${count>1?'they’re':'it’s'} muted`+(d.tracks.length>1?' ('+gone.map(([i,c])=>c+' in layer '+tag(i)).join(', ')+').':'.'));
   $('keysum').textContent='Keys: '+scaleName()+', '+(tapAs==='one'?'one note a tap':TAPS[tapAs][0].split(' (')[0].toLowerCase());$('scale').value=d.scale;$('root').value=d.root;$('tap').value=tapAs;$('low').value=t.low;$('octs').value=t.octs;
-  put($('rangeof'),(d.tracks.length>1?'Lowest key and octaves only change your layer '+tag(cur)+'. ':'')+(K.length*24>$('scroll').clientHeight?'To see more keys, use the arrows under them, or drag the note names up or down.':''));$('rangeof').hidden=!$('rangeof').textContent;
+  put($('rangeof'),(d.tracks.length>1?'Lowest key and octaves only change your layer '+tag(cur)+'. ':'')+(K.length*rowMin()>$('scroll').clientHeight?'To see more keys, use the arrows under them, or drag the note names up or down.':''));$('rangeof').hidden=!$('rangeof').textContent;
   if(!layerBy(hued)||arranging||pl0())$('colors').hidden=true;$('fill').hidden=!!t.hits.length||!t.part||!d.bpm||!!guide;
   reach();$('guideme').hidden=!!guide;$('guide').inert=!!rec;guideDraw();
   put($('which'),d.tracks.length>1?'For layer '+tag(cur):'');
   for(const o of ticked)if(!d.tracks.includes(o))ticked.delete(o);$('layundo').disabled=!lpast.length||!!rec||lock;$('layundo').title=lpast.length?'Undo: '+lpast.at(-1).what:'Undo layer changes';if(binned!==lpast.at(-1))$('laysay').textContent='';
-  {const n=ticked.size,all=d.tracks.length,space=LAYERS-all;$('allticks').checked=n===all;$('allticks').indeterminate=n>0&&n<all;$('ticksay').textContent=!n?'Select all':n+' selected'+(n>space?space?`. Room to duplicate ${space}`:`. ${LAYERS} layers is the most, so no room to duplicate`:'');$('bin').disabled=!n||lock;$('twin').disabled=!n||n>space;$('takeout').disabled=![...ticked].some(o=>o.hits.length);const whole=full1();$('bind').disabled=!n||lock||whole.length===1&&inGroup(whole[0]).length===n;$('free').hidden=![...ticked].some(o=>o.group);$('free').disabled=lock}
-  if(pl0())arranging=false;if(!arranging)ticked.clear();$('lays').classList.toggle('arranging',arranging);if(seen.arr!==arranging){seen.arr=arranging;$('arrange').innerHTML=arranging?'Done':PEN;$('arrange').setAttribute('aria-pressed',arranging);$('arrange').setAttribute('aria-label',arranging?'Done editing layers':'Edit layers');$('arrange').title=arranging?'Done':'Edit: reorder, duplicate, delete (E)'}
-  build('layers',[prefs.soft,lock,cur,d.len,arranging,d.tracks.map(o=>ticked.has(o)),d.tracks.map(o=>[o.kind,o.tone,o.hits,o.times,o.every,o.mute,o.name,o.color,o.part,o.group]),[...folded]],()=>(slid=null,d.tracks).flatMap((o,i)=>{const G=o.group,head=G&&d.tracks[i-1]?.group!==G?[groupRow(G)]:[];if(G&&folded.has(G))return head;
+  {const n=ticked.size,all=d.tracks.length,space=LAYERS-all;$('allticks').checked=n===all;$('allticks').indeterminate=n>0&&n<all;$('ticksay').textContent=!n?'Select all':n+' selected'+(n>space?space?`. Room to duplicate ${space}`:`. ${LAYERS} layers is the most, so no room to duplicate`:'');$('bin').disabled=!n||lock;$('twin').disabled=!n||n>space;$('takeout').disabled=![...ticked].some(o=>o.hits.length);const whole=full1();$('bind').disabled=!n||lock||whole.length===1&&inGroup(whole[0]).length===n;$('free').hidden=![...ticked].some(o=>o.group);$('free').disabled=lock;const one=lock?-1:tickedRow();$('upone').disabled=one<1;$('downone').disabled=one<0||one>=$('layers').children.length-1}
+  if(pl0())arranging=false;if(!arranging)ticked.clear();$('lays').classList.toggle('arranging',arranging);if(seen.arr!==arranging){seen.arr=arranging;$('arrange').innerHTML=arranging?'Done':PEN;$('arrange').setAttribute('aria-pressed',arranging);$('arrange').setAttribute('aria-label',arranging?'Done editing layers':'Edit layers');$('arrange').title=arranging?'Done':'Edit: reorder, duplicate, delete ('+(prefs.mod?MOD:'')+'E)'}
+  build('layers',[lock,cur,d.len,arranging,d.tracks.map(o=>ticked.has(o)),d.tracks.map(o=>[o.kind,o.tone,o.hits,o.times,o.every,o.mute,o.name,o.color,o.part,o.group]),[...folded]],()=>(slid=null,d.tracks).flatMap((o,i)=>{const G=o.group,head=G&&d.tracks[i-1]?.group!==G?[groupRow(G)]:[];if(G&&folded.has(G))return head;
     const pickIt=()=>{o=d.tracks[i];ticked.has(o)?ticked.delete(o):ticked.add(o);draw()},a=btn('','l'+i,'',()=>{if(arranging)return pickIt();cur=i;sel=-1;draw();aim()}),low=Math.min(...o.hits.map(h=>h[1])),span=Math.max(11,Math.max(...o.hits.map(h=>h[1]))-low);a.innerHTML=`${esc(names[i])} <small>${esc(called(o))}, ${o.hits.length||'no'} strike${o.hits.length===1?'':'s'}${o.times>1?' ×'+o.times:''}</small>`;a.setAttribute('aria-pressed',arranging?ticked.has(o):i===cur);a.setAttribute('aria-keyshortcuts','F2 Alt+ArrowUp Alt+ArrowDown');
     const s=document.createElement('span');s.className='strip';s.innerHTML=spread(o).map(([t,n])=>`<i style="left:${t/d.len*98}%;top:${(1-(n-low)/span)*11}px"></i>`).join('');a.append(s);
     const m=btn('','m'+i,'Mute layer “'+names[i]+'”',()=>{o=d.tracks[i];noted(o.mute?'unmute':'mute',{k:'set',id:o.id,field:'mute',was:o.mute});o.mute=!o.mute;changed()});m.className='mute';m.title=o.mute?'Muted':'Mute';m.innerHTML=o.mute?OFF:ON;m.setAttribute('aria-pressed',o.mute);
     const c=document.createElement('input'),x=document.createElement('label');c.type='checkbox';c.checked=ticked.has(o);c.dataset.k='c'+i;c.setAttribute('aria-label','Tick layer “'+names[i]+'”');c.onchange=pickIt;x.className='tick0';x.append(c);
-    const g=btn('','g'+i,'Move layer “'+names[i]+'”. Up and down arrow keys move it',()=>{});g.className='grip';g.title='Drag to reorder';g.innerHTML=GRIP;g.hidden=d.tracks.length<2;const face=document.createElement('div'),act=(k,name,icon,go)=>{const b=btn('','',name+' layer “'+names[i]+'”',()=>go([d.tracks[i]]));b.className='act '+k;b.title=name;b.innerHTML=icon;b.hidden=true;return b};face.className='face';const hue=btn('','h'+i,'Colour of layer “'+names[i]+'”',()=>hues(i));hue.className='hue';hue.title='Change colour';hue.setAttribute('aria-haspopup','true');hue.innerHTML=`<span class="sw" style="--c:${shade(o.color)}"></span>`;face.append(x,hue,a,m,g);const l=li(act('dup','Duplicate',TWO,twin),face,act('del','Delete',BIN,drop0));l.at=i;l.style.setProperty('--c',shade(o.color));l.style.setProperty('--on-c',inkOn(shade(o.color)));l.classList.toggle('on',!arranging&&i===cur);l.classList.toggle('off',o.mute);l.classList.toggle('kid',!!G);return[...head,l]}));
+    const g=btn('','g'+i,'Move layer “'+names[i]+'”. Up and down arrow keys move it',()=>{});g.className='grip';g.title='Drag to reorder';g.innerHTML=GRIP;g.hidden=d.tracks.length<2;const face=document.createElement('div'),act=(k,name,icon,go)=>{const b=btn('','',name+' layer “'+names[i]+'”',()=>go([d.tracks[i]]));b.className='act '+k;b.title=name;b.innerHTML=icon;b.hidden=true;return b};face.className='face';const hue=btn('','h'+i,'Colour of layer “'+names[i]+'”',()=>hues(i));hue.className='hue';hue.title='Change colour';hue.setAttribute('aria-haspopup','true');hue.innerHTML=`<span class="sw" style="${ink2(o.color)}"></span>`;face.append(x,hue,a,m,g);const l=li(act('dup','Duplicate',TWO,twin),face,act('del','Delete',BIN,drop0));l.at=i;hueOf(l,o.color);l.style.setProperty('--on-c',inkOn(shade(o.color)));l.classList.toggle('on',!arranging&&i===cur);l.classList.toggle('off',o.mute);l.classList.toggle('kid',!!G);return[...head,l]}));
   document.querySelectorAll('#list .x,#list .ed').forEach(b=>b.disabled=lock||!!b.end);
   savedDraw();$('add').disabled=$('plus').disabled=d.tracks.length>=LAYERS;
   const val=valueOf(t),here=[...new Set(d.tracks.map(valueOf))].filter(v=>v.startsWith('h:'));      // sounds that came with this ding
   build('kind',[prefs.favs,mine,here,val,called(t)],()=>{const g=(label,ks)=>{const o=document.createElement('optgroup');o.label=label;o.append(...ks.map(v=>{const x=fromValue(v);return opt(v,v===val?called(t):soundName(x.kind,x.name))}));return ks.length?[o]:[]},rest=ks=>ks.filter(k=>!prefs.favs.includes(k)),all=rest(Object.keys(KINDS));
-    return[...g('★ Favourites',prefs.favs),...g('My sounds',rest(mine.map(m=>'s:'+m.name))),...g('Came with this ding',here),...g(prefs.favs.length||mine.length||here.length?'More sounds':'Sounds',all)]});
-  $('mkedit').hidden=!parts(t.kind);$('mkedit').disabled=$('maker').disabled=$('mok').disabled=$('mhear').disabled=!!rec;
-  $('strum').checked=t.strum;$('kind').value=val;const off=astray(t),stray=val.startsWith('h:');$('unsaved').hidden=!off&&!stray;$('back').hidden=!off;$('back').disabled=$('keep').disabled=$('mysounds').disabled=!!rec;$('moved').hidden=!off;$('fav').disabled=stray;const f=prefs.favs.includes(val);$('fav').setAttribute('aria-pressed',f);$('fav').setAttribute('aria-label','Favourite: '+called(t));$('fav').title=f?'Remove from favourites':'Add to favourites';
+    return[opt('new','＋ Create new instrument'),document.createElement('hr'),...g('★ Favourites',prefs.favs),...g('My sounds',rest(mine.map(m=>'s:'+m.name))),...g('Came with this ding',here),...g(prefs.favs.length||mine.length||here.length?'More sounds':'Sounds',all)]});
+  $('mkedit').hidden=!parts(t.kind);$('mkedit').disabled=$('mok').disabled=$('mhear').disabled=!!rec;
+  $('strum').checked=t.strum;if(!asking)$('kind').value=val;const off=astray(t),stray=val.startsWith('h:');$('unsaved').hidden=!off&&!stray;$('back').hidden=!off;$('back').disabled=$('keep').disabled=$('mysounds').disabled=!!rec;$('moved').hidden=!off;$('fav').disabled=stray;const f=prefs.favs.includes(val);$('fav').setAttribute('aria-pressed',f);$('fav').setAttribute('aria-label','Favourite: '+called(t));$('fav').title=f?'Remove from favourites':'Add to favourites';
   $('usebeat').checked=!!d.bpm;$('secs').hidden=!!d.bpm;$('beat').hidden=$('clickbox').hidden=!d.bpm;$('sped').hidden=!sped||!d.bpm||lock||past.at(-1)!==sped;$('bpmnote').hidden=!d.bpm||$('bpmwhat').getAttribute('aria-expanded')!=='true';$('click').checked=prefs.click;
   if(document.activeElement!==$('length'))$('length').value=+d.len.toFixed(2);
   if(d.bpm){if(document.activeElement!==$('bpm'))$('bpm').value=d.bpm;$('beats').value=d.beats;build('bars',most(d),()=>Array.from({length:most(d)},(_,i)=>opt(i+1)));$('bars').value=barsOf(d)}}
@@ -1088,7 +1138,7 @@ const at=e=>{const r=pad.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-
 // The note names sit outside the keys, so a finger there can scroll them. A tap there plays the note.
 $('names').addEventListener('click',e=>{if(!rec)preview(chord(d,tapAs,at(e).n))});$('names').addEventListener('pointerdown',e=>{if(rec)press(e)});
 pad.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();const p=at(e);if(rec){try{pad.setPointerCapture(e.pointerId)}catch{}return press(e)}if(drag)return;if(locked())return say('The keys are locked while it plays. Press Stop to change strikes.');
-  if(box)return;const hits=T().hits;let best=-1,far=d.len>8?12:d.len>3?18:24;
+  if(box)return;const hits=T().hits;let best=-1,far=(d.len>8?12:d.len>3?18:24)*(prefs.big?1.5:1);
   // a touch on a repeat picks up the strike it repeats, and one between repeats adds a strike to the part that repeats
   spread(T()).forEach(([t,n],i)=>{const q=Math.hypot(xOf(t)-p.x,yOf(n)-p.y);if(q<far){far=q;best=i%hits.length}});
   if(selecting||e.shiftKey||picks.size){const add=selecting||e.shiftKey,h=hits[best];
@@ -1146,11 +1196,21 @@ addEventListener('keydown',e=>{if(rec||locked()||mode==='playlist'||e.target.mat
     else if(k==='a'&&near&&T().hits.length){e.preventDefault();pickAll()}
     return}
   if(k==='escape'&&(selecting||picks.size))return pickDone();
-  if(!near)return;const i=[...pad.querySelectorAll('.dot')].indexOf(e.target);
+  if(!near||['addat','pastall'].includes(e.target.id)||$('nudge').contains(e.target))return;const i=[...pad.querySelectorAll('.dot')].indexOf(e.target);
   if(i>=0&&(k==='enter'||k===' ')&&(e.shiftKey||selecting)){e.preventDefault();e.stopImmediatePropagation();const h=T().hits[i];picks.has(h)?picks.delete(h):picks.add(h);sel=-1;return draw()}
   if(!picks.size||e.altKey||e.shiftKey)return;const m={arrowleft:[-.05,0],arrowright:[.05,0],arrowup:[0,1],arrowdown:[0,-1]}[k];
   if(m){e.preventDefault();e.stopImmediatePropagation();mark();shove(lifted([...picks]),...m);changed();preview([...picks][0][1])}
   else if(k==='delete'||k==='backspace'){e.preventDefault();e.stopImmediatePropagation();remove()}},true);
+// The same moves as dragging, one step a press, for anyone who can't drag.
+$('shove0').onclick=()=>{nudging=!nudging;draw()};$('nudge').onclick=e=>{const by=e.target.dataset?.by?.split(' ').map(Number),hs=picks.size?[...picks]:T().hits[sel]?[T().hits[sel]]:[];if(!by||!hs.length||rec||locked())return;mark();shove(lifted(hs),...by);changed();preview(hs[0][1]);hear('where',whereIs(hs[0][1],hs[0][0]))};
+// Adding a strike from the keyboard: a marker the arrow keys move over the keys, and Enter sets one down there.
+function addDraw(){const b=$('addat');if(!K.includes(mk0.n))mk0.n=K[K.length>>1];mk0.t=clamp(mk0.t,0,edge());b.style.left=xOf(mk0.t)+'px';b.style.top=yOf(mk0.n)+'px';b.setAttribute('aria-label','Add a strike: '+whereIs(mk0.n,mk0.t)+'. Arrow keys move, Shift goes further, Enter adds')}
+$('addat').onfocus=()=>{addDraw();$('addat').scrollIntoView({block:'nearest'})};
+$('addat').onkeydown=e=>{const q=d.bpm?60/d.bpm:.4,m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!m||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();
+  if(m[0]){const g=e.shiftKey?q:q/4;mk0.t=(Math.round(mk0.t/g)+m[0])*g}else{mk0.n=K[clamp(K.indexOf(mk0.n)+m[1]*(e.shiftKey?5:1),0,K.length-1)];preview([mk0.n])}addDraw();$('addat').scrollIntoView({block:'nearest'});hear('where',whereIs(mk0.n,mk0.t))};
+$('addat').onclick=()=>{if(rec||locked())return;const hs=T().hits,ns=chord(d,tapAs,mk0.n).filter(n=>!hs.some(h=>h[1]===n&&Math.abs(h[0]-mk0.t)<.005));if(!ns.length)return hear('where','There’s already a strike there');if(hs.length>=MAX)return say('That’s the most strikes one layer can hold: '+MAX+'.');
+  mark();hs.push(...ns.slice(0,MAX-hs.length).map(n=>[mk0.t,n]));sel=-1;changed();preview(ns);hear('where','Added '+whereIs(mk0.n,mk0.t))};
+$('pastall').onclick=()=>$('choose').focus();
 const remove=()=>{if(picks.size){mark();T().hits=T().hits.filter(h=>!picks.has(h));picks.clear();sel=-1;return changed()}if(sel<0)return;mark();T().hits.splice(sel,1);sel=-1;changed()};
 pad.addEventListener('focusin',e=>{const i=[...pad.querySelectorAll('.dot')].indexOf(e.target);if(i>=0&&!rec&&!locked()&&!picks.size&&!selecting){sel=i;draw()}});
 pad.addEventListener('keydown',e=>{if(rec||locked()||sel<0||!e.target.classList.contains('dot'))return;const h=T().hits[sel],m={ArrowLeft:[-.05,0],ArrowRight:[.05,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
@@ -1161,9 +1221,12 @@ addEventListener('keydown',e=>{
   if(caps&&e.code in PIANO&&mode==='compose'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.matches?.('input[type=text],textarea')&&!document.querySelector('dialog[open]')){e.preventDefault();const n=doh+PIANO[e.code];
     if(!e.repeat&&K.includes(n))rec?tap(n,e.timeStamp):preview(chord(d,tapAs,n),true);return}
   if(rec){const n=K[KEYS.indexOf(e.code)];if(n&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();tap(n,e.timeStamp)}else if(e.key==='Escape')finish();return}
-  if(e.key===' '&&e.target===document.body){e.preventDefault();$('play').click()}});
+  if(e.key===' '&&modded(e)&&(prefs.mod?!document.querySelector('dialog[open]'):e.target===document.body)){e.preventDefault();$('play').click()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&rec)finish()});addEventListener('pagehide',()=>{if(rec)finish()});
 
+$('pitch').onchange=()=>{const t=T();mark();t.pitch=+$('pitch').value;changed(true);heard()};
+for(const[id,by]of[['stepup',1],['stepdown',-1]])$(id).onclick=()=>{if(rec||locked())return;const t=T(),was=copy(d);if(!stepAll(d,t,by))return say('There are no more keys that way.');remember({...was,cur});changed();aim();preview(t.hits[0][1]);hear('where','All notes moved '+(by>0?'up':'down')+' one step')};
+$('match').onclick=()=>{if(rec||locked())return;mark();const t=T(),off=trueKeys(d,t);changed(true);aim();heard();say('The keys now show what you hear. '+(off?`${many(off,'strike','strikes')} didn’t fit ${scaleName()}, so ${off>1?'they':'it'} moved to the closest ${off>1?'notes':'note'} in it.`:'It sounds the same as before.'));$('kind').focus({preventScroll:true})};
 for(const[k]of SL){let from=null,held=null;const s=$(k);
   // Scrolling a phone with a finger that lands on a slider nudges it, so when the scroll takes over, put it back.
   s.addEventListener('pointerdown',()=>held=T()[k]);s.addEventListener('pointerup',()=>held=null);
@@ -1198,10 +1261,10 @@ function told(text){binned=lpast.at(-1);const e=$('laysay');put(e,text);e.append
 const full0=n=>{$('laysay').textContent=`There’s no room for ${n>1?n+' more':'another'}: a ding can hold ${LAYERS} layers.`};
 $('arrange').onclick=()=>{arranging=!arranging;draw()};
 addEventListener('keydown',e=>{if(mode!=='compose'||rec||document.querySelector('dialog[open]'))return;
-  if(!caps&&e.key?.toLowerCase()==='e'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&!e.target.matches?.('input:not([type=checkbox],[type=range]),textarea,select')){e.preventDefault();$('arrange').onclick();$('lays').scrollIntoView({block:'nearest'});$('arrange').focus()}
+  if((!caps||prefs.mod)&&e.key?.toLowerCase()==='e'&&modded(e)&&!e.repeat&&!e.target.matches?.('input:not([type=checkbox],[type=range]),textarea,select')){e.preventDefault();$('arrange').onclick();$('lays').scrollIntoView({block:'nearest'});$('arrange').focus()}
   else if(e.key==='Escape'&&arranging&&!e.target.matches?.('input[type=text]')&&!picks.size&&!selecting){arranging=false;draw()}});
-// The first colour no layer has, or the one the fewest have.
-const nextColor=()=>{const n=COLORS.map((_,i)=>d.tracks.filter(t=>t.color===i).length);return n.indexOf(Math.min(...n))};
+// The first colour no layer has, or the one the fewest have, as a pastel if the layer in use is one.
+const nextColor=()=>{const n=COLORS.slice(0,BRIGHT).map((_,i)=>d.tracks.filter(t=>t.color%BRIGHT===i).length);return n.indexOf(Math.min(...n))+(T()?.color>=BRIGHT?BRIGHT:0)};
 // Each copy goes right under its original, with its own name and colour. Whole groups are copied as a new group, under the old one.
 function twin(list,whole=[]){list=d.tracks.filter(t=>list.includes(t));if(rec||!list.length)return;if(d.tracks.length+list.length>LAYERS)return full0(list.length);seal();const made=[];
   numbered();let to;const sets=[];
@@ -1212,6 +1275,9 @@ function twin(list,whole=[]){list=d.tracks.filter(t=>list.includes(t));if(rec||!
   keepFolds();noted('duplicate',{k:'add',ids:made.map(t=>t.id),had:Object.fromEntries(made.map(t=>[t.id,copy(t.hits)]))});
   cur=d.tracks.indexOf(to);sel=-1;picks.clear();ticked.clear();changed(true);aim();live();
   told(sets.length===1&&made.length===list.length&&list.every(t=>t.group===sets[0][0])?`“${sets[0][1]}” is a copy of “${sets[0][0]}”, with ${many(list.length,'layer','layers')}. They play together until you change one.`:list.length>1?`${list.length} layers duplicated. Each copy plays along with its original until you change one.`:`Layer ${tag(cur)} is a copy of ${tag(cur-1)}, strikes and sound included. They play together until you change one.`)}
+// The row to move: one ticked layer, or one whole ticked group.
+function tickedRow(){const whole=full1(),l=[...$('layers').children];if(whole.length===1&&inGroup(whole[0]).length===ticked.size)return l.findIndex(x=>x.group===whole[0]);return ticked.size===1?l.findIndex(x=>!x.group&&d.tracks[x.at]===[...ticked][0]):-1}
+let stepRow=null;for(const[id,by]of[['upone',-1],['downone',1]])$(id).onclick=()=>{const i=tickedRow();if(i>=0&&!rec&&!locked()){stepRow(i,by);if($(id).disabled)$(by<0?'downone':'upone').focus()}};
 $('twin').onclick=()=>twin([...ticked],full1());
 // ---- groups: layers under one name, which fold up into one row ----
 const groups=()=>[...new Set(d.tracks.map(t=>t.group).filter(Boolean))],inGroup=g=>d.tracks.filter(t=>t.group===g),full1=()=>groups().filter(g=>inGroup(g).every(t=>ticked.has(t))),keepFolds=()=>write('ding.folded',[...folded]);
@@ -1226,7 +1292,7 @@ function groupRow(G){const l=inGroup(G),shut=folded.has(G),all=l.every(t=>ticked
   const pick=()=>{const l=inGroup(G),on=!l.every(t=>ticked.has(t));for(const t of l)on?ticked.add(t):ticked.delete(t);draw()};
   const open=btn('','f'+k,(shut?'Unfold ':'Fold ')+name,()=>fold(G));open.className='fold';open.innerHTML=svg(shut?'M9 5l8 7-8 7z':'M5 9l7 8 7-8z');open.setAttribute('aria-expanded',!shut);
   const a=btn('','G'+k,'',()=>arranging?pick():fold(G));a.setAttribute('aria-keyshortcuts','F2 Alt+ArrowUp Alt+ArrowDown');const has=shut&&l.includes(T())&&l.length>1;
-  a.innerHTML=`${esc(G)} <small>${many(l.length,'layer','layers')}, ${n?many(n,'strike','strikes'):'no strikes'}${has?'. On '+esc(nameOf(T(),cur)):''}</small>${shut?`<span class="chips" aria-hidden="true">${l.map(t=>`<i class="${t.mute?'off':''}" style="--c:${shade(t.color)}"></i>`).join('')}</span>`:''}`;
+  a.innerHTML=`${esc(G)} <small>${many(l.length,'layer','layers')}, ${n?many(n,'strike','strikes'):'no strikes'}${has?'. On '+esc(nameOf(T(),cur)):''}</small>${shut?`<span class="chips" aria-hidden="true">${l.map(t=>`<i class="${t.mute?'off':''}" style="${ink2(t.color)}"></i>`).join('')}</span>`:''}`;
   const m=btn('','M'+k,'Mute '+name,()=>{const l=inGroup(G),on=!l.every(t=>t.mute);noted(on?'mute group':'unmute group',ordered());for(const t of l)t.mute=on;changed()});m.className='mute';m.title=hush?'Muted':'Mute';m.innerHTML=hush?OFF:ON;m.setAttribute('aria-pressed',hush);
   const c=document.createElement('input'),x=document.createElement('label');c.type='checkbox';c.checked=all;c.indeterminate=some&&!all;c.dataset.k='C'+k;c.setAttribute('aria-label','Tick '+name);c.onchange=pick;x.className='tick0';x.append(c);
   const g=btn('','H'+k,'Move '+name+'. Up and down arrow keys move it',()=>{});g.className='grip';g.title='Drag to reorder';g.innerHTML=GRIP;
@@ -1293,7 +1359,10 @@ function choose(v){const t=T(),x=fromValue(v);if(!x)return;mark();const own=x.so
   t.kind=x.kind;if(x.name)t.tone=x.name;else delete t.tone;if(own)for(const k of SET)t[k]=own[k];
   if(GUITARS[t.kind]&&x.soft==null)t.strum=t.home.strum=true;
   t.home=own?soundIs(t):{...t.home,kind:t.kind,tone:t.tone};changed(true);heard()}
-$('kind').onchange=()=>choose($('kind').value);
+// The first thing in the list makes an instrument instead of choosing one. Arrow keys can pass over it in a closed list, so there it waits for Enter.
+let lastKey='';$('kind').addEventListener('pointerdown',()=>lastKey='');const offNew=()=>{if(asking){asking=false;draw()}},makeNew=()=>{offNew();$('kind').value=valueOf(T());mkOpen(null)};
+$('kind').addEventListener('keydown',e=>{lastKey=e.key;if(asking&&(e.key==='Enter'||e.key===' ')){e.preventDefault();makeNew()}else if(asking&&e.key==='Escape')offNew()});$('kind').onblur=offNew;
+$('kind').onchange=()=>{const v=$('kind').value;if(v!=='new'){asking=false;return choose(v)}if(rec){$('kind').value=valueOf(T());return}if(['','Enter',' ','Tab'].includes(lastKey))return makeNew();asking=true;hear('where','Press Enter to create a new instrument')};
 $('fav').onclick=()=>{const v=valueOf(T()),x=fromValue(v),i=prefs.favs.indexOf(v);if(v.startsWith('h:'))return;i<0?prefs.favs.push(v):prefs.favs.splice(i,1);write('ding.prefs',prefs);draw();say(soundName(x.kind,x.name)+(i<0?' is now at the top of the sounds list.':' is no longer a favourite.'))};
 function newLayer(job){const j=JOBS[job],used=d.tracks.map(valueOf),x=fromValue([...prefs.favs,...Object.keys(KINDS)].find(k=>!used.includes(k))||'bell');
   d.tracks.push(clean({tracks:[{...(j?.[1]||{clang:.3,...x,name:'',tone:x.name}),hits:[],part:j?job:'',color:nextColor()}]}).tracks[0]);cur=d.tracks.length-1;sel=-1}
@@ -1349,6 +1418,7 @@ ul.addEventListener('pointerup',e=>{const b=tapped;if(b&&b===e.target.closest('.
 ul.addEventListener('contextmenu',e=>{if(g)e.preventDefault()});
 // told from the clock and not the browser's own double click, because the first click redraws the list
 let was=null;ul.addEventListener('click',e=>{const l=e.target.closest('li');if(!l||!e.detail||!e.target.closest('[aria-keyshortcuts]'))return;const i=rows().indexOf(l),t=e.timeStamp;if(!arranging&&was?.i===i&&t-was.t<450){was=null;e.stopPropagation();if(l.group)fold(l.group);renameRow(rows()[i])}else was={i,t}},true);
+stepRow=(i,by)=>{carry(rows()[i]);move(i,clamp(i+by,0,rows().length-1))};
 ul.addEventListener('keydown',e=>{const l=e.target.closest('li'),i=rows().indexOf(l),by={ArrowUp:-1,ArrowDown:1}[e.key],grip=e.target.matches('.grip'),row=e.target.matches('[aria-keyshortcuts]');if(i<0||rec)return;
   const G=l.group,t=d.tracks[l.at],back=q=>(G?rows().find(l=>l.group===G):rowOfLayer(t))?.querySelector(q)?.focus();
   if(by&&(grip||row&&e.altKey)){e.preventDefault();carry(l);move(i,clamp(i+by,0,rows().length-1));back(grip?'.grip':'[aria-keyshortcuts]')}
@@ -1361,24 +1431,32 @@ function hintDraw(){const alt=/Mac/.test(navigator.platform)?'Option':'Alt';
   const key=/Mac/.test(navigator.platform)?'Cmd':'Ctrl';
   const moves=hand==='touch'?{Layers:[['Tap','Choose it'],['Double tap its name','Rename it'],['Hold, then drag','Change the order'],['Swipe left','Delete it'],['Swipe right','Duplicate it'],['Tap its dot','Change its colour'],['Tap its ear','Mute it'],['Tap the pencil','Pick several, or group them'],['Tap a group','Fold it up, or open it']],
     Strikes:[['Tap the keys','Add one'],['Drag a strike','Move it'],['Press Select, then draw a box','Pick several to move, copy or remove'],['Slide on the note names','See higher or lower keys']]}
-    :{Layers:[['Click','Choose it'],['Double-click its name, or F2','Rename it'],[`Drag, or ${alt} ↑ ↓`,'Change the order'],['Delete','Delete it'],[key+' D','Duplicate it'],['Click its dot','Change its colour'],['Click its ear','Mute it'],['E, and Esc to finish','Pick several, or group them'],['Click a group','Fold it up, or open it']],
-    Strikes:[['Click the keys','Add one'],['Drag a strike, or arrow keys','Move it'],['Shift and drag','Pick several'],['Delete','Remove what’s picked'],[`${key} C, ${key} V`,'Copy and paste'],['Number keys','Play notes while recording']],
+    :{Layers:[['Click','Choose it'],['Double-click its name, or F2','Rename it'],[`Drag, or ${alt} ↑ ↓`,'Change the order'],['Delete','Delete it'],[key+' D','Duplicate it'],['Click its dot','Change its colour'],['Click its ear','Mute it'],[(prefs.mod?MOD:'')+'E, and Esc to finish','Pick several, or group them'],['Click a group','Fold it up, or open it']],
+    Strikes:[['Click the keys','Add one'],['Drag a strike, or arrow keys','Move it'],['Shift and drag','Pick several'],['Delete','Remove what’s picked'],['Tab to the keys, arrows, Enter','Add one without a mouse'],[`${key} C, ${key} V`,'Copy and paste'],['Number keys','Play notes while recording']],
     'Caps Lock on':[['A S D F G H J K','Play C D E F G A B C'],['W E T Y U','Play the sharps'],['Several together','Play a chord'],['Caps Lock off','Letters are shortcuts again']]};
   $('movesum').textContent=hand==='touch'?'Touch controls':'Mouse and keyboard controls';
   $('moves').innerHTML=Object.entries(moves).map(([h,l])=>`<section><h3>${h}</h3><dl>${l.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>`).join('');
   $('hint').hidden=!!prefs.hints?.[hand];
-  $('hintsay').textContent=(hand==='touch'?'Double tap a layer to rename it. Hold and drag to move it. Swipe left to delete, or right to duplicate.':'Double-click a layer to rename it, or drag it to move it. Press E to pick several.')+' The rest is in the controls guide at the bottom of the page.'}
+  $('hintsay').textContent=(hand==='touch'?'Double tap a layer to rename it. Hold and drag to move it. Swipe left to delete, or right to duplicate.':'Double-click a layer to rename it, or drag it to move it. Press '+(prefs.mod?MOD:'')+'E to pick several.')+' The rest is in the controls guide at the bottom of the page.'}
 const handed=h=>{if(h===hand)return;hand=h;hintDraw()};
 addEventListener('pointerdown',e=>handed(e.pointerType==='touch'?'touch':'mouse'),true);addEventListener('keydown',e=>{if(!e.target.matches?.('input,textarea,select'))handed('mouse')},true);
 $('hintno').onclick=()=>{prefs.hints={...prefs.hints,[hand]:true};write('ding.prefs',prefs);hintDraw()};
+// ---- the accessibility menu: three choices, each remembered on its own ----
+const MOD=/Mac/.test(navigator.platform)?'Cmd+Shift+':'Ctrl+Shift+',modded=e=>!!prefs.mod===((e.ctrlKey||e.metaKey)&&e.shiftKey)&&!e.altKey&&(prefs.mod||!e.ctrlKey&&!e.metaKey);
+// One shape for each family of colours, drawn from the middle of a 24 by 24 square.
+const SHAPES=['M0-9A9 9 0 1 1-.01-9Z','M-8-8H8V8H-8Z','M0-10 10 8H-10Z','M0-11 10 0 0 11-10 0Z','M-4-10H4V-4H10V4H4V10H-4V4H-10V-4H-4Z','M0 10-10-8H10Z','M0-11 3-4 10.500-3.500 5 1.500 6.500 9 0 5-6.500 9-5 1.500-10.500-3.500-3-4Z','M-5-9H5L10 0 5 9H-5L-10 0Z'];
+{let css='';COLORS.forEach((c,i)=>{const at=SHADES.indexOf(i%BRIGHT),p=SHAPES[at%8],k=at>>3,svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-13 -13 26 26"><g stroke-linejoin="round"><path d="${p}" fill="#fff" stroke="#fff" stroke-width="5"/><path d="${p}" fill="${c}" stroke="#2a1848" stroke-width="2"/>${k===0?`<path d="${p}" transform="scale(.5)" fill="#fff" stroke="#2a1848" stroke-width="2"/>`:k===2?'<circle r="2.800" fill="#fff"/>':''}</g></svg>`;css+=`--m${i}:url("data:image/svg+xml,${encodeURIComponent(svg)}");`});const e=document.createElement('style');e.textContent=`:root{${css}}`;document.head.append(e)}
+function reachable(){document.body.classList.toggle('marks',!!prefs.marks);document.body.classList.toggle('big',!!prefs.big);for(const[id,k]of[['acmod','mod'],['acmarks','marks'],['acbig','big']])$(id).checked=!!prefs[k];$('modsay').textContent=MOD+'E edits layers and '+MOD+'Space plays, instead of E and Space alone.'}
+for(const[id,k]of[['acmod','mod'],['acmarks','marks'],['acbig','big']])$(id).onchange=()=>{prefs[k]=$(id).checked;write('ding.prefs',prefs);reachable();hintDraw();seen.keys=seen.arr=seen.layers='';draw()};
+$('access').onclick=()=>{reachable();$('ac').showModal()};$('ac').onclose=()=>$('file').focus();reachable();
 $('tips').onclick=()=>setTimeout(()=>{$('guide0').open=true;$('guide0').scrollIntoView({block:'center'});$('movesum').focus({preventScroll:true})});   // after the menu has closed
 hintDraw();
 // The dot on a layer opens its colours, just under it.
 function hues(i){const t=d.tracks[i],b=rowOfLayer(t).querySelector('.hue'),c=$('colors');if(!c.hidden&&hued===t.id)return c.hidden=true;hued=t.id;c.hidden=false;
-  const r=b.getBoundingClientRect();c.style.top=r.bottom-$('lays').getBoundingClientRect().top-2+'px';pots().forEach((b,i)=>b.setAttribute('aria-pressed',SHADES[i]===t.color));pots()[SHADES.indexOf(t.color)].focus({preventScroll:true})}
+  const r=b.getBoundingClientRect();c.style.top=r.bottom-$('lays').getBoundingClientRect().top-2+'px';potDraw(t.color>=BRIGHT);pots()[SHADES.indexOf(t.color%BRIGHT)].focus({preventScroll:true})}
 const hueShut=back=>{if($('colors').hidden)return;$('colors').hidden=true;if(back)rowOfLayer(layerBy(hued))?.querySelector('.hue')?.focus()};
-$('colors').onclick=e=>{const c=SHADES[pots().indexOf(e.target)],t=layerBy(hued);if(c==null||!t)return;if(c!==t.color){noted('colour',{k:'set',id:t.id,field:'color',was:t.color});t.color=c;changed(true)}hueShut(true)};
-$('colors').onkeydown=e=>{const b=pots(),i=b.indexOf(document.activeElement),to={ArrowLeft:-1,ArrowRight:1,ArrowUp:-8,ArrowDown:8}[e.key];if(e.key==='Escape'){e.stopPropagation();hueShut(true)}else if(to){e.preventDefault();b[clamp(i+to,0,b.length-1)].focus()}};
+$('colors').onclick=e=>{const at=pots().indexOf(e.target),t=layerBy(hued);if(at<0||!t)return;const c=potAt(at);if(c!==t.color){noted('colour',{k:'set',id:t.id,field:'color',was:t.color});t.color=c;changed(true)}hueShut(true)};
+$('colors').onkeydown=e=>{const b=pots(),i=b.indexOf(document.activeElement),to={ArrowLeft:-1,ArrowRight:1,ArrowUp:prefs.big?-4:-8,ArrowDown:prefs.big?4:8}[e.key];if(e.key==='Escape'){e.stopPropagation();hueShut(true)}else if(to&&i>=0){e.preventDefault();b[clamp(i+to,0,b.length-1)].focus()}};
 addEventListener('pointerdown',e=>{if(!$('colors').contains(e.target)&&!e.target.closest('.hue'))hueShut()},true);
 let takes=0;const pattern=()=>{mark();const take=T().hits.length||!takes?takes++:takes-1;delete T().times;delete T().every;T().hits=starter(T().part,d,guide?.turn||0,take);sel=-1;changed(true);aim();live()};
 // Empties one layer in the guide, after trying an example. Asking for a pattern again gives the same example back.
@@ -1533,9 +1611,9 @@ function mkDraw(fresh){const m=MADE[mk.type],near=m[6].map(([n,x,y])=>[Math.hypo
   if(!mk.named)$('mname').value=plainName(mk);mkMoved()}
 const mkMoved=()=>$('mback').hidden=!mk.start||mkind()===mk.start.kind&&$('mname').value===mk.start.name;
 function mkHear(ns=[K[K.length>>1]]){if(rec)return;mk.heard=[mk.x,mk.y,performance.now()];const s=mix({...d,loop:false,tracks:[{...T(),times:1,kind:mkind(),mute:false,vol:1,strum:false,hits:ns.map((n,i)=>[i*.45,n])}]});ready(()=>{fade(shot);shot=source(s,0)})}
-$('mkedit').innerHTML=PEN;$('maker').onclick=()=>$('mk').hidden||mk.from?mkOpen(null):quiet();$('mkedit').onclick=()=>$('mk').hidden||!mk.from?mkOpen(parts(T().kind)):quiet();
+$('mkedit').innerHTML=PEN;$('mkedit').onclick=()=>$('mk').hidden||!mk.from?mkOpen(parts(T().kind)):quiet();
 function mkOpen(p){if(rec)return;stop();const t=T();mk=p?{...p,from:t.kind,named:true}:{type:'strings',play:'twang',x:58,y:30,named:false};if(p)$('mname').value=soundName(t.kind,t.tone);
-  $('mh').textContent=p?'Change this instrument':'Make an instrument';mkDraw(true);mk.start={...mk,kind:mkind(),name:$('mname').value};mkMoved();$('mk').hidden=false;$('maker').setAttribute('aria-expanded',true);$('mk').scrollIntoView({block:'nearest'});$('mtype').focus({preventScroll:true})};
+  $('mh').textContent=p?'Change this instrument':'Create new instrument';mkDraw(true);mk.start={...mk,kind:mkind(),name:$('mname').value};mkMoved();$('mk').hidden=false;$('mk').scrollIntoView({block:'nearest'});$('mtype').focus({preventScroll:true})};
 $('mback').onclick=()=>{const o=mk.start;mk={...o,start:o,heard:mk.heard};$('mname').value=o.name;mkDraw(true);mkHear();$('spot').focus()};
 $('mtype').onchange=()=>{mk.type=$('mtype').value;mkDraw(true);mkHear()};$('mplay').onchange=()=>{mk.play=$('mplay').value;mkDraw();mkHear()};
 $('mname').oninput=()=>{mk.named=!!$('mname').value.trim();mkMoved()};
@@ -1546,7 +1624,7 @@ g.onpointerup=e=>{if(e.pointerId!==on)return;on=null;const[x,y]=mk.heard;if(x!==
 $('spot').onkeydown=e=>{const m={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[e.key];if(!m)return;e.preventDefault();mk.x=clamp(mk.x+m[0],0,100);mk.y=clamp(mk.y+m[1],0,100);mkDraw();mkHear()};
 $('spot').onclick=e=>{if(!e.detail)mkHear()};
 $('mhear').onclick=()=>mkHear([K[0],K[K.length>>1],K[K.length-1]]);
-const quiet=()=>{if(shot)fade(shot);shot=null;if($('mk').hidden)return;const back=$('mk').contains(document.activeElement);$('mk').hidden=true;$('maker').setAttribute('aria-expanded',false);if(back)$('maker').focus({preventScroll:true})};
+const quiet=()=>{if(shot)fade(shot);shot=null;if($('mk').hidden)return;const back=$('mk').contains(document.activeElement);$('mk').hidden=true;if(back)$('kind').focus({preventScroll:true})};
 $('mno').onclick=quiet;$('mk').addEventListener('keydown',e=>{if(e.key==='Escape')quiet();if(e.key.length>1||e.key===' ')e.stopPropagation()});
 const keepMine=()=>write('ding.instruments',mine);
 const tail=ok=>ok?'':' This browser won’t remember it after you close the page, so export it too.';
