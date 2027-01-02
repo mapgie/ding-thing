@@ -21,6 +21,8 @@ Changing the **BPM** speeds the whole ding up or down. **Only move the beat**, o
 
 Moving a sound's sliders marks it "(unsaved)". **Save this sound** keeps it under its own name in **My sounds**, next to made instruments, with its pitch, softness, ring length, clang and strum. Volume belongs to the layer. The list stays in the browser, each ding carries the sounds it uses, and My sounds can export one or all of them to a file and import them again.
 
+The half-filled circle at the top chooses a **theme**: Tidy, Flat or Studio, each light, dark or following the device. The choice stays in the browser and is not part of a ding. A theme is a block of CSS under `data-look` in `index.html`, mostly the same variables with other values.
+
 Every sound is calculated in the page. There are no recordings.
 
 ## Share links

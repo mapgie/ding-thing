@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-look="tidy"><head><meta charset="utf-8">
 <title>Ding maker</title>
-<meta name="claude:search" content="A small sound designer for notification dings. Place strikes on coloured keys, or switch to Compose to record taps at the speed they are played, stack layers, loop them and keep time with a metronome. Pick a sound such as bell, glass, pluck or beep, star favourites, and shape it with sliders. Dings can be saved in the browser, exported as WAV sound files or ding files, and imported again.">
+<meta name="claude:search" content="A small sound designer for notification dings. Place strikes on coloured keys, or switch to Compose to record taps at the speed they are played, stack layers, loop them and keep time with a metronome. Pick a sound such as bell, glass, pluck or beep, star favourites, and shape it with sliders. Dings can be saved in the browser, exported as WAV sound files or ding files, and imported again. Three themes, Tidy, Flat and Studio, each in light or dark.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&family=Instrument+Sans:wght@400..700&family=Manrope:wght@400..800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff8e6,#170e26);--top:light-dark(#ffd23f,#2d1c52);--ink:light-dark(#2a1848,#fff3cf);--dim:light-dark(#66557f,#bfb0de);--box:light-dark(#2a1848,#3b2468);--card:light-dark(#ffffff,#241839);--soft:light-dark(#f3e9cf,#3a2a5e);--on:light-dark(#fff3cf,#2a1848);--line:light-dark(#d9caa4,#56437f);--edge:light-dark(#8a7350,#9c86cf);--rec:light-dark(#c8202f,#ff8089);--track:light-dark(#a8926b,#7a66ab);--shade:light-dark(#2a184816,#00000055)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Fredoka,ui-rounded,"Trebuchet MS",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1{font-size:22px;font-weight:600;margin:0;flex:none;display:flex;align-items:center;gap:8px}h1 svg{width:26px;height:26px;fill:currentColor}
 h3{font-size:15px;font-weight:500;color:var(--dim);margin:0}
 h2{font-size:19px;font-weight:600;margin:0}
@@ -139,10 +139,130 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 #lib{display:grid;gap:18px 24px;align-items:start}
 dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(440px,calc(100vw - 32px));padding:18px}dialog::backdrop{background:#0008}
 dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
-@media(min-width:860px){main{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}main{grid-template-rows:auto 1fr}#panel{grid-column:2;grid-row:1/3}#lib{align-content:start}#scroll{height:430px}}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}main{grid-template-rows:auto 1fr}#panel{grid-column:2;grid-row:1/3}#lib{align-content:start}#scroll{height:430px}#nokeep:not([hidden]){grid-row:1}main:has(>#nokeep:not([hidden])){grid-template-rows:auto auto 1fr}#nokeep:not([hidden])~#panel{grid-row:2/4}}
 @media(prefers-reduced-motion:reduce){.dot.hit{animation:none;background:#ffd23f}button:active:not(:disabled){transform:none}}
-</style></head><body>
+/* ---- themes: data-look picks one of three, data-shade holds light or dark when it isn't left to the device. The first block is what they share ----
+   Lines and rings are borders, outlines or bars. Inset box-shadows leave stray hairlines on some phones. */
+:root[data-shade=light]{color-scheme:light}:root[data-shade=dark]{color-scheme:dark}
+#themebox{position:relative}#theme{width:44px;padding:0}#theme svg{margin:0;width:20px;height:20px;vertical-align:middle}
+#themes{position:absolute;right:0;top:50px;z-index:6;width:272px;padding:12px;display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px var(--shade)}
+#themes .row{gap:6px;flex-wrap:nowrap}#themes button{flex:1;padding:6px 4px;border:1px solid var(--line);background:none}
+#themes [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-1px;font-weight:600}#themes button:focus-visible{outline:3px solid var(--edge);outline-offset:2px}
+#looks i{display:block;height:34px;margin:2px 2px 6px;border-radius:3px;border:1px solid var(--edge);background:var(--v)}
+@media(max-width:859px){#themebox{order:10;margin:-6px 0 -4px auto}}
+:root[data-look]{
+ --r:8px;--ring:var(--ink);
+ body{font-size:16px}
+ h1{font-weight:700;letter-spacing:-.02em;font-size:20px}h1 svg{width:20px;height:20px}
+ h2{font-size:17px;font-weight:650;letter-spacing:-.01em}
+ button:where(:not(.dot,#spot,#bpmwhat,#colors *)){border-radius:var(--r)}
+ input[type=text],input[type=number],select,textarea{border-radius:var(--r)}
+ #name,#lname{border-bottom-color:var(--edge)}#backup{background:#fff;color:#7a1019;border:0}
+ --track:var(--edge);
+ #name,#lname,#file{border-radius:var(--r)}
+ .card,#keys,#guide{background:none;box-shadow:none;border:0;border-radius:0}
+ .card{padding:18px 0 4px;border-top:1px solid var(--line)}
+ .side{gap:14px}main{gap:14px 40px}#lib{gap:14px}
+ #keys summary{padding:10px 0}#keys .grid{padding:2px 0 12px}#keys p{padding:0 0 12px}
+ #from,#fit,#menu,#loops,#colors,dialog{border-radius:10px}
+ #menu,#loops,#colors{box-shadow:0 8px 28px var(--shade);border:1px solid var(--line)}
+ #play,#rec,#loop{border-radius:var(--r);min-height:52px}
+ #hint{background:none;padding:4px 0;color:var(--dim);font-size:14px}
+ .tag{background:none;padding:0}.tag i{box-shadow:none}
+ /* mode switch: two words and an underline */
+ .seg{background:none;padding:0;gap:20px;border-radius:0}
+ .seg button{padding:6px 0;border-radius:0;color:var(--dim);min-height:44px}
+ .seg [aria-pressed=true]{background:none;color:var(--ink)}
+ .seg button{position:relative;transition:none;-webkit-tap-highlight-color:#0000}.seg [aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--ink)}
+ #reset{color:var(--dim)}#name,#lname{text-overflow:ellipsis;font-size:15px;padding-inline:8px}
+ /* keys: no bevel, no stripes */
+ .bar{box-shadow:none;border-radius:3px;font-size:13px}
+ .bar.odd{background-image:none}
+ .dot{border-width:2px;box-shadow:0 0 0 1px #2a1848}.ghost{box-shadow:0 0 0 1px #2a1848}#head{box-shadow:0 0 0 1px #2a1848}
+ .tick{background:#2a184822}.tick.big{width:1px;background:#2a184877}
+ #box{box-shadow:none}
+ .under{font-size:14px}
+ /* layers: one list, not a stack of cards */
+ #layers li,.face,#layers .act{border-radius:var(--r)}
+ #layers .face{border:0;padding:2px 0}
+ #layers li+li{margin-top:3px}
+ #layers .face .strip{background:none}
+ #layers .hue .sw{width:14px;height:14px;box-shadow:0 0 0 2px var(--on-c)}
+ #layers li:is(.on,.lift) .face{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ring);z-index:1;position:relative}
+ #layers li.off:not(.group) .face{background:none;outline:1px solid var(--line);outline-offset:-1px}
+ #layers li.off:not(.group) .hue .sw{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--edge)}
+ #layers .group .face{background:none}
+ #layers li.kid{margin-left:16px}#layers li.kid::before{left:-10px;top:-3px;width:1px;background:var(--edge)}
+ .chips i{box-shadow:none;height:4px;border-radius:0}
+ #adder{border-radius:var(--r)}#add{border-left-color:var(--line);border-radius:0 var(--r) var(--r) 0}
+ #moved{background:none;padding:0;color:var(--dim)}
+ input[type=range]::-webkit-slider-runnable-track{height:3px}
+ input[type=range]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-7.5px;border:0;box-shadow:none}
+ footer{margin-top:10px}#guide0 summary{padding:10px 16px}
+ #guide0{max-width:1080px;margin:auto}
+}
+:root[data-look] #panel>:is(#swap,#swap[hidden]+#lays){border-top:0;padding-top:4px}
+
+/* Tidy: warm page, yellow top, boxes reduced to lines */
+:root[data-look=tidy]{--bg:light-dark(#fffaf0,#170e26);--soft:light-dark(#f3ead6,#32234f);--line:light-dark(#e2d6ba,#45356b);
+ body{font-family:Figtree,system-ui,sans-serif}
+ #box{border-radius:10px;padding:10px 10px 8px}
+}
+
+/* Flat: white page, keys straight on it, yellow kept for Play */
+:root[data-look=flat]{--r:6px;--bg:light-dark(#fff,#131117);--card:light-dark(#fff,#1d1a23);--top:var(--bg);--ink:light-dark(#1d1729,#f1eef6);--dim:light-dark(#6a6476,#aaa3b8);--soft:light-dark(#f4f3f6,#26222e);--on:light-dark(#fff,#1d1729);--line:light-dark(#e4e1e9,#37323f);--edge:light-dark(#8b8598,#8a8399);--box:var(--bg);
+ body{font-family:"Instrument Sans",system-ui,sans-serif}
+ header{border-bottom:1px solid var(--line)}
+ #name,#lname{background:none;text-align:right;font-weight:600}#name:focus,#lname:focus{border-color:var(--edge)}
+ #file{background:none}
+ button:where(:not(.dot,.act,#spot,#bpmwhat,#colors *)){background:none;border:1px solid var(--line)}
+ :is(.seg button,button.plain,#menu button,#file,#layers button:not(.act),#adder button,li button:not(.act),#hintno){border:0}
+ #adder{background:none;border:1px solid var(--line)}#add,#plus{min-height:42px}
+ .go,#loop.on,#arrange[aria-pressed=true]{background:var(--ink);color:var(--on)}
+ #play{background:#ffd23f;color:#1d1729}#play.on{background:var(--ink);color:var(--on)}
+ #box{padding:0;border-radius:0}#scroll{border-radius:6px;scrollbar-color:var(--edge) #0000}
+ .bar{left:0!important;right:0!important;border-radius:0;padding-left:8px;background-image:linear-gradient(90deg,#0000 34px,light-dark(#ffffffa8,#131117a8) 34px)}
+ .bar.odd{background-image:linear-gradient(90deg,#0000 34px,light-dark(#ffffffc8,#131117c8) 34px)}
+ .bar.hit{background-image:none;filter:none}
+ .tick{background:light-dark(#2a184818,#ffffff14)}.tick.big{background:light-dark(#2a184850,#ffffff48)}
+ #head{background:var(--ink);width:2px}
+ .under{color:var(--dim);padding:8px 0 0}.under button{background:none;color:var(--ink)}#choose[aria-pressed=true]{background:var(--ink);color:var(--on)}
+ #layers li,.face{border-radius:0}#layers li+li{margin-top:1px}
+ #layers li:is(.on,.lift):not(#x) .face{box-shadow:none;outline:3px solid var(--ink);outline-offset:-3px}
+ #layers li.kid{margin-left:14px}#layers li.kid::before{left:-8px;top:-1px}
+}
+
+/* Studio: title, keys and Play become one dark instrument, the controls sit on a quiet page */
+:root[data-look=studio]{--r:7px;--deep:light-dark(#20123a,#0f0919);--bg:light-dark(#f7f5fa,#1a1327);--card:light-dark(#fff,#251b38);--ink:light-dark(#20123a,#f2ecff);--dim:light-dark(#655b78,#b0a5c9);--soft:light-dark(#e9e5f0,#30254a);--on:light-dark(#fff,#20123a);--line:light-dark(#dcd6e6,#3b2f57);--edge:light-dark(#85799c,#8d7eb0);--box:var(--deep);--top:var(--deep);
+ body{font-family:Manrope,system-ui,sans-serif}button{font-weight:600}
+ header,main>.side:not(#panel){--ink:#f6f1ff;--dim:#b3a6cf;--soft:#ffffff14;--line:#ffffff24;--edge:#a294c4;--card:#2c1d4d;--on:#20123a;--bg:#20123a;--rec:#ff6f7a;color:var(--ink);background:var(--deep)}
+ #name,#lname{background:none;text-align:right;font-weight:600}#file{background:var(--soft)}
+ main.in{padding-top:0}
+ main>.side:not(#panel){margin:0 -16px;padding:0 16px 14px;gap:10px}
+ #guideme{color:var(--dim)}
+ #box{padding:0;border-radius:0}#scroll{border-radius:4px}
+ .bar{left:0!important;right:0!important;border-radius:0;padding-left:8px;background-image:linear-gradient(90deg,#0000 32px,#33234f 32px)}
+ .bar.odd{background-image:linear-gradient(90deg,#0000 32px,#2a1b45 32px)}
+ .bar.hit{background-image:linear-gradient(90deg,#0000 32px,#33234fa0 32px);filter:none}
+ .tick{background:#ffffff12}.tick.big{background:#ffffff3a}.seam{border-color:#fff8}
+ .ghost{box-shadow:0 0 0 1px #fff}
+ .under{color:var(--dim);padding:6px 0 0}.under button{background:none;color:var(--ink)}
+ .row>#play{background:#ffd23f;color:#20123a}.row>#play.on{background:#fff}
+ #rec,#loop:not(.on){background:#ffffff14}#nokeep{margin-top:12px}
+ .recording #box{outline-offset:2px}
+ #layers li:is(.on,.lift) .face{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+}
+@media(min-width:860px){:root[data-look=studio]{
+ main>.side:not(#panel){margin:0;padding:4px 20px 18px;border-radius:0 0 10px 10px}
+ header .in{padding-left:36px}
+ #panel{padding-top:20px}}}
+</style>
+<script id="early">// Sets the theme before anything is drawn, so the page doesn't flash another one first.
+try{const p=JSON.parse(localStorage.getItem('ding.prefs'))||{},r=document.documentElement.dataset;if(['tidy','flat','studio'].includes(p.look))r.look=p.look;if(['light','dark'].includes(p.shade))r.shade=p.shade}catch{}</script>
+</head><body>
 <header id="top"><div class="in"><h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a2 2 0 0 0-2 2v.6C7 5.500 5 8.200 5 11.500V16l-2 2v1h18v-1l-2-2v-4.500c0-3.300-2-6-5-6.900V4a2 2 0 0 0-2-2zM9.500 20.500a2.500 2.500 0 0 0 5 0z"/></svg>Ding maker</h1><button id="guideme" class="compose plist plain">New to this? Build a song step by step</button><input type="text" id="name" maxlength="30" aria-label="Name of this ding" autocomplete="off" class="edit"><input type="text" id="lname" maxlength="30" aria-label="Name of this playlist" autocomplete="off" class="plist">
+<div id="themebox"><button id="theme" class="plain" aria-label="Theme" title="Theme" aria-expanded="false" aria-controls="themes"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.200v15.600a7.800 7.800 0 0 1 0-15.600z"/></svg></button>
+<div id="themes" role="group" aria-label="Theme" hidden><div class="row" id="looks"></div><div class="row" id="shades"></div></div></div>
 <div id="filebox"><button id="file" aria-expanded="false" aria-controls="menu">File ▾</button>
 <div id="menu" hidden><button id="save" class="edit">Save in this browser</button><button id="queue" class="edit">Save and add to song</button>
 <p>Export</p><button id="share" class="edit">Share a link</button><button id="wav"></button><button id="json" class="edit">Ding file (.json)</button><button id="ljson" class="plist">Song file, to edit later (.json)</button><button id="all">All saved dings (.json)</button><button id="copy" class="edit">Copy as text</button>
@@ -1359,6 +1479,15 @@ function surprise(){const N=USUAL.length;const R=Math.random,k=2+Math.floor(R()*
 // ---- save, export, import ----
 const menu=on=>{$('menu').hidden=!on;$('file').setAttribute('aria-expanded',on)};
 $('file').onclick=()=>menu($('menu').hidden);
+// ---- themes. The choice stays in this browser and is never part of a ding. ----
+// Each has a name and a small picture of itself: the top, a layer and the page.
+const LOOKS={tidy:['Tidy','linear-gradient(#ffd23f 32%,#fffaf0 32% 48%,#2a1848 48% 82%,#fffaf0 82%)'],flat:['Flat','linear-gradient(#fff 32%,#ffd0cc 32% 48%,#c9e7ff 48% 64%,#d1f4e6 64% 80%,#fff 80%)'],studio:['Studio','linear-gradient(#20123a 62%,#ffd23f 62% 74%,#f7f5fa 74%)']},SHADE={auto:'Auto',light:'Light',dark:'Dark'};
+const root=document.documentElement,wear=()=>{root.dataset.look=LOOKS[prefs.look]?prefs.look:'tidy';if(['light','dark'].includes(prefs.shade))root.dataset.shade=prefs.shade;else delete root.dataset.shade;
+  for(const b of $('looks').children)b.setAttribute('aria-pressed',b.dataset.v===root.dataset.look);for(const b of $('shades').children)b.setAttribute('aria-pressed',b.dataset.v===(root.dataset.shade||'auto'))};
+$('looks').innerHTML=Object.entries(LOOKS).map(([k,[n,v]])=>`<button data-v="${k}"><i style="--v:${v}"></i>${n}</button>`).join('');$('shades').innerHTML=Object.entries(SHADE).map(([k,n])=>`<button data-v="${k}"${k==='auto'?' title="Follow this device"':''}>${n}</button>`).join('');
+const dress=on=>{$('themes').hidden=!on;$('theme').setAttribute('aria-expanded',on)};$('theme').onclick=()=>dress($('themes').hidden);
+for(const[id,key]of[['looks','look'],['shades','shade']])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;prefs[key]=b.dataset.v;write('ding.prefs',prefs);wear()};
+addEventListener('pointerdown',e=>{if(!$('themebox').contains(e.target))dress(false)});$('themebox').addEventListener('keydown',e=>{if(e.key==='Escape'){dress(false);$('theme').focus()}});wear();
 addEventListener('pointerdown',e=>{if(!$('filebox').contains(e.target))menu(false)});
 $('filebox').addEventListener('keydown',e=>{if(e.key==='Escape'){menu(false);$('file').focus()}});
 $('filebox').addEventListener('focusout',e=>{if(e.relatedTarget&&!$('filebox').contains(e.relatedTarget))menu(false)});
