@@ -113,6 +113,7 @@ input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:line
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--ink);border:4px solid var(--card);box-shadow:0 0 0 2px var(--ink)}
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:var(--ink)}
 .dim{color:var(--dim);font-size:15px}
+#egs{flex-wrap:nowrap}#luck{flex:none}
 #lib{display:grid;gap:18px 24px;align-items:start}
 dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(440px,calc(100vw - 32px));padding:18px}dialog::backdrop{background:#0008}
 dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
@@ -152,7 +153,7 @@ dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
 <label class="check" id="clickbox"><input type="checkbox" id="click">Metronome while recording, with one bar to count you in</label></section>
 </div>
 <div id="lib"><section class="card" aria-labelledby="vh"><h2 id="vh">Saved dings</h2><p class="dim plist" id="how">Tap one to add it to the playlist.</p><ul id="shelf"></ul><p id="none" class="dim">Nothing saved yet. Saved dings stay in this browser. To move one, export it or share its link.</p></section>
-<section class="card" aria-labelledby="eh"><h2 id="eh">Start from an example</h2><h3>Whole songs, with sections</h3><ul id="whole"></ul><h3>Songs in layers</h3><ul id="songs"></ul><h3>Quick dings</h3><ul id="pre"></ul></section></div>
+<section class="card" aria-labelledby="eh"><h2 id="eh">Start from an example</h2><div class="row" id="egs"><select id="eg" aria-labelledby="eh"></select><button id="luck" class="edit">Surprise me</button></div></section></div>
 </main>
 <dialog id="dlg" aria-labelledby="dh"><form method="dialog"><h2 id="dh">Import</h2><label class="f">Paste a share link or copied text<textarea id="paste"></textarea></label><p id="bad" role="status"></p>
 <div class="row"><button type="button" id="pick">Choose a file</button><span style="flex:1"></span><button type="button" class="plain" id="cancel">Cancel</button><button type="button" id="ok">Import</button></div><input type="file" id="picker" accept=".json,.txt,application/json,text/plain" hidden></form></dialog>
@@ -572,11 +573,13 @@ const mutedBy=()=>d.tracks.flatMap((t,i)=>{const n=t.hits.filter(h=>h[2]).length
 // ---- drawing ----
 $('sliders').innerHTML=SL.map(([k,name,lo,hi,st])=>`<label class="s${k==='vol'?' compose':''}"><span>${name}<output id="${k}o"></output></span><input type="range" id="${k}" min="${lo}" max="${hi}" step="${st}"></label>`).join('');
 $('beats').innerHTML=[2,3,4,5,6,7].map(b=>`<option>${b}</option>`).join('');
-const row=(list,name,more,act)=>{const l=document.createElement('li'),b=document.createElement('button'),m=document.createElement('small');b.append(name,m);m.textContent=more;b.onclick=act;l.append(b);$(list).append(l)};
-for(const[name,by,link]of SONGS)row('songs',name,by,()=>{if(mode==='playlist')return borrow(name,clean(fromLink(link).d));load(clean(fromLink(link).d),name);$('top').scrollIntoView();say('Choose a layer to see its strikes, or mute the others to hear it alone.')});
-for(const k in PRE)row('pre',k,called(PRE[k].tracks[0]),()=>mode==='playlist'?borrow(k,clean(PRE[k])):load(PRE[k],k));
-row('pre','Surprise me','Anything',()=>surprise());$('pre').lastChild.className='edit';
-for(const[name,by,dings,items]of WHOLE)row('whole',name,by+', '+items.length+' sections',()=>{openList({dings:dings.map(([name,l])=>({name,d:clean(fromLink(l).d)})),playlist:{name,loop:false,items}});$('top').scrollIntoView();play0()});
+// The examples, in one dropdown. It goes back to its first line after each choice, so the same one can be chosen again.
+const EG={},example=(label,list)=>{const g=document.createElement('optgroup');g.label=label;for(const[name,more,act]of list){g.append(new Option(name+' · '+more,name));EG[name]=act}return g},up=()=>$('top').scrollIntoView();
+$('eg').append(new Option('Choose one',''),
+  example('Songs with sections',WHOLE.map(([name,by,dings,items])=>[name,by+', '+items.length+' sections',()=>{openList({dings:dings.map(([name,l])=>({name,d:clean(fromLink(l).d)})),playlist:{name,loop:false,items}});up();play0()}])),
+  example('Songs in layers',SONGS.map(([name,by,link])=>[name,by,()=>{const x=clean(fromLink(link).d);if(mode==='playlist')return borrow(name,x);load(x,name);up();say('Choose a layer to see its strikes, or mute the others to hear it alone.')}])),
+  example('Quick dings',Object.keys(PRE).map(k=>[k,called(PRE[k].tracks[0]),()=>{if(mode==='playlist')return borrow(k,clean(PRE[k]));load(PRE[k],k);up()}])));
+$('eg').onchange=()=>{const act=EG[$('eg').value];$('eg').value='';act?.()};$('luck').onclick=()=>surprise();
 $('scale').innerHTML=Object.entries(SCALES).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');$('root').innerHTML=PITCHES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
 $('tap').innerHTML=Object.entries(TAPS).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');$('low').innerHTML=RANGES.map(n=>`<option value="${n}">E${n/12-1|0}${n===64?' (the usual)':''}</option>`).join('');
 $('add').innerHTML='<option value="">Add a layer…</option>'+Object.entries(JOBS).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('')+'<option value="blank">Something else</option>';
