@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 
 // The first script in the page is pure, so it can run here as it is.
 const page=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,chain}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,chain}')();
+const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts}')();
 
 const BELL={hits:[[0,5],[.15,5],[.55,5],[.7,5]],pitch:0,soft:.5,ring:.5,clang:.5};
 const SPOON={hits:[[0,8],[.3,11],[.6,11],[1.2,11],[1.5,9]],pitch:-2,soft:.610450006673149,ring:.4759812336395395,clang:.1};
@@ -12,7 +12,7 @@ const SPOON={hits:[[0,8],[.3,11],[.6,11],[1.2,11],[1.5,9]],pitch:-2,soft:.610450
 const BAND=clean({len:4,loop:true,bpm:120,beats:4,tracks:[{...BELL,kind:'knock',vol:.5},{...SPOON,kind:'glass',mute:true},{...BELL,hits:[],kind:'beep'}]});
 
 for(const[name,d,length,samples]of[['Kitchen bell',BELL,92610,[-.1661,-.0917,-.2430]],['Spoon on glass',SPOON,123913,[.6809,.0591,.5641]]])
-  test(name+' sounds as it always has',()=>{const x=voice(d),y=mix(clean(d));assert.deepEqual(y,x);assert.equal(x.length,length);
+  test(name+' sounds as it always has',()=>{const x=voice(clean(d).tracks[0]),y=mix(clean(d));assert.deepEqual(y,x);assert.equal(x.length,length);
     [1000,10000,30000].forEach((k,i)=>assert.ok(Math.abs(x[k]-samples[i])<.0001,`sample ${k} is ${x[k]}`))});
 
 test('a version 1 link keeps opening',()=>{
@@ -29,24 +29,24 @@ test('a link cut short anywhere is refused',()=>{for(const link of[toLink('Ding'
 
 test('damaged and newer links are refused, other addresses are ignored',()=>{const link=toLink('Ding',clean(BELL));
   for(const[a,b]of[['hits=0-5','hits=x-5'],['pitch=0','pitch='],['soft=0.5','soft=loud'],['v=1','v=0']])assert.equal(fromLink(link.replace(a,b)).bad,'broken',b);
-  assert.equal(fromLink(link.replace('v=1','v=3')).bad,'newer');
+  assert.equal(fromLink(link.replace('v=1','v=4')).bad,'newer');
   assert.equal(fromLink(''),null);assert.equal(fromLink('#shelf'),null)});
 
 test('every kind of sound plays cleanly at every slider extreme, and survives a link',()=>{
   const heard=new Set();
   for(const kind in KINDS){
     for(let i=0;i<16;i++){
-      const d={kind,hits:[[0,i&8?11:0]],pitch:i&8?12:-12,soft:i&1,ring:i&2?1:0,clang:i&4?1:0},x=voice(d,22050),peak=x.reduce((p,v)=>Math.max(p,Math.abs(v)),0);
+      const d={kind,hits:[[0,i&8?11:0]],pitch:i&8?12:-12,soft:i&1,ring:i&2?1:0,clang:i&4?1:0},x=voice(clean(d).tracks[0],22050),peak=x.reduce((p,v)=>Math.max(p,Math.abs(v)),0);
       assert.ok(Math.abs(peak-.85)<.001,kind+' '+i+' peaks at '+peak);assert.ok(Math.abs(x.at(-1))<.001,kind+' ends with a click')}
-    const d={...BELL,kind};heard.add(voice(d,22050).slice(0,400).join());
-    assert.deepEqual(voice(d,22050),voice(d,22050));
+    const d={...BELL,kind};heard.add(voice(clean(d).tracks[0],22050).slice(0,400).join());
+    assert.deepEqual(voice(clean(d).tracks[0],22050),voice(clean(d).tracks[0],22050));
     assert.equal(fromLink(toLink('Ding',clean(d))).d.tracks[0].kind,kind)}
   assert.equal(heard.size,Object.keys(KINDS).length)});
 
 test('a version 2 link keeps opening, and carries layers, loop and beats',()=>{
   const link='#ding=Ding&len=4000&loop=1&bpm=120&beats=4&kind=knock&hits=0-5.150-5&pitch=0&soft=0.5&ring=0.5&clang=0.5&vol=0.5&mute=0&kind=glass&hits=&pitch=-2&soft=0.5&ring=0.5&clang=0.1&vol=1&mute=1&v=2';
   const d={len:4,loop:true,bpm:120,beats:4,tracks:[{kind:'knock',hits:[[0,5],[.15,5]],pitch:0,soft:.5,ring:.5,clang:.5,vol:.5,mute:false},{kind:'glass',hits:[],pitch:-2,soft:.5,ring:.5,clang:.1,vol:1,mute:true}]};
-  assert.deepEqual(fromLink(link),{name:'Ding',d});assert.equal(toLink('Ding',d),link);
+  assert.deepEqual(fromLink(link),{name:'Ding',d:clean(d)});
   for(const k of['kazoo','toString',''])assert.equal(fromLink(link.replace('glass',k)).bad,'broken');
   for(const k of['&kind=glass','&vol=0.5','&len=4000','&beats=4'])assert.equal(fromLink(link.replace(k,'')).bad,'broken',k)});
 
@@ -57,7 +57,7 @@ test('files and copied text come back the same, and old recipes still open',()=>
   assert.deepEqual(fromText(toText(list,true)),{dings:list,many:true});assert.deepEqual(fromText(toText(list.slice(0,1))).dings[0],list[0]);
   assert.deepEqual(fromText('Listen: https://x.test/'+toLink('Band',BAND)+' nice?').dings[0],fromLink(toLink('Band',BAND)));
   for(const t of['','hello','null','[]','{}','{"tracks":[]}','{"dings":[{"name":"x"}]}'])assert.equal(fromText(t).bad,'broken',t);
-  assert.equal(fromText('{"v":3,"tracks":[]}').bad,'newer')});
+  assert.equal(fromText('{"v":4,"tracks":[]}').bad,'newer')});
 
 test('a loop is exactly its length, joins without a click, and leaves out muted layers and the metronome',()=>{
   const x=mix(BAND),other=clean(BAND);other.tracks[1].hits=[[1,1]];
@@ -66,9 +66,8 @@ test('a loop is exactly its length, joins without a click, and leaves out muted 
   assert.ok(Math.abs(ring[0]-ring.at(-1))<=big);assert.ok(ring.reduce((p,v)=>Math.max(p,Math.abs(v)),0)<=.8501);
   assert.equal(ticks(BAND).length,x.length)});
 
-test('the sample songs open whole, loop, and stay within the limits',()=>{
-  assert.equal(SONGS.length,4);
-  for(const[name,,link]of SONGS){const{d}=fromLink(link);assert.ok(d.loop&&d.tracks.length>3,name);assert.ok(name.length<=30,name);
+test('the sample songs open whole, loop, stay within the limits, and have nothing muted',()=>{
+  for(const[name,link]of[...SONGS.map(s=>[s[0],s[2]]),...WHOLE.flatMap(w=>w[2])]){const{d}=fromLink(link);assert.ok(d.loop&&d.tracks.length>2,name);assert.ok(name.length<=30,name);assert.ok(d.tracks.every(t=>t.hits.every(h=>!h[2])&&JOBS[t.part]),name);
     assert.deepEqual(clean(d).tracks,d.tracks,name);assert.ok(d.len<=16,name);assert.ok(Math.abs(clean(d).len-d.len)<.001,name)}});
 
 test('a playlist starts each ding exactly where the last one ends, and its file comes back the same',async()=>{
@@ -79,3 +78,51 @@ test('a playlist starts each ding exactly where the last one ends, and its file 
   const dings=[{name:'A',d:a},{name:'B',d:b}],playlist={name:'Mine',loop:true,items:[0,1,0,0]};
   assert.deepEqual(fromText(toText(dings,true,playlist)),{dings,many:true,playlist});
   assert.equal(fromText(toText(dings,true,{...playlist,items:[0,7]})).bad,'broken')});
+
+test('a version 3 link keeps opening, with its scale, notes, names, colours and muted strikes',()=>{
+  const link='#ding=Ding&len=4000&loop=1&bpm=120&beats=4&scale=minor&root=9&kind=steel&hits=0-45.150-52-pent0.300-90-Rminor9&pitch=0&soft=0.5&ring=0.5&clang=0.5&vol=0.5&mute=0&part=bass&layer=My%20bass&color=2&strum=1&low=40&octs=1&v=3';
+  const{name,d}=fromLink(link);assert.equal(name,'Ding');assert.equal(toLink(name,d),link);
+  assert.deepEqual(d,{len:4,loop:true,bpm:120,beats:4,scale:'minor',root:9,tracks:[{kind:'steel',hits:[[0,45],[.15,52,'pent0'],[.3,90,'Rminor9']],pitch:0,soft:.5,ring:.5,clang:.5,vol:.5,mute:false,part:'bass',name:'My bass',color:2,strum:true,low:40,octs:1}]});
+  for(const[a,b]of[['scale=minor','scale=zorp'],['&layer=My%20bass',''],['&low=40','']])assert.equal(fromLink(link.replace(a,b)).bad,'broken',a);
+  for(let i='#ding='.length;i<link.length;i++)assert.equal(fromLink(link.slice(0,i)).bad,'broken');
+  assert.deepEqual(fromText(toText([{name,d}])).dings[0].d,d)});
+
+test('changing the scale mutes what no longer fits, and going back brings all of it back',()=>{
+  const p=clean({scale:'major',tracks:[{hits:[[0,64],[.5,67],[1,66],[1.2,71]]}]}),before=JSON.stringify(p),to=(scale,root=0)=>{const was={...p};p.scale=scale;p.root=root;refit(p,was)},live=()=>p.tracks[0].hits.filter(h=>!h[2]).map(h=>h[1]);
+  assert.deepEqual(live(),[64,67,66,71]);                                // F sharp was put there on purpose, so it sounds
+  to('minor');assert.deepEqual(live(),[67]);to('pent');assert.deepEqual(live(),[64,67]);to('major');assert.equal(JSON.stringify(p),before);
+  to('minor');assert.equal(shift(p),3);assert.deepEqual(p.tracks[0].hits,[[0,63],[.5,67],[1,67],[1.2,70]]);   // E to E flat, B to B flat
+  assert.ok(mix(p).some(x=>x))});
+
+test('shrinking the range mutes strikes outside it, and shifting them keeps the tune an octave away',()=>{
+  const p=clean({tracks:[{hits:[[0,64],[.5,88],[1,91]]},{hits:[[0,91]]}]}),t=p.tracks[0];t.octs=1;refit(p,p,t);
+  assert.deepEqual(t.hits.map(h=>!!h[2]),[false,true,true]);assert.equal(p.tracks[1].hits[0][2],undefined);
+  t.octs=2;refit(p,p,t);assert.ok(t.hits.every(h=>!h[2]));t.octs=1;refit(p,p,t);shift(p);assert.deepEqual(t.hits,[[0,64],[.5,76],[1,79]])});
+
+test('chords and starter patterns stay in the scale and inside the limits',()=>{
+  const p=clean({bpm:110,beats:4,len:8.7,loop:true,tracks:[{hits:[]}]});
+  assert.deepEqual(chord(p,'fit',60),[60,64,67]);assert.deepEqual(chord(p,'fit',69),[69,72,76]);assert.deepEqual(chord(p,'power',62),[62,69,74]);
+  for(const scale in SCALES)for(const root of[0,9])for(const beats of[2,3,4,7])for(const job in JOBS)for(let turn=0;turn<3;turn++)for(let take=0;take<3;take++){
+    const q=clean({...p,scale,root,beats,len:16}),hits=starter(job,q,turn,take);assert.ok(hits.length&&hits.length<=128,job+take);
+    for(const[t,n]of hits){assert.ok(t>=0&&t<q.len&&Number.isInteger(n),`${scale} ${job} ${take} ${n}`);assert.ok(SCALES[scale][1].includes((n-root+120)%12)||scale==='blues'||job==='bass'||job==='rhythm',`${scale} ${job} ${n}`)}}});
+
+test('guitars strum low string first, in tune, and repeat themselves exactly',()=>{
+  const t=clean({kind:'steel',strum:true,hits:[[0,76],[0,52],[0,64]]}).tracks[0],first=voice({...t,strum:true,hits:[[0,52]]}),x=voice({...t,strum:true});
+  const ratio=x[300]/first[300];for(const i of[100,300,600])assert.ok(Math.abs(x[i]-first[i]*ratio)<1e-5);
+  assert.deepEqual(voice(t),voice({...t,hits:t.hits.toReversed()}))});
+
+test('every made instrument can be played every way, and sounds the same each time',()=>{
+  const seen=new Set();
+  for(const type in MADE)for(const play in PLAYED)for(const[x,y]of[[0,0],[50,40],[100,100]])for(const n of[30,72,110]){
+    const kind=`my-${type}-${play}-${x}-${y}`,t=clean({kind,tone:'Mine',soft:n%3/2,ring:.3,clang:.6,hits:[[0,n]]}).tracks[0],s=voice(t);
+    assert.equal(t.kind,kind);assert.ok(s.every(Number.isFinite),kind);const peak=s.reduce((m,v)=>Math.max(m,Math.abs(v)),0);assert.ok(peak>.3&&peak<=.8501,kind+' peaks at '+peak);
+    if(n===72&&x===50){const sum=s.reduce((a,v,i)=>a+Math.abs(v)*(i%97),0).toFixed(6);assert.ok(!seen.has(sum),kind);seen.add(sum)}}
+  assert.equal(seen.size,30)});
+
+test('made instruments travel in links and files, name and all',()=>{
+  const d=clean({len:2,tracks:[{kind:'my-drum-strum-30-80',tone:'Bin & lid <b>',hits:[[0,60]]},{kind:'bell',tone:'ignored',hits:[[.5,64]]}]});
+  assert.equal(d.tracks[0].tone,'Bin & lid <b>');assert.ok(!('tone'in d.tracks[1]));
+  assert.deepEqual(fromLink(toLink('Odd',d)).d,d);assert.deepEqual(fromText(toText([{name:'Odd',d}])).dings[0].d,d);
+  for(const bad of['my-drum-strum-30-101','my-drum-strum-030-1','my-toString-tap-1-1','my-drum-constructor-1-1','my-drum-tap-1'])assert.equal(parts(bad),null);
+  assert.equal(fromLink(toLink('Odd',d).replace('my-drum-strum-30-80','my-drum-eat-30-80')).bad,'broken');
+  assert.ok(!toLink('Plain',clean({...d,tracks:[d.tracks[1]]})).includes('tone'))});

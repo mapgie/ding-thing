@@ -50,15 +50,19 @@ main{display:grid;gap:18px 24px;grid-template-columns:minmax(0,1fr)}
 #from{background:var(--soft);border-radius:10px;padding:8px 12px;overflow-wrap:anywhere}#from:empty{display:none}
 #box{background:var(--box);border-radius:20px;padding:12px 12px 10px;box-shadow:0 8px 24px var(--shade)}
 .recording #box{outline:3px solid var(--rec)}
-#pad{position:relative;height:clamp(300px,46vh,430px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;overflow:hidden}
+#scroll{height:clamp(300px,46vh,430px);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#fff8 #0000;border-radius:9px}
+#pad{position:relative;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;overflow:hidden}
 .bar{position:absolute;border-radius:9px;transition:filter .2s;color:#2a1848;font-size:14px;font-weight:600;display:flex;align-items:center;padding-left:9px;box-shadow:inset 0 -3px #2a184830,inset 0 2px #ffffff55;pointer-events:none}
+.bar.odd{background-image:repeating-linear-gradient(135deg,#2a184826 0 5px,#0000 5px 10px)}
+#inner{position:relative;height:100%}#names{position:absolute;left:0;top:0;bottom:0;width:40px;touch-action:pan-y;cursor:grab}
 .bar.hit{filter:brightness(1.2)}
 .tick{position:absolute;top:0;bottom:0;width:1px;background:#2a184838;pointer-events:none}.tick.big{width:2px;background:#2a184890}
 .dot,.ghost{position:absolute;border-radius:50%;pointer-events:none}
-.dot{width:28px;height:28px;min-height:0;margin:-14px 0 0 -14px;padding:0;border:3px solid #2a1848;background:#fff7df;box-shadow:0 2px 4px #2a184855}
+.dot{width:28px;height:28px;min-height:0;margin:-14px 0 0 -14px;padding:0;border:3px solid;background:var(--c);border-color:#fff;box-shadow:0 0 0 1.5px #2a1848,0 2px 4px #2a184855}
+.dot.off,.ghost.off{opacity:.35}.dot.off{border-style:dashed}
 .long .dot{width:20px;height:20px;margin:-10px 0 0 -10px}.full .dot{width:14px;height:14px;margin:-7px 0 0 -7px;border-width:2px}.full .ghost{width:6px;height:6px;margin:-3px 0 0 -3px}
-.ghost{width:10px;height:10px;margin:-5px 0 0 -5px;background:#2a1848;opacity:.45}
-.dot.sel{background:#2a1848;border-color:#fff}
+.ghost{width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--c,#2a1848);opacity:.7}
+.dot.sel{background:#fff;border-color:var(--c)}
 .dot.hit{animation:hit .35s}
 @keyframes hit{30%{scale:1.5}}
 #head{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:#fff;border-radius:2px;display:none;pointer-events:none}
@@ -69,6 +73,12 @@ main{display:grid;gap:18px 24px;grid-template-columns:minmax(0,1fr)}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .f{display:grid;gap:3px;font-size:15px}
 .check{display:flex;align-items:center;gap:8px;min-height:44px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#gridbox{display:grid;gap:4px;font-size:14px;color:var(--dim);width:min(100%,40vh,320px);margin:auto}#gridbox .ends{display:flex;justify-content:space-between}#gy1{text-align:center}
+#grid{position:relative;aspect-ratio:1;border-radius:14px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;background:linear-gradient(var(--line) 1px,#0000 1px) 0 -1px/100% 25%,linear-gradient(90deg,var(--line) 1px,#0000 1px) -1px 0/25% 100%,var(--soft)}
+#marks span{position:absolute;transform:translate(-50%,50%);white-space:nowrap;font-size:13px;color:var(--ink);opacity:.8;pointer-events:none}
+#spot{position:absolute;width:32px;height:32px;min-height:0;padding:0;margin:0 0 -16px -16px;border-radius:50%;background:var(--rec);border:3px solid var(--card);box-shadow:0 0 0 2px var(--ink);touch-action:none}#spot:active{transform:none}
+.go{background:var(--ink);color:var(--on)}#mk form{display:grid;gap:10px}
 #beat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 ul,ol{list-style:none;margin:0;padding:0}ol:empty,ul:empty{display:none}
 li{display:flex;align-items:center;border-top:1px solid var(--line)}
@@ -78,13 +88,21 @@ li button:first-child{flex:1;display:flex;justify-content:space-between;align-it
 #layers li{border:0}#layers li+li{margin-top:4px}#layers li button:first-child{display:block}
 .strip{display:block;position:relative;height:14px;margin-top:4px;border-radius:4px;background:light-dark(#2a18480d,#ffffff12)}.strip i{position:absolute;width:3px;height:3px;border-radius:2px;background:currentColor}
 #layers [aria-pressed=true]{background:var(--soft)}
-#layers .mute[aria-pressed=true]{text-decoration:line-through}
+#layers .mute{width:44px;padding:0;flex:none}#layers .mute svg{margin:0;width:22px;height:22px;vertical-align:middle}#layers .mute[aria-pressed=true]{background:none;color:var(--rec)}
+#layers .sw,#colors button{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--edge);margin-right:9px;vertical-align:-1px}#layers li.off .strip,#layers li.off small{opacity:.4}
+#lay{flex:1 1 130px;width:auto}#colors{display:flex;flex-wrap:wrap}#colors button{width:26px;height:26px;min-height:0;padding:0;margin:9px 6px}#colors [aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--ink)}
+#add{width:auto;background-color:var(--soft);border-color:#0000;font-weight:500}
+#keys{background:var(--card);border-radius:14px;box-shadow:0 1px 2px var(--shade),0 4px 14px var(--shade)}#keys summary{min-height:44px;padding:10px 14px;cursor:pointer;font-weight:500;border-radius:14px}#keys .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:2px 14px 12px}#keys p{padding:0 14px 14px}.wide{grid-column:1/-1}
+#fit{background:light-dark(#ffe3b3,#57401a);border-radius:14px;padding:12px 14px;display:grid;gap:8px}#fit button{background:light-dark(#ffffffb0,#ffffff1f)}
+#guide{border:2px solid var(--top)}:root #guide{border-color:light-dark(#ffd23f,#7a5fc0)}#guide .go{background:var(--ink);color:var(--on)}#guide p{max-width:60ch}.pips{display:flex;gap:4px}.pips i{flex:1;height:5px;border-radius:3px;background:var(--soft)}.pips .on{background:var(--ink)}
+#guideme{justify-self:start;text-decoration:underline;text-underline-offset:3px;min-height:36px;padding:4px 2px}
 #list li{position:relative}#list li.now{background:var(--soft);border-radius:10px}#list li.now::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:var(--at,0);background:var(--ink);border-radius:2px}
 #list li button:first-child{display:block}#list small{display:block;text-align:left}#list .x{width:38px;padding:0}
 .playlist #play{flex:3 1 110px}
 .seg button{padding:6px 11px}.edit.plain{padding:6px 8px}
 .x{width:44px;flex:none;font-size:20px;line-height:1}
 #fav{width:48px;padding:0;flex:none}#fav svg{margin:0;width:24px;height:24px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8}#fav[aria-pressed=true] svg{fill:#ffc61a}
+#tone summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:500}#moved{margin-left:10px;padding:2px 9px;border-radius:9px;background:var(--soft);font-weight:500}
 #sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px}
 .s.compose{grid-column:1/-1}
 .s span{display:flex;justify-content:space-between;font-size:15px}.s output{color:var(--dim)}
@@ -97,7 +115,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 #lib{display:grid;gap:18px 24px;align-items:start}
 dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(440px,calc(100vw - 32px));padding:18px}dialog::backdrop{background:#0008}
 dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
-@media(min-width:860px){main{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}main{grid-template-rows:auto 1fr}#panel{grid-column:2;grid-row:1/3}#lib{align-content:start}#pad{height:430px}}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}main{grid-template-rows:auto 1fr}#panel{grid-column:2;grid-row:1/3}#lib{align-content:start}#scroll{height:430px}}
 @media(prefers-reduced-motion:reduce){.dot.hit{animation:none;background:#ffd23f}button:active:not(:disabled){transform:none}}
 </style></head><body>
 <header id="top"><div class="in"><h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a2 2 0 0 0-2 2v.6C7 5.500 5 8.200 5 11.500V16l-2 2v1h18v-1l-2-2v-4.500c0-3.300-2-6-5-6.900V4a2 2 0 0 0-2-2zM9.500 20.500a2.500 2.500 0 0 0 5 0z"/></svg>Ding maker</h1><input type="text" id="name" maxlength="30" aria-label="Name of this ding" autocomplete="off" class="edit"><input type="text" id="lname" maxlength="30" aria-label="Name of this playlist" autocomplete="off" class="plist">
@@ -109,17 +127,23 @@ dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
 <div class="side">
 <p id="from" role="status"></p>
 <div class="row"><div class="seg" id="modes" role="group" aria-label="Mode"><button data-mode="ding">Ding</button><button data-mode="compose">Compose</button><button data-mode="playlist">Playlist</button></div><span style="flex:1"></span><button class="plain edit" id="undo" disabled>Undo</button><button class="plain edit" id="reset">Reset</button></div>
+<button id="guideme" class="compose plist plain">New to this? Build a song step by step</button>
 <section class="card plist" aria-labelledby="ph"><div class="head"><h2 id="ph">Playlist</h2><span class="dim" id="total"></span></div><ol id="list"></ol><p id="empty" class="dim">Nothing here yet. Add dings from the lists below. They play one after another, each starting as the one before it ends, and you can use the same ding more than once.</p></section>
-<div id="box" class="edit"><div id="pad" role="group" aria-label="Strikes. Time runs left to right, higher notes are at the top."><div id="lines"></div><div id="head"></div></div>
+<section id="guide" class="card" aria-labelledby="gh" hidden></section>
+<details id="keys" class="edit"><summary id="keysum"></summary><div class="grid"><label class="f">Scale<select id="scale"></select></label><label class="f">Starts on<select id="root"></select></label><label class="f wide">Each tap adds<select id="tap"></select></label><label class="f">Lowest key<select id="low"></select></label><label class="f">Octaves<select id="octs"><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div><p class="dim" id="rangeof"></p></details>
+<div id="fit" class="edit" role="status"><span id="fitsay"></span><div class="row"><button id="shift">Shift them to fit</button><button id="leave">Leave them muted</button><button class="plain" id="cancelscale">Cancel</button></div></div>
+<div id="box" class="edit"><div id="scroll"><div id="inner"><div id="pad" role="group" aria-label="Strikes. Time runs left to right, higher notes are at the top."><div id="lines"></div><div id="head"></div></div><div id="names"></div></div></div>
 <div class="under"><span id="len"></span><b id="locked" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.500A1.500 1.500 0 0 1 20 11.500v9a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 20.500v-9A1.500 1.500 0 0 1 5.500 10zm2.500 0h5V7a2.500 2.500 0 0 0-5 0z"/></svg>Locked while playing</b><button id="rm" hidden>Remove strike</button><button id="clear">Clear strikes</button></div></div>
 <div class="row"><button id="play"></button><button id="rec" class="compose"></button><button id="loop" class="compose plist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg>Loop</button></div>
 <p id="say" role="status"></p>
 </div>
 <div class="side edit" id="panel">
-<section class="card compose" aria-labelledby="lh"><div class="head"><h2 id="lh">Layers</h2><button id="add">Add a layer</button></div><ul id="layers"></ul></section>
+<section class="card compose" aria-labelledby="lh"><div class="head"><h2 id="lh">Layers</h2><select id="add" aria-label="Add a layer"></select></div><ul id="layers"></ul><div class="row" id="look"><input type="text" id="lay" maxlength="20" aria-label="Name of this layer" autocomplete="off"><div id="colors" role="group" aria-label="Colour of this layer"></div></div><button id="fill" hidden>Give me a pattern to start from</button></section>
 <section class="card" aria-labelledby="sh"><div class="head"><h2 id="sh">Sound</h2><span class="dim" id="which"></span></div>
 <div class="row" style="flex-wrap:nowrap"><select id="kind" aria-labelledby="sh"></select><button id="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.2L12 17.1l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg></button></div>
-<div id="sliders"></div></section>
+<button id="maker">Make an instrument</button>
+<button id="back" hidden></button>
+<details id="tone"><summary><span>Pitch, softness and more</span><small id="moved" hidden>Changed</small></summary><div id="sliders"></div><label class="check"><input type="checkbox" id="strum">Strum notes placed together, like a guitar</label></details></section>
 <section class="card compose" aria-labelledby="th"><h2 id="th">Timing</h2>
 <label class="check"><input type="checkbox" id="usebeat">Use beats and bars</label>
 <label class="f" id="secs">Length in seconds<input type="number" id="length" min="0.2" max="16" step="0.1" inputmode="decimal"></label>
@@ -127,16 +151,58 @@ dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
 <label class="check" id="clickbox"><input type="checkbox" id="click">Metronome while recording, with one bar to count you in</label></section>
 </div>
 <div id="lib"><section class="card" aria-labelledby="vh"><h2 id="vh">Saved dings</h2><p class="dim plist" id="how">Tap one to add it to the playlist.</p><ul id="shelf"></ul><p id="none" class="dim">Nothing saved yet. Saved dings stay in this browser. To move one, export it or share its link.</p></section>
-<section class="card" aria-labelledby="eh"><h2 id="eh">Start from an example</h2><h3>Songs in layers</h3><ul id="songs"></ul><h3>Quick dings</h3><ul id="pre"></ul></section></div>
+<section class="card" aria-labelledby="eh"><h2 id="eh">Start from an example</h2><h3>Whole songs, with sections</h3><ul id="whole"></ul><h3>Songs in layers</h3><ul id="songs"></ul><h3>Quick dings</h3><ul id="pre"></ul></section></div>
 </main>
 <dialog id="dlg" aria-labelledby="dh"><form method="dialog"><h2 id="dh">Import</h2><label class="f">Paste a share link or copied text<textarea id="paste"></textarea></label><p id="bad" role="status"></p>
 <div class="row"><button type="button" id="pick">Choose a file</button><span style="flex:1"></span><button type="button" class="plain" id="cancel">Cancel</button><button type="button" id="ok">Import</button></div><input type="file" id="picker" accept=".json,.txt,application/json,text/plain" hidden></form></dialog>
+<dialog id="mk" aria-labelledby="mh"><form method="dialog"><div class="head"><h2 id="mh">Make an instrument</h2><button type="button" id="mback" hidden>Reset</button></div>
+<div class="two"><label class="f">It’s made of<select id="mtype"></select></label><label class="f">You<select id="mplay"></select></label></div>
+<div id="gridbox"><span id="gy1"></span><div id="grid" role="group" aria-label="Shape of the sound"><div id="marks" aria-hidden="true"></div><button type="button" id="spot"></button></div><span class="ends"><span>Short</span><span id="gy0"></span><span>Ringing</span></span></div>
+<p class="dim">Drag the dot. The names are rough directions.</p>
+<label class="f">Name<input type="text" id="mname" maxlength="20" autocomplete="off"></label>
+<div class="row"><button type="button" id="mhear">Hear it</button><button type="button" class="plain" id="mdel">Remove</button><span style="flex:1"></span><button type="button" class="plain" id="mno">Cancel</button><button type="button" id="mok" class="go">Save</button></div></form></dialog>
 <script>
 // ---- sound: pure, also run by the tests ----
 // A piece is {tracks,len,loop,bpm,beats}. Each track is a layer with its own sound and strikes. SPAN is how long a plain ding is, in seconds.
 // bpm is 0 when the piece isn't counted in beats.
-const SPAN=1.6,RATE=44100,MAX=64,LAYERS=6,SHORTEST=.2,LONGEST=16,QUEUE=40;
-const NOTES=[['E',64],['G',67],['A',69],['C',72],['D',74],['E',76],['G',79],['A',81],['C',84],['D',86],['E',88],['G',91]];
+const SPAN=1.6,RATE=44100,MAX=128,LAYERS=6,SHORTEST=.2,LONGEST=16,QUEUE=40;
+// A strike is [seconds, note], with notes numbered by semitone: 60 is middle C. One muted by a change of scale or range has a third part, described at refit.
+// USUAL is the keys this page began with. Dings from before there were scales hold a place in this list (0 to 11) in place of a note.
+const USUAL=[64,67,69,72,74,76,79,81,84,86,88,91],LOWEST=28,HIGHEST=115;
+const PITCHES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+// The names on the left go into links, so they can't change.
+const SCALES={pent:['Major pentatonic',[0,2,4,7,9]],major:['Major',[0,2,4,5,7,9,11]],minor:['Minor',[0,2,3,5,7,8,10]],minpent:['Minor pentatonic',[0,3,5,7,10]],blues:['Blues',[0,3,5,6,7,10]],
+ dorian:['Dorian',[0,2,3,5,7,9,10]],harmonic:['Harmonic minor',[0,2,3,5,7,8,11]],all:['All notes',[0,1,2,3,4,5,6,7,8,9,10,11]]};
+const inScale=(p,n)=>SCALES[p.scale][1].includes((n-p.root+120)%12);
+// The keys a layer shows: the scale across its range, plus any note it already uses, so changing the scale never hides or moves a strike.
+function keysOf(p,t){const top=Math.min(HIGHEST,t.low+12*t.octs+3),set=new Set(t.hits.map(h=>h[1]));for(let n=t.low;n<=top;n++)if(inScale(p,n))set.add(n);return[...set].sort((a,b)=>a-b)}
+const inRange=(t,n)=>n>=t.low&&n<=Math.min(HIGHEST,t.low+12*t.octs+3),sounding=t=>!t.mute&&t.hits.some(h=>!h[2]);
+// Call after changing the scale (was: the piece before) or one layer's range (ranged: that layer). Strikes that no longer fit are muted, and ones that fit again come back.
+// A muted strike remembers the scale it last sounded in, so going back brings back notes placed outside that scale on purpose. R in front means it is out of range.
+function refit(p,was,ranged){
+  const id=x=>x.scale+x.root,to=id(p);
+  for(const t of p.tracks)for(const h of t.hits){
+    const far=(t===ranged||h[2]?.[0]==='R')&&!inRange(t,h[1]),home=h[2]?h[2].replace('R',''):id(was);
+    if(far||!inScale(p,h[1])&&home!==to)h[2]=(far?'R':'')+home;else h.length=2}}
+// Moves every muted strike to the closest note that fits. When two are as close, the one at the same step of the scale wins, then the one that agrees with what sounds around it, then the one nearer the strike before.
+function shift(p){
+  let moved=0;const steps=SCALES[p.scale][1];
+  for(const t of p.tracks){
+    for(const h of t.hits.slice().sort((a,b)=>a[0]-b[0])){if(!h[2])continue;
+      let n=h[1];if(h[2][0]==='R'){while(n<t.low)n+=12;while(!inRange(t,n)&&n-12>=t.low)n-=12}
+      const m=h[2].replace('R','').match(/^([a-z]+)(\d+)$/),from=SCALES[m[1]][1],step=+m[2]===p.root&&from.length===steps.length?steps[from.indexOf((n-p.root+120)%12)]:null;
+      const near=p.tracks.flatMap(o=>o.mute?[]:o.hits.filter(x=>!x[2]&&Math.abs(x[0]-h[0])<.3).map(x=>x[1]%12)),before=t.hits.filter(x=>!x[2]&&x[0]<h[0]).sort((a,b)=>b[0]-a[0])[0]?.[1]??n;
+      const strict=h[2][0]==='R';let best=null;
+      for(let x=n-12;x<=n+12;x++){if(x<LOWEST||x>HIGHEST||!inScale(p,x)||strict&&!inRange(t,x))continue;
+        const rank=[Math.abs(x-n),step!=null&&(x-p.root+120)%12===step?0:1,-near.filter(y=>y===x%12).length,Math.abs(x-before),x];
+        if(!best||rank.find((v,i)=>v!==best[0][i])<best[0][rank.findIndex((v,i)=>v!==best[0][i])])best=[rank,x]}
+      if(best){h[1]=best[1];h.length=2;moved++}}
+    // two strikes that end up on the same spot become one
+    t.hits=t.hits.filter((h,i)=>h[2]||!t.hits.slice(0,i).some(o=>!o[2]&&o[1]===h[1]&&Math.abs(o[0]-h[0])<.005))}
+  return moved}
+// What one tap adds, as semitones above the key. Fit picks the third and fifth that are in the scale.
+const TAPS={one:['One note',[0]],fit:['A chord that fits the scale'],major:['Major chord',[0,4,7]],minor:['Minor chord',[0,3,7]],power:['Power chord (root, fifth, octave)',[0,7,12]],seven:['Seventh',[0,4,7,10]],min7:['Minor seventh',[0,3,7,10]],maj7:['Major seventh',[0,4,7,11]],sus:['Suspended fourth',[0,5,7]],dim:['Diminished',[0,3,6]],octave:['Octave',[0,12]],gmajor:['Guitar chord, major (six strings)',[0,7,12,16,19,24]],gminor:['Guitar chord, minor (six strings)',[0,7,12,15,19,24]]};
+function chord(p,tap,n){const has=i=>inScale(p,n+i);return(tap==='fit'?[0,[4,3].find(has),[7,6].find(has)].filter(i=>i!=null):TAPS[tap][1]).map(i=>n+i).filter(x=>x<=HIGHEST)}
 // Every sound takes a note's frequency and the sliders, and gives back one strike. Nothing in here is random, so a ding always sounds the same.
 // Partials: [times the note, loudness, how fast it fades, how clangy it has to be: 0 always there, 1 comes in with clang, 2 only in the top half]
 const MARIMBA=[[1,1,5,0],[2,.5,7,0],[2.76,.35,10,1],[5.4,.2,16,1],[8.93,.12,24,2]];
@@ -166,7 +232,7 @@ function ends(out,att,rate){
 function shape(seconds,att,rate,at){
   const out=new Float32Array(Math.ceil(seconds*rate));for(let k=0;k<out.length;k++)out[k]=at(k/rate,k);
   return ends(out,att*rate,rate)}
-function hiss(){let s=12345;return()=>(s=(s*1103515245+12345)%2147483648)/1073741824-1}
+function hiss(s=12345){return()=>(s=(s*1103515245+12345)%2147483648)/1073741824-1}
 const TAU=2*Math.PI;
 // A string has a whole ladder of harmonics. Clang stretches the ladder, as in a stiff wire.
 const pluck=(freq,d,rate)=>strike(Array.from({length:20},(_,i)=>{const k=i+1,b=d.clang*d.clang*.012;
@@ -190,26 +256,120 @@ function knock(freq,d,rate){
   const out=strike(KNOCK,5)(freq,d,rate),h=hiss(),dull=.08+.6*(1-d.soft)**2,len=Math.min(out.length,Math.round(rate*.04));let lp=0;
   for(let k=0;k<len;k++){lp+=dull*(h()-lp);out[k]+=1.6*lp*Math.exp(-k/rate*140)*Math.min(1,k/(rate*.0008))*(1-k/len)}
   return out}
+// A guitar string, worked out and not recorded: one plucked shape goes round and round a loop as long as the note's wave, losing a little top each time.
+// A second string a hair out of tune stands for the string swinging two ways at once, and a few resonances stand for the wooden body.
+// Softness is how round the pluck is, and clang moves it towards the bridge. Take is which of three slightly different plucks this is.
+const GUITARS={
+ nylon:{last:2.4,dull:.42,grit:.015,pick:.3,tilt:1.0,wound:.5,bloom:.4,noise:.05,tone:.05,snap:220,ease:.0010,floor:150,top:3600,beat:.0005,direct:.4,
+  body:[[101,8,.35],[188,9,.9],[221,11,-.55],[276,10,.6],[334,12,-.5],[402,12,.65],[487,13,-.4],[568,13,.5],[702,14,-.35],[845,14,.4],[1040,15,-.28],[1310,15,.26],[1720,14,-.18]]},
+ steel:{last:3.8,dull:.27,grit:.02,pick:.22,tilt:.85,wound:.5,bloom:.4,noise:.06,tone:.12,snap:260,ease:.0006,floor:150,top:5500,beat:.0007,direct:.5,
+  body:[[108,8,.3],[201,9,.8],[238,11,-.5],[292,10,.6],[361,12,-.5],[428,12,.6],[516,13,-.4],[610,13,.5],[758,14,-.38],[930,14,.42],[1180,15,-.3],[1490,15,.32],[2050,14,-.25]]}};
+function guitar(g){return(freq,d,rate,take=0)=>{
+  const h=hiss(Math.round(freq*7)+take*977+1),jit=()=>h()*.5,last=Math.min(8,g.last*longer(d)*Math.pow(220/freq,.45)),n=Math.ceil(Math.min(last*1.05,9)*rate),out=new Float32Array(n);
+  const where=Math.max(.06,g.pick*(1.25-d.clang*.9)+jit()*.03),low=Math.max(0,Math.log2(260/freq)),tilt=g.tilt+(d.soft-.5)*1.3+jit()*.08+low*g.wound;   // thick, wound strings have far less top
+  for(const[part,bend,stay]of[[.7,1-g.beat,1-g.bloom*.9],[.3,1+g.beat*1.3,1]]){
+    const f=freq*bend,b=Math.min(.85,g.dull*Math.pow(220/f,.5)*(.7+d.soft*.6)*(1+low*g.wound*.25)),period=rate/f;
+    // the loop is a whole delay, then a one-sample mellowing filter, then an all-pass for the bit in between, so it is in tune
+    const w=TAU*f/rate,mellow=Math.atan2(b*Math.sin(w),1-b*Math.cos(w))/w,N=Math.floor(period-mellow-.3),bit=period-mellow-N,c=(1-bit)/(1+bit),loss=Math.pow(.001,1/(f*last*stay))*Math.hypot(1-b*Math.cos(w),b*Math.sin(w))/(1-b);
+    const line=new Float32Array(N),top=Math.min(60,Math.floor(rate*.42/f));
+    for(let k=1;k<=top;k++){const a=Math.sin(Math.PI*k*where)/Math.pow(k,tilt),q=TAU*k/period;for(let i=0;i<N;i++)line[i]+=a*Math.sin(q*i)}
+    for(let i=0;i<N;i++)line[i]+=h()*g.grit*(1-d.soft*.6);
+    let x1=0,y1=0,u1=0,i=0;
+    for(let k=0;k<n;k++){const v=line[i];out[k]+=part*v;x1=(1-b)*v+b*x1;const u=Math.min(loss,.99999)*x1;const y=c*u+u1-c*y1;u1=u;y1=y;line[i]=y;if(++i===N)i=0}}
+  // fingertip or pick touching the string
+  let lp=0;const touch=Math.round(rate*.012);for(let k=0;k<touch&&k<n;k++){lp+=g.tone*(h()-lp);out[k]+=g.noise*(1.5-d.soft)*3*lp*Math.exp(-k/rate*g.snap)}
+  const wood=new Float32Array(n);
+  for(const[f,Q,a]of g.body){const w=TAU*f/rate,al=Math.sin(w)/(2*Q),a0=1+al,b0=al/a0,a1=-2*Math.cos(w)/a0,a2=(1-al)/a0;let x1=0,x2=0,y1=0,y2=0;
+    for(let k=0;k<n;k++){const x=out[k],y=b0*(x-x2)-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;wood[k]+=a*y}}
+  let hp=0,px=0,s1=0,s2=0;const air=1-Math.exp(-TAU*g.top/rate);const keep=Math.exp(-TAU*g.floor/rate);
+  for(let k=0;k<n;k++){const x=g.direct*out[k]+wood[k];hp=keep*(hp+x-px);px=x;s1+=air*(hp-s1);s2+=air*(s1-s2);out[k]=s2}
+  return ends(out,g.ease*Math.pow(6,d.soft)*rate,rate)}}
 // The names on the left go into links, so they can't change. Dings from before there was a choice are marimba.
-const KINDS={bell:['Bell',strike(BELL)],glass:['Glass',strike(GLASS,8)],pluck:['Pluck',pluck],beep:['Beep',beep],bubble:['Bubble',bubble],whistle:['Whistle',whistle],knock:['Knock',knock],marimba:['Marimba',strike(MARIMBA)]};
+const KINDS={bell:['Bell',strike(BELL)],nylon:['Nylon guitar',guitar(GUITARS.nylon)],steel:['Steel guitar',guitar(GUITARS.steel)],glass:['Glass',strike(GLASS,8)],pluck:['Pluck',pluck],beep:['Beep',beep],bubble:['Bubble',bubble],whistle:['Whistle',whistle],knock:['Knock',knock],marimba:['Marimba',strike(MARIMBA)]};
+// Instruments people make. What it is made of gives the overtones, how it is played gives what sets them off, and a spot on a grid does the rest:
+// across is how long it rings, and up is how far the overtones pull away from a clean note. Any way of playing goes with any instrument, sensible or not.
+// Each type: [name, what one is called, the two ends of the grid going up, shortest and longest ring in seconds, how much sooner high overtones fade, landmarks]
+const MADE={
+ strings:['Strings','strings',['Pure','Wiry'],.15,6,.22,[['Rubber band',10,18],['Guitar',58,30],['Harp',82,10],['Banjo',26,62],['Loose wire',84,84]]],
+ keys:['Keys','keys',['Woody','Metallic'],.05,4,.5,[['Woodblock',8,38],['Marimba',36,12],['Vibraphone',84,20],['Toy piano',46,66],['Iron pipe',82,86]]],
+ drum:['Drum','drum',['Round','Rattly'],.06,1.8,.35,[['Bongo',18,16],['Tom',50,32],['Kettledrum',86,10],['Snare',26,82],['Oil drum',80,76]]],
+ wind:['Wind','flute',['Breathy','Buzzy'],.05,1.2,.3,[['Panpipe',22,12],['Flute',66,24],['Clarinet',56,56],['Kazoo',28,88]]],
+ bells:['Bells','bells',['Clear','Clashing'],.2,8,.14,[['Hand bell',46,16],['Triangle',86,34],['Cowbell',14,64],['Church bell',70,60],['Gong',88,90]]]};
+const PLAYED={twang:['Twang','Twanged',1],tap:['Tap','Tapped',1],bang:['Bang','Banged',.9],scrape:['Scrape','Scraped',.7],strum:['Strum','Strummed',.85],blow:['Blow','Blown',.5]};   // last is how loud, so a held sound isn't a shock after a short one
+// The whole instrument is in its name, such as my-drum-strum-50-32, so it goes wherever the ding goes.
+function parts(kind){const m=/^my-([a-z]+)-([a-z]+)-(\d|[1-9]\d|100)-(\d|[1-9]\d|100)$/.exec(kind);return m&&Object.hasOwn(MADE,m[1])&&Object.hasOwn(PLAYED,m[2])?{type:m[1],play:m[2],x:+m[3],y:+m[4]}:null}
+const isKind=k=>Object.hasOwn(KINDS,k)||!!parts(k),plainName=({type,play})=>PLAYED[play][1]+' '+MADE[type][1];
+const soundName=(kind,tone)=>Object.hasOwn(KINDS,kind)?KINDS[kind][0]:tone||plainName(parts(kind));
+// Overtones as [times the note, loudness]. Y runs from 0, tidy, to 1, clashing.
+function overtones(type,y){const mid=(a,b)=>a.map((v,i)=>v+(b[i]-v)*y),list=(a,f)=>a.map((v,i)=>[v,f(i,v)]);
+  if(type==='strings')return Array.from({length:26},(_,i)=>{const k=i+1,b=.00002+.006*y**3;return[k*Math.sqrt((1+b*k*k)/(1+b)),Math.abs(Math.sin(Math.PI*k*(.31-.2*y)))/k**(1.5-.95*y)]});
+  if(type==='keys')return list(mid([1,3.98,9.9,16.2,22],[1,2.756,5.404,8.933,13.34]),i=>[1,.35,.16,.08,.04][i]*(1+y*3.5*(i>0)));
+  if(type==='drum')return list(mid([1,1.5,2,2.44,2.98,3.5,4,4.5,5,5.5],[1,1.594,2.136,2.653,2.918,3.6,4.06,4.83,5.55,6.4]),i=>1/(1+i*(1.3-y*.9)));
+  if(type==='wind')return Array.from({length:18},(_,i)=>{const k=i+1,reed=Math.max(0,1-Math.abs(y-.56)*4);return[k,1/k**(3-2.5*y)*(k%2?1:1-.9*reed)]});
+  return list(mid([.5,1,2,3,4.02,5.1,6.3,8.2],[.57,1,1.47,2.09,2.56,3.39,4.6,6.13]),i=>[.25,1,.6,.4,.3,.22,.16,.1][i]*(1+y*2*(i>1)))}
+function made(kind){const{type,play,x,y:up}=parts(kind),[,,,lo,hi,sooner]=MADE[type];return(freq,d,rate)=>{
+  const h=hiss(Math.round(freq*5)+1),y=Math.min(1,Math.max(0,up/100+(d.clang-.5)*.6)),lasts=Math.min(8,Math.max(.03,lo*(hi/lo)**(x/100)*longer(d)*(262/freq)**.3));
+  const reach={twang:-.35,tap:.9,bang:-.1,scrape:-.5,strum:.1,blow:.45}[play]+(d.soft-.5)*2.4;            // what a soft fingertip leaves out and a hard edge brings out
+  const modes=overtones(type,y).map(([ratio,a])=>[freq*ratio,a/ratio**reach,Math.max(.02,lasts/(1+sooner*Math.max(0,ratio-1)))]).filter(([f,a])=>f<rate*.42&&f>25&&a>.0005);
+  const hold=play==='blow'?Math.min(5,(.16+.9*x/100)*longer(d)):play==='scrape'?Math.min(3,(.22+.4*x/100)*Math.sqrt(longer(d))):0,n=Math.ceil(Math.min(9,hold+.16+lasts*1.2)*rate),out=new Float32Array(n);
+  if(play==='blow'){
+    for(const[f,a,t]of modes){const w=TAU*f/rate,rise=rate*(.025+.03*d.soft+Math.min(.05,f/freq*.006)),end=hold*rate,fall=Math.pow(.001,1/(Math.min(t,.9)*rate));let env=0,p=0;
+      for(let k=0;k<n;k++){if(k<end)env+=(1-env)/rise;else{env*=fall;if(env<.0005)break}p+=w*(1+.0045*Math.min(1,k/rate/.5)*Math.sin(TAU*5.2*k/rate));out[k]+=a*env*Math.sin(p)}}
+    // breath, kept near the note
+    const breath=(type==='wind'?.5*(1-y)+.06:.12)*(1.3-d.soft*.6),c=2*.985*Math.cos(TAU*Math.min(freq*2,rate*.3)/rate);let y1=0,y2=0,e=0;
+    for(let k=0;k<n;k++){e+=((k<hold*rate?1:0)-e)/(rate*.02);const v=.06*h()+c*y1-.970225*y2;y2=y1;y1=v;out[k]+=breath*e*v}
+  }else{
+    // what sets it off: one hit, a run of them, or the ridges under a scraping stick
+    const hit=new Float32Array(Math.min(n,Math.ceil((hold+.15)*rate))),knock=(at,a,ms,grit)=>{const s=Math.round(at*rate),m=Math.max(2,Math.round(ms/1000*rate));for(let i=0;i<m&&s+i<hit.length;i++)hit[s+i]+=a*Math.sin(Math.PI*(i+.5)/m)*(1+grit*h())/m*6};
+    if(play==='twang')knock(0,1,.12,0);
+    if(play==='tap')knock(0,1,.9+d.soft*1.6,.1);
+    if(play==='bang')knock(0,1,3,2.5);
+    if(play==='strum')for(let i=0;i<6;i++)knock(i*.021*(1+.3*d.soft),[.55,.7,.8,.9,.95,1][i]*(1+.1*h()),.25,.4);
+    if(play==='scrape')for(let t=0,i=0;t<hold;i++){const q=t/hold;knock(t,(.35+.65*q)*(.8+.3*h()),.5,1.5);t+=(.046-.024*q)*(1+.18*h())}
+    for(const[f,a,t]of modes){const w=TAU*f/rate,g=Math.pow(.001,1/(t*rate)),c=2*g*Math.cos(w),g2=g*g,m=Math.min(n,hit.length+Math.ceil(t*1.2*rate)),b=a*Math.sin(w);let y1=0,y2=0;
+      for(let k=0;k<m;k++){const v=(k<hit.length?b*hit[k]:0)+c*y1-g2*y2;y2=y1;y1=v;out[k]+=v}}
+    let peak=0;for(const v of out)peak=Math.max(peak,Math.abs(v));
+    // the stick itself, heard over the ring
+    if(play==='scrape'){let e=0,lp=0;for(let k=0;k<hit.length;k++){e=Math.max(Math.abs(hit[k])*.3,e*(1-90/rate));const v=h();lp+=.35*(v-lp);out[k]+=peak*.25*(1.2-d.soft)*Math.min(1,e*4)*(v-lp)}}
+    if(play==='bang'){let lp=0;for(let k=0;k<rate*.05&&k<n;k++){lp+=.3*(h()-lp);out[k]+=peak*.8*(1.2-d.soft)*lp*Math.exp(-k/rate*90)}
+      const low=TAU*Math.max(50,freq/2)/rate;for(let k=0;k<rate*.3&&k<n;k++)out[k]+=peak*.5*Math.sin(low*k)*Math.exp(-k/rate*26);   // the thing under it taking the blow
+      for(let k=0;k<n;k++)out[k]=peak*Math.tanh(out[k]/peak*2.2)}
+  }
+  let peak=0;for(const v of out)peak=Math.max(peak,Math.abs(v));if(!peak)peak=1;
+  // a hollow pipe puffs when it is struck
+  if(type==='wind'&&play!=='blow'){let a=0,b=0;const c=Math.min(.6,TAU*freq*3/rate);for(let k=0;k<n&&k<rate*.12;k++){const v=h();a+=c*(v-a);b+=c*.3*(a-b);out[k]+=peak*.9*(1.1-y*.7)*(a-b)*Math.exp(-k/rate*45)*Math.min(1,k/rate/.003)}}
+  // loose bits: the wires under a snare, a string against the frets, the paper in a kazoo
+  if(type==='drum'&&y>.45){let e=0,lp=0;const fall=Math.pow(.001,1/(Math.max(.12,Math.min(.5,lasts))*rate));for(let k=0;k<n;k++){e=Math.max(Math.abs(out[k])/peak,e*fall);const v=h();lp+=.3*(v-lp);out[k]+=peak*(y-.45)*1.3*(1.2-d.soft*.7)*e*(v-lp)}}
+  if((type==='wind'||type==='strings')&&y>.6){const push=1+(y-.6)*9;for(let k=0;k<n;k++)out[k]=peak*Math.tanh(out[k]/peak*push+.15*(y-.6))/Math.tanh(push)}
+  // a twanged or banged thing starts sharp and settles, so time runs a little fast at first
+  const bend={twang:.05+.05*y,bang:type==='drum'?.45:.05}[play];
+  let sound=out;if(bend){const k=play==='twang'?16:24;sound=new Float32Array(n);for(let i=0;i<n;i++){const t=i+bend*(1-Math.exp(-i/rate*k))/k*rate,j=Math.floor(t);if(j+1>=n)break;sound[i]=out[j]+(out[j+1]-out[j])*(t-j)}}
+  peak=0;let mean=0;for(const v of sound)mean+=v/n;for(let i=0;i<n;i++){sound[i]-=type==='wind'||type==='strings'?mean*Math.exp(-i/rate):0}
+  ends(sound,(play==='tap'?.0004:.0001)*rate*Math.pow(8,d.soft),rate);
+  for(const v of sound)peak=Math.max(peak,Math.abs(v));if(peak)for(let i=0;i<n;i++)sound[i]/=peak;
+  return sound}}
+const soundOf=kind=>Object.hasOwn(KINDS,kind)?KINDS[kind][1]:made(kind),loudness=kind=>{const p=parts(kind);return p?PLAYED[p.play][2]:1};
 const notes=new Map();                                         // strikes already worked out, newest last
-function strikeOf(d,n,rate){
-  const key=[d.kind,d.pitch,d.soft,d.ring,d.clang,n,rate].join();let x=notes.get(key);
-  if(x)notes.delete(key);else x=KINDS[d.kind||'marimba'][1](440*Math.pow(2,(NOTES[n][1]-69+d.pitch)/12),d,rate);
-  notes.set(key,x);if(notes.size>36)notes.delete(notes.keys().next().value);return x}
-// One layer.
+function strikeOf(d,n,rate,take=0){
+  const key=[d.kind,d.pitch,d.soft,d.ring,d.clang,n,rate,take].join();let x=notes.get(key);
+  if(x)notes.delete(key);else x=soundOf(d.kind||'marimba')(440*Math.pow(2,(n-69+d.pitch)/12),d,rate,take);
+  notes.set(key,x);if(notes.size>64)notes.delete(notes.keys().next().value);return x}
+// One layer. Notes placed together can be strummed, low string first. A guitar never plays the same note the same way twice running.
+const STRUM=.017;
 function voice(d,rate=RATE){
-  const hits=d.hits.map(([t,n])=>[Math.round(t*rate),strikeOf(d,n,rate)]);
+  const live=d.hits.filter(h=>!h[2]),count={},order=d.strum||GUITARS[d.kind]?live.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]):live;let from=-1,string=0;
+  const hits=order.map(([t,n])=>{string=t-from<.004?string+1:0;if(!string)from=t;const take=GUITARS[d.kind]?(count[n]=(count[n]??-1)+1)%3:0;
+    return[Math.round((t+(d.strum?string*STRUM:0))*rate),strikeOf(d,n,rate,take)]});
   const out=new Float32Array(Math.max(1,...hits.map(([s,b])=>s+b.length)));
   for(const[s,b]of hits)for(let k=0;k<b.length;k++)out[s+k]+=b[k];
   const level=to=>{let p=0;for(const x of out)p=Math.max(p,Math.abs(x));if(p)for(let k=0;k<out.length;k++)out[k]*=to/p};
   level(1);
   const push=Math.max(0,.5-d.soft)*8;
   if(push)for(let k=0;k<out.length;k++)out[k]=Math.tanh(out[k]*push)/push;
-  level(.85);return out}
+  level(.85*loudness(d.kind));return out}
 // The whole piece. A loop comes out exactly as long as the piece, with what is still ringing at the end carried round to the start.
 function mix(p,rate=RATE){
-  const on=p.tracks.filter(t=>t.hits.length&&!t.mute).map(t=>[voice(t,rate),t.vol??1]);
+  const on=p.tracks.filter(sounding).map(t=>[voice(t,rate),t.vol??1]);
   const n=p.loop?Math.max(1,Math.round(p.len*rate)):Math.max(1,...on.map(([v])=>v.length)),out=new Float32Array(n);
   for(const[v,vol]of on)for(let k=0;k<v.length;k++)out[k%n]+=v[k]*vol;
   let peak=0;for(const x of out)peak=Math.max(peak,Math.abs(x));
@@ -235,55 +395,94 @@ function wav(x,rate=RATE){
   s(0,'RIFF');b.setUint32(4,36+x.length*2,true);s(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);
   b.setUint32(24,rate,true);b.setUint32(28,rate*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);s(36,'data');b.setUint32(40,x.length*2,true);
   for(let i=0;i<x.length;i++)b.setInt16(44+i*2,Math.round(x[i]*32767),true);return b.buffer}
+// ---- jobs: what a layer does in a song ----
+// The names on the left go into links and files, so they can't change. Each job has a sound that suits it.
+const JOBS={
+ rhythm:['Rhythm',{kind:'knock',pitch:0,soft:.5,ring:.3,clang:.1,vol:.6,low:64,octs:1}],
+ bass:['Bass',{kind:'pluck',pitch:0,soft:.6,ring:.5,clang:.1,vol:.9,low:52,octs:1}],
+ chords:['Chords',{kind:'marimba',pitch:0,soft:.65,ring:.35,clang:.1,vol:.45,low:64,octs:1}],
+ melody:['Melody',{kind:'glass',pitch:0,soft:.55,ring:.45,clang:.2,vol:1,low:64,octs:2}],
+ extra:['Extra',{kind:'bubble',pitch:0,soft:.6,ring:.5,clang:.2,vol:.5,low:76,octs:1}]};
+// Four-bar chord patterns, as semitones above the scale's starting note.
+const TURNS=[[[0,0,9,7],[9,0,7,9],[0,7,9,0]],[[0,0,10,7],[0,10,7,0],[0,7,10,0]]];
+// A pattern to start from, as strikes filling the piece. Turn picks the chords, so bass, chords and melody agree. Take picks one of three patterns.
+function starter(job,p,turn=0,take=0){
+  const q=60/p.bpm,B=p.beats,bars=Math.round(p.len/(B*q)),out=[],mid=Math.floor(B/2),scale=SCALES[p.scale][1],minor=!scale.includes(4);
+  const over=(n,low)=>{while(n<low)n+=12;while(n>=low+12)n-=12;return n},ladder=[];for(let n=60;n<=HIGHEST;n++)if(inScale(p,n))ladder.push(n);
+  for(let b=0;b<bars;b++){
+    const step=TURNS[+minor][turn%3][b%4],base=p.root+(scale.includes(step)?step:0)+60,tones=chord(p,'fit',base);
+    const root=over(base,52),fifth=over(base+7,52),pair=(tones.length>1?tones.slice(0,2):[base,base+12]).map(n=>over(n,64)),home=ladder.indexOf(over(base,72)),top=i=>ladder[home+i],low=over(p.root,60),high=low+12,end=b%4===3;
+    const add=(t,n)=>{if(t<B)out.push([(b*B+t)*q,n])},each=(from,by,f)=>{for(let t=from;t<B;t+=by)f(t)};
+    ({rhythm:[()=>each(0,1,t=>add(t,t%2?high:low)),()=>{add(0,low);add(1,high);add(2,low);add(2.5,low);each(3,1,t=>add(t,high))},()=>each(0,.5,t=>add(t,t%1||t%2?high:low))],
+      bass:[()=>{add(0,root);add(mid,fifth)},()=>{add(0,root);add(1.5,root);add(B-1,fifth)},()=>each(0,1,t=>add(t,root))],
+      chords:[()=>each(1,2,t=>pair.forEach(n=>add(t,n))),()=>pair.forEach(n=>add(0,n)),()=>each(0,1,t=>{add(t,pair[0]);add(t+.5,pair[1])})],
+      melody:[()=>end?(add(0,top(1)),add(mid,top(0))):b%2?(add(0,top(2)),add(mid,top(1))):(add(0,top(0)),add(1,top(1)),add(1.5,top(2)),add(2,top(1))),
+        ()=>end?add(0,top(0)):(add(.5,top(0)),add(1,top(1)),add(1.5,top(0)),add(2.5,top(b%2?-1:2))),
+        ()=>end?(add(0,top(0)),add(1,top(-1)),add(mid,top(-2))):(add(0,top(2)),add(1,top(1)),add(mid,top(0)),add(B-.5,top(1)))],
+      extra:[()=>{if(b%2)add(B-1,top(3))},()=>add(B-.5,top(2)),()=>{if(end)each(0,.5,t=>add(t,top(t*2)))}]})[job][take%3]()}
+  return out.length>MAX&&take%3?starter(job,p,turn,0):out.slice(0,MAX)}
 // ---- links and files: pure, also run by the tests ----
+// Layer colours, dark enough to show on every key, and where a layer's keys can start: E in each octave.
+const COLORS=['#2a1848','#a3123f','#1c3f94','#0b5d3b','#7b1fa2','#8a3b00','#006672','#4a4a4a'],RANGES=[28,40,52,64,76];
 // Makes a safe piece out of anything that looks like one, including single dings from before there were layers. Gives null if it can't.
 function clean(o){try{
   const num=(v,lo,hi,or)=>v!=null&&v!==''&&Number.isFinite(+v)?Math.min(hi,Math.max(lo,+v)):or;
   const list=Array.isArray(o.tracks)?o.tracks:[o];if(!list.length)return null;
-  const tracks=list.slice(0,LAYERS).map(t=>({kind:Object.hasOwn(KINDS,t.kind)?t.kind:'marimba',
-    hits:t.hits.slice(0,MAX).map(([s,n])=>[num(s,0,LONGEST,0),Math.round(num(n,0,NOTES.length-1,0))]),
-    pitch:num(t.pitch,-12,12,0),soft:num(t.soft,0,1,.5),ring:num(t.ring,0,1,.5),clang:num(t.clang,0,1,.5),vol:num(t.vol,0,1,1),mute:!!t.mute}));
+  const tracks=list.slice(0,LAYERS).map((t,i)=>({kind:isKind(t.kind)?t.kind:'marimba',...(parts(t.kind)?{tone:String(t.tone??'').trim().slice(0,20)}:{}),
+    hits:t.hits.slice(0,MAX).map(([s,n,m])=>[num(s,0,LONGEST,0),+n>=USUAL.length?Math.round(num(n,LOWEST,HIGHEST,USUAL[0])):USUAL[Math.round(num(n,0,USUAL.length-1,0))]??USUAL[0],...(typeof m==='string'&&/^R?[a-z]+\d{1,2}$/.test(m)&&Object.hasOwn(SCALES,m.replace(/^R|\d+/g,''))?[m]:[])]),
+    pitch:num(t.pitch,-12,12,0),soft:num(t.soft,0,1,.5),ring:num(t.ring,0,1,.5),clang:num(t.clang,0,1,.5),vol:num(t.vol,0,1,1),mute:!!t.mute,part:Object.hasOwn(JOBS,t.part)?t.part:'',
+    name:String(t===o?'':t.name??'').trim().slice(0,20),color:Math.round(num(t.color,0,COLORS.length-1,i%COLORS.length)),strum:!!t.strum,low:RANGES.includes(+t.low)?+t.low:64,octs:Math.round(num(t.octs,1,4,2))}));
   const end=Math.max(0,...tracks.flatMap(t=>t.hits.map(h=>h[0]))),bpm=+o.bpm?Math.round(num(o.bpm,40,240,0)):0,beats=Math.round(num(o.beats,2,7,4));
   let len=Math.max(end,num(o.len,SHORTEST,LONGEST,SPAN));
   if(bpm){const bar=beats*60/bpm;len=Math.max(1,Math.round(len/bar),Math.ceil((end-.005)/bar))*bar}
-  return{tracks,len,loop:!!o.loop,bpm,beats}}catch{return null}}
+  return{tracks,len,loop:!!o.loop,bpm,beats,scale:Object.hasOwn(SCALES,o.scale)?o.scale:'pent',root:Math.round(num(o.root,0,11,0))}}catch{return null}}
 // The whole ding sits after the # in the address, so it is never sent to the server. README.md describes the format.
 // The version comes last, so a link that was cut short has none and is refused.
-// Version 2 added the kind of sound, layers, loops and beats. A plain marimba ding still goes out as version 1, which says all there is to say about it.
-const LINK=2,PLAIN={len:SPAN,loop:false,bpm:0,beats:4};
+// Version 2 added the kind of sound, layers, loops and beats. Version 3 added scales, layer names, colours and ranges, and holds true notes, where the earlier ones hold places on the usual keys. It also holds instruments people made.
+// A plain marimba ding on the usual keys still goes out as version 1, which says all there is to say about it.
+const LINK=3;
 function toLink(name,p){
-  const r=v=>+v.toFixed(3),safe=encodeURIComponent(name.toWellFormed?.()??name).replace(/[!'()*_~]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
-  const t=p.tracks[0],old=p.tracks.length===1&&t.kind==='marimba'&&t.vol===1&&!t.mute&&t.hits.length&&t.hits.length<=16&&!p.loop&&!p.bpm&&p.len===SPAN;
-  const layer=t=>`&hits=${t.hits.map(([s,n])=>Math.round(s*1000)+'-'+n).join('.')}&pitch=${r(t.pitch)}&soft=${r(t.soft)}&ring=${r(t.ring)}&clang=${r(t.clang)}`;
-  if(old)return`#ding=${safe}${layer(t)}&v=1`;
-  return`#ding=${safe}&len=${Math.round(p.len*1000)}&loop=${+p.loop}&bpm=${p.bpm}&beats=${p.beats}${p.tracks.map(t=>`&kind=${t.kind}${layer(t)}&vol=${r(t.vol)}&mute=${+t.mute}`).join('')}&v=${LINK}`}
+  const r=v=>+v.toFixed(3),safe=x=>encodeURIComponent(x.toWellFormed?.()??x).replace(/[!'()*_~]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
+  const t=p.tracks[0],old=p.tracks.length===1&&t.kind==='marimba'&&t.vol===1&&!t.mute&&!t.part&&!t.name&&!t.color&&!t.strum&&t.low===64&&t.octs===2&&t.hits.length&&t.hits.length<=16&&t.hits.every(h=>USUAL.includes(h[1])&&!h[2])&&!p.loop&&!p.bpm&&p.len===SPAN&&p.scale==='pent'&&!p.root;
+  const layer=(t,f)=>`&hits=${t.hits.map(([s,n,m])=>Math.round(s*1000)+'-'+f(n)+(m?'-'+m:'')).join('.')}&pitch=${r(t.pitch)}&soft=${r(t.soft)}&ring=${r(t.ring)}&clang=${r(t.clang)}`;
+  if(old)return`#ding=${safe(name)}${layer(t,n=>USUAL.indexOf(n))}&v=1`;
+  const mine=p.tracks.some(t=>parts(t.kind));
+  return`#ding=${safe(name)}&len=${Math.round(p.len*1000)}&loop=${+p.loop}&bpm=${p.bpm}&beats=${p.beats}&scale=${p.scale}&root=${p.root}${p.tracks.map(t=>`&kind=${t.kind}${mine?'&tone='+safe(t.tone??''):''}${layer(t,n=>n)}&vol=${r(t.vol)}&mute=${+t.mute}&part=${t.part}&layer=${safe(t.name)}&color=${t.color}&strum=${+t.strum}&low=${t.low}&octs=${t.octs}`).join('')}&v=${LINK}`}
 // Gives null when there is no ding in the address, {bad} when there is one that can't be opened, or {name,d}.
 function fromLink(hash){
   if(!hash.startsWith('#ding='))return null;
   const q=new URLSearchParams(hash.slice(1)),v=parseInt(q.get('v'),10),broken={bad:'broken'};
   if(!(v>=1))return broken;
   if(v>LINK)return{bad:'newer'};
-  const all=k=>q.getAll(k),num=x=>x&&Number.isFinite(+x)?+x:NaN,count=all('hits').length,want=['pitch','soft','ring','clang',...(v>1?['vol','mute']:[])];
-  if(!count||want.some(k=>all(k).length!==count||all(k).some(x=>Number.isNaN(num(x)))))return broken;
+  const all=k=>q.getAll(k),num=x=>x&&Number.isFinite(+x)?+x:NaN,count=all('hits').length,want=['pitch','soft','ring','clang',...(v>1?['vol','mute']:[]),...(v>2?['color','strum','low','octs']:[])],words=v>2?['part','layer']:[];
+  if(!count||want.some(k=>all(k).length!==count||all(k).some(x=>Number.isNaN(num(x))))||words.some(k=>all(k).length!==count)||![0,count].includes(all('tone').length))return broken;
   const tracks=[];
   for(let i=0;i<count;i++){const hits=all('hits')[i],t={kind:v>1?all('kind')[i]:'marimba'};
-    if(!Object.hasOwn(KINDS,t.kind)||!(v>1&&hits===''||/^\d+-\d+(\.\d+-\d+)*$/.test(hits)))return broken;
-    t.hits=hits?hits.split('.').map(h=>{const[s,n]=h.split('-');return[s/1000,+n]}):[];
+    if(!isKind(t.kind)||!(v>1&&hits===''||/^\d+-\d+(-R?[a-z]+\d+)?(\.\d+-\d+(-R?[a-z]+\d+)?)*$/.test(hits)))return broken;
+    t.hits=hits?hits.split('.').map(h=>{const[s,n,m]=h.split('-');return m?[s/1000,+n,m]:[s/1000,+n]}):[];
     for(const k of want)t[k]=num(all(k)[i]);
-    t.vol??=1;t.mute=!!t.mute;tracks.push(t)}
-  const top={...PLAIN};
-  if(v>1){for(const k of['len','loop','bpm','beats']){const x=num(q.get(k));if(Number.isNaN(x))return broken;top[k]=x}top.len/=1000;top.loop=!!top.loop}
-  return{name:q.get('ding').trim().slice(0,30),d:{tracks,...top}}}
+    if(v>2){t.part=all('part')[i];t.name=all('layer')[i];t.tone=all('tone')[i]}
+    tracks.push(t)}
+  const top={};
+  if(v>1){for(const k of['len','loop','bpm','beats']){const x=num(q.get(k));if(Number.isNaN(x))return broken;top[k]=x}top.len/=1000}
+  if(v>2){top.scale=q.get('scale');top.root=num(q.get('root'));if(!Object.hasOwn(SCALES,top.scale)||Number.isNaN(top.root))return broken}
+  const d=clean({tracks,...top});return d?{name:q.get('ding').trim().slice(0,30),d}:broken}
 // Sample songs, arranged for this page from tunes long out of copyright. Each is an ordinary share link, so to change one, open it, edit it and share it again.
-// The keys have no F or B, so some tunes are split over two or three layers of the same sound at different pitches.
-const SONGS=[["The Entertainer", "Joplin", "#ding=The%20Entertainer&len=16000&loop=1&bpm=180&beats=4&kind=pluck&hits=0-9.167-10.333-8.500-7.1000-6.1333-4.1500-5.1667-3.1833-2.2333-1.4000-1.4000-6.5000-4.5333-5.5500-8.5833-5.6000-8.6333-5.6500-8.7500-8.7667-9.8000-10.8167-8.8333-9.8500-10.9000-9.9333-8.10333-4.10667-5.10833-8.11167-5.11333-8.11667-5.11833-8.13000-7.13167-6.13500-7.13667-8.13833-10.14167-9.14333-8.14500-7.14667-9&pitch=0&soft=0.4&ring=0.45&clang=0.25&vol=1&mute=0&kind=pluck&hits=833-8.2167-3.5167-5.7833-10.8833-8.10500-5.13333-6&pitch=-1&soft=0.4&ring=0.45&clang=0.25&vol=1&mute=0&kind=pluck&hits=2667-4.2833-5.3000-3.3167-2.3667-2.4000-1.5333-3.6000-1.6667-2.7333-3.8000-1.8667-1.9333-3.10000-1.10667-3.11333-1.12000-2.12667-3.13333-4.14000-2.14667-1.15333-4&pitch=-12&soft=0.65&ring=0.4&clang=0.1&vol=0.8&mute=0&kind=pluck&hits=3500-1.3833-0&pitch=-8&soft=0.65&ring=0.4&clang=0.1&vol=0.8&mute=0&kind=marimba&hits=5667-0.5667-3.6333-0.6333-3.7000-2.7000-3.7667-2.7667-3.8333-0.8333-3.9000-1.9000-4.9667-0.9667-3.10333-0.10333-3.11000-0.11000-3.11667-0.11667-3.12333-2.12333-3.13000-2.13000-3.13667-2.13667-3.14333-2.14333-3.15000-1.15000-4.15667-1.15667-4&pitch=0&soft=0.6&ring=0.2&clang=0.2&vol=0.4&mute=0&kind=knock&hits=5667-2.6333-2.7000-2.7667-2.8333-2.9000-2.9667-2.10333-2.11000-2.11667-2.12333-2.13000-2.13667-2.14333-2.15000-2.15667-2&pitch=0&soft=0.6&ring=0.2&clang=0.1&vol=0.3&mute=0&v=2"],
- ["Hall of the Mountain King", "Grieg", "#ding=Hall%20of%20the%20Mountain%20King&len=13714&loop=1&bpm=140&beats=4&kind=pluck&hits=0-2.429-3.643-4.857-5.1071-3.1286-5.2571-4.3000-4.3429-2.3857-3.4071-4.4286-5.4500-3.4714-5.4929-7.5143-6.5357-5.5571-3.5786-5.6000-6.6857-2.7286-3.7500-4.7714-5.7929-3.8143-5.9429-4.9857-4.10286-2.10714-3.10929-4.11143-5.11357-3.11571-5.11786-7.12000-6.12214-5.12429-3.12643-5.12857-6&pitch=-5&soft=0.55&ring=0.25&clang=0.15&vol=1&mute=0&kind=pluck&hits=214-3.1714-5.1929-3.2143-5.3643-3.7071-3.8571-5.8786-3.9000-5.10500-3&pitch=-6&soft=0.55&ring=0.25&clang=0.15&vol=1&mute=0&kind=pluck&hits=2786-2.9643-2&pitch=-4&soft=0.55&ring=0.25&clang=0.15&vol=1&mute=0&kind=marimba&hits=0-4.429-2.857-4.1286-2.1714-4.2143-4.2571-4.3000-4.3429-4.3857-2.4286-4.4714-2.5143-4.5571-2.6000-4.6429-2.6857-4.7286-2.7714-4.8143-2.8571-4.9000-4.9429-4.9857-4.10286-4.10714-2.11143-4.11571-2.12000-4.12429-2.12857-4.13286-2&pitch=-10&soft=0.6&ring=0.3&clang=0.1&vol=0.55&mute=0&kind=glass&hits=7286-3.7286-5.8143-3.8143-5.9000-2.9000-3.9857-2.9857-3.10714-3.10714-5.11571-3.11571-5.12429-3.12429-5.13286-3.13286-5&pitch=-5&soft=0.6&ring=0.2&clang=0.2&vol=0.25&mute=0&kind=knock&hits=6857-0.7714-0.8357-0.8571-0.9429-0.10071-0.10286-0.11143-0.11786-0.12000-0.12857-0.13500-0&pitch=0&soft=0.5&ring=0.3&clang=0.1&vol=0.5&mute=0&v=2"],
- ["Ode to Joy", "Beethoven", "#ding=Ode%20to%20Joy&len=16000&loop=1&bpm=120&beats=4&kind=glass&hits=0-5.500-5.1500-6.2000-6.3000-5.3500-4.4000-3.4500-3.5000-4.5500-5.6000-5.6750-4.7000-4.8000-5.8500-5.9500-6.10000-6.11000-5.11500-4.12000-3.12500-3.13000-4.13500-5.14000-4.14750-3.15000-3&pitch=0&soft=0.5&ring=0.55&clang=0.2&vol=1&mute=0&kind=glass&hits=1000-5.2500-5.9000-5.10500-5&pitch=1&soft=0.5&ring=0.55&clang=0.2&vol=1&mute=0&kind=pluck&hits=0-3.250-1.500-5.750-1.1000-3.1250-1.1500-5.1750-1.2000-4.2250-1.2500-6.2750-1.3000-4.3250-1.3500-6.3750-1.4000-3.4250-1.4500-5.4750-1.5000-3.5250-1.5500-5.5750-1.6000-3.6250-1.6500-5.6750-1.7000-4.7250-1.7500-6.7750-1.8000-3.8250-1.8500-5.8750-1.9000-3.9250-1.9500-5.9750-1.10000-4.10250-1.10500-6.10750-1.11000-4.11250-1.11500-6.11750-1.12000-3.12250-1.12500-5.12750-1.13000-3.13250-1.13500-5.13750-1.14000-4.14250-1.14500-6.14750-1.15000-3.15250-1.15500-5.15750-1&pitch=0&soft=0.75&ring=0.4&clang=0.05&vol=0.45&mute=0&kind=pluck&hits=0-3.1000-3.2000-1.3000-1.4000-3.5000-3.6000-3.7000-1.8000-3.9000-3.10000-1.11000-1.12000-3.13000-3.14000-1.15000-3&pitch=-12&soft=0.7&ring=0.65&clang=0.1&vol=0.75&mute=0&kind=bell&hits=0-3.8000-3&pitch=0&soft=0.7&ring=0.6&clang=0.3&vol=0.3&mute=0&v=2"],
- ["When the Saints Go Marching In", "Traditional", "#ding=When%20the%20Saints%20Go%20Marching%20In&len=16000&loop=1&bpm=240&beats=4&kind=whistle&hits=250-3.500-5.1000-6.2250-3.2500-5.3000-6.4250-3.4500-5.5000-6.5500-5.6000-3.6500-5.7000-4.8250-5.8500-5.8750-4.9000-3.9750-3.10000-5.10500-6.10750-6.12500-5.13000-6.13500-5.14000-3.14500-4.15000-3&pitch=0&soft=0.45&ring=0.55&clang=0.05&vol=1&mute=0&kind=whistle&hits=750-5.2750-5.4750-5.11000-5.12750-5&pitch=1&soft=0.45&ring=0.55&clang=0.05&vol=1&mute=0&kind=pluck&hits=0-3.500-1.1000-3.1500-1.2000-3.2500-1.3000-3.3500-1.4000-3.4500-1.5000-3.5500-1.6000-3.6500-1.7000-1.7500-4.8000-3.8500-1.9000-3.9500-1.10000-3.10500-1.11000-2.11500-3.12000-2.12500-3.13000-3.13500-1.14000-1.14500-4.15000-3.15500-1&pitch=-12&soft=0.55&ring=0.4&clang=0.1&vol=0.85&mute=0&kind=pluck&hits=250-0.250-1.750-0.750-1.1250-0.1250-1.1750-0.1750-1.2250-0.2250-1.2750-0.2750-1.3250-0.3250-1.3750-0.3750-1.4250-0.4250-1.4750-0.4750-1.5250-0.5250-1.5750-0.5750-1.6250-0.6250-1.6750-0.6750-1.7250-1.7250-4.7750-1.7750-4.8250-0.8250-1.8750-0.8750-1.9250-0.9250-1.9750-0.9750-1.10250-0.10250-1.10750-0.10750-1.11250-2.11250-3.11750-2.11750-3.12250-2.12250-3.12750-2.12750-3.13250-0.13250-1.13750-0.13750-1.14250-1.14250-4.14750-1.14750-4.15250-0.15250-1.15750-0.15750-1&pitch=0&soft=0.5&ring=0.15&clang=0.1&vol=0.4&mute=0&kind=knock&hits=250-3.750-3.918-5.1250-3.1750-3.1918-5.2250-3.2750-3.2918-5.3250-3.3750-3.3918-5.4250-3.4750-3.4918-5.5250-3.5750-3.5918-5.6250-3.6750-3.6918-5.7250-3.7750-3.7918-5.8250-3.8750-3.8918-5.9250-3.9750-3.9918-5.10250-3.10750-3.10918-5.11250-3.11750-3.11918-5.12250-3.12750-3.12918-5.13250-3.13750-3.13918-5.14250-3.14750-3.14918-5.15250-3.15750-3.15918-5&pitch=0&soft=0.35&ring=0.1&clang=0.1&vol=0.35&mute=0&v=2"]];
+const SONGS=[["The Entertainer", "Joplin", "#ding=The%20Entertainer&len=16000&loop=1&bpm=180&beats=4&scale=major&root=0&kind=pluck&hits=0-86.167-88.333-84.500-81.833-83.1000-79.1333-74.1500-76.1667-72.1833-69.2167-71.2333-67.4000-67.4000-79.5000-74.5167-75.5333-76.5500-84.5833-76.6000-84.6333-76.6500-84.7500-84.7667-86.7833-87.8000-88.8167-84.8333-86.8500-88.8833-83.9000-86.9333-84.10333-74.10500-75.10667-76.10833-84.11167-76.11333-84.11667-76.11833-84.13000-81.13167-79.13333-78.13500-81.13667-84.13833-88.14167-86.14333-84.14500-81.14667-86&pitch=0&soft=0.4&ring=0.45&clang=0.25&vol=1&mute=0&part=melody&layer=&color=0&strum=0&low=64&octs=2&kind=pluck&hits=2667-62.2833-64.3000-60.3167-57.3500-59.3667-57.3833-56.4000-55.5333-60.6000-55.6667-57.7333-60.8000-55.8667-55.9333-60.10000-55.10667-60.11333-55.12000-57.12667-60.13333-62.14000-57.14667-55.15333-62&pitch=0&soft=0.65&ring=0.4&clang=0.1&vol=0.8&mute=0&part=bass&layer=&color=1&strum=0&low=52&octs=1&kind=marimba&hits=5667-64.5667-72.6333-64.6333-72.7000-69.7000-72.7667-69.7667-72.8333-64.8333-72.9000-67.9000-74.9667-64.9667-72.10333-64.10333-72.11000-64.11000-72.11667-64.11667-72.12333-69.12333-72.13000-69.13000-72.13667-69.13667-72.14333-69.14333-72.15000-67.15000-74.15667-67.15667-74&pitch=0&soft=0.6&ring=0.2&clang=0.2&vol=0.4&mute=0&part=chords&layer=&color=2&strum=0&low=64&octs=1&kind=knock&hits=5667-69.6333-69.7000-69.7667-69.8333-69.9000-69.9667-69.10333-69.11000-69.11667-69.12333-69.13000-69.13667-69.14333-69.15000-69.15667-69&pitch=0&soft=0.6&ring=0.2&clang=0.1&vol=0.3&mute=0&part=rhythm&layer=&color=3&strum=0&low=64&octs=1&v=3"],
+ ["Hall of the Mountain King", "Grieg", "#ding=Hall%20of%20the%20Mountain%20King&len=13714&loop=1&bpm=140&beats=4&scale=minor&root=4&kind=pluck&hits=0-64.214-66.429-67.643-69.857-71.1071-67.1286-71.1714-70.1929-66.2143-70.2571-69.2786-65.3000-69.3429-64.3643-66.3857-67.4071-69.4286-71.4500-67.4714-71.4929-76.5143-74.5357-71.5571-67.5786-71.6000-74.6857-64.7071-66.7286-67.7500-69.7714-71.7929-67.8143-71.8571-70.8786-66.9000-70.9429-69.9643-65.9857-69.10286-64.10500-66.10714-67.10929-69.11143-71.11357-67.11571-71.11786-76.12000-74.12214-71.12429-67.12643-71.12857-74&pitch=0&soft=0.55&ring=0.25&clang=0.15&vol=1&mute=0&part=melody&layer=&color=0&strum=0&low=64&octs=1&kind=marimba&hits=0-64.429-59.857-64.1286-59.1714-64.2143-64.2571-64.3000-64.3429-64.3857-59.4286-64.4714-59.5143-64.5571-59.6000-64.6429-59.6857-64.7286-59.7714-64.8143-59.8571-64.9000-64.9429-64.9857-64.10286-64.10714-59.11143-64.11571-59.12000-64.12429-59.12857-64.13286-59&pitch=0&soft=0.6&ring=0.3&clang=0.1&vol=0.55&mute=0&part=bass&layer=&color=1&strum=0&low=52&octs=1&kind=glass&hits=7286-67.7286-71.8143-67.8143-71.9000-64.9000-67.9857-64.9857-67.10714-67.10714-71.11571-67.11571-71.12429-67.12429-71.13286-67.13286-71&pitch=0&soft=0.6&ring=0.2&clang=0.2&vol=0.25&mute=0&part=chords&layer=&color=2&strum=0&low=64&octs=1&kind=knock&hits=6857-64.7714-64.8357-64.8571-64.9429-64.10071-64.10286-64.11143-64.11786-64.12000-64.12857-64.13500-64&pitch=0&soft=0.5&ring=0.3&clang=0.1&vol=0.5&mute=0&part=rhythm&layer=&color=3&strum=0&low=64&octs=1&v=3"],
+ ["Ode to Joy", "Beethoven", "#ding=Ode%20to%20Joy&len=16000&loop=1&bpm=120&beats=4&scale=major&root=0&kind=glass&hits=0-76.500-76.1000-77.1500-79.2000-79.2500-77.3000-76.3500-74.4000-72.4500-72.5000-74.5500-76.6000-76.6750-74.7000-74.8000-76.8500-76.9000-77.9500-79.10000-79.10500-77.11000-76.11500-74.12000-72.12500-72.13000-74.13500-76.14000-74.14750-72.15000-72&pitch=0&soft=0.5&ring=0.55&clang=0.2&vol=1&mute=0&part=melody&layer=&color=0&strum=0&low=64&octs=1&kind=pluck&hits=0-72.250-67.500-76.750-67.1000-72.1250-67.1500-76.1750-67.2000-74.2250-67.2500-79.2750-67.3000-74.3250-67.3500-79.3750-67.4000-72.4250-67.4500-76.4750-67.5000-72.5250-67.5500-76.5750-67.6000-72.6250-67.6500-76.6750-67.7000-74.7250-67.7500-79.7750-67.8000-72.8250-67.8500-76.8750-67.9000-72.9250-67.9500-76.9750-67.10000-74.10250-67.10500-79.10750-67.11000-74.11250-67.11500-79.11750-67.12000-72.12250-67.12500-76.12750-67.13000-72.13250-67.13500-76.13750-67.14000-74.14250-67.14500-79.14750-67.15000-72.15250-67.15500-76.15750-67&pitch=0&soft=0.75&ring=0.4&clang=0.05&vol=0.45&mute=0&part=chords&layer=&color=1&strum=0&low=64&octs=1&kind=pluck&hits=0-60.1000-60.2000-55.3000-55.4000-60.5000-60.6000-60.7000-55.8000-60.9000-60.10000-55.11000-55.12000-60.13000-60.14000-55.15000-60&pitch=0&soft=0.7&ring=0.65&clang=0.1&vol=0.75&mute=0&part=bass&layer=&color=2&strum=0&low=52&octs=1&kind=bell&hits=0-72.8000-72&pitch=0&soft=0.7&ring=0.6&clang=0.3&vol=0.3&mute=0&part=extra&layer=&color=3&strum=0&low=64&octs=1&v=3"],
+ ["When the Saints Go Marching In", "Traditional", "#ding=When%20the%20Saints%20Go%20Marching%20In&len=16000&loop=1&bpm=240&beats=4&scale=major&root=0&kind=whistle&hits=250-72.500-76.750-77.1000-79.2250-72.2500-76.2750-77.3000-79.4250-72.4500-76.4750-77.5000-79.5500-76.6000-72.6500-76.7000-74.8250-76.8500-76.8750-74.9000-72.9750-72.10000-76.10500-79.10750-79.11000-77.12500-76.12750-77.13000-79.13500-76.14000-72.14500-74.15000-72&pitch=0&soft=0.45&ring=0.55&clang=0.05&vol=1&mute=0&part=melody&layer=&color=0&strum=0&low=64&octs=1&kind=pluck&hits=0-60.500-55.1000-60.1500-55.2000-60.2500-55.3000-60.3500-55.4000-60.4500-55.5000-60.5500-55.6000-60.6500-55.7000-55.7500-62.8000-60.8500-55.9000-60.9500-55.10000-60.10500-55.11000-57.11500-60.12000-57.12500-60.13000-60.13500-55.14000-55.14500-62.15000-60.15500-55&pitch=0&soft=0.55&ring=0.4&clang=0.1&vol=0.85&mute=0&part=bass&layer=&color=1&strum=0&low=52&octs=1&kind=pluck&hits=250-64.250-67.750-64.750-67.1250-64.1250-67.1750-64.1750-67.2250-64.2250-67.2750-64.2750-67.3250-64.3250-67.3750-64.3750-67.4250-64.4250-67.4750-64.4750-67.5250-64.5250-67.5750-64.5750-67.6250-64.6250-67.6750-64.6750-67.7250-67.7250-74.7750-67.7750-74.8250-64.8250-67.8750-64.8750-67.9250-64.9250-67.9750-64.9750-67.10250-64.10250-67.10750-64.10750-67.11250-69.11250-72.11750-69.11750-72.12250-69.12250-72.12750-69.12750-72.13250-64.13250-67.13750-64.13750-67.14250-67.14250-74.14750-67.14750-74.15250-64.15250-67.15750-64.15750-67&pitch=0&soft=0.5&ring=0.15&clang=0.1&vol=0.4&mute=0&part=chords&layer=&color=2&strum=0&low=64&octs=1&kind=knock&hits=250-72.750-72.918-76.1250-72.1750-72.1918-76.2250-72.2750-72.2918-76.3250-72.3750-72.3918-76.4250-72.4750-72.4918-76.5250-72.5750-72.5918-76.6250-72.6750-72.6918-76.7250-72.7750-72.7918-76.8250-72.8750-72.8918-76.9250-72.9750-72.9918-76.10250-72.10750-72.10918-76.11250-72.11750-72.11918-76.12250-72.12750-72.12918-76.13250-72.13750-72.13918-76.14250-72.14750-72.14918-76.15250-72.15750-72.15918-76&pitch=0&soft=0.35&ring=0.1&clang=0.1&vol=0.35&mute=0&part=rhythm&layer=&color=3&strum=0&low=64&octs=1&v=3"],
+ ["Can-Can", "Offenbach", "#ding=Can-Can&len=12000&loop=1&bpm=160&beats=4&scale=major&root=0&kind=beep&hits=0-72.750-74.938-77.1125-76.1313-74.1500-79.1875-79.2250-79.2438-81.2625-76.2813-77.3000-74.3375-74.3750-74.3938-77.4125-76.4313-74.4500-72.4688-84.4875-83.5063-81.5250-79.5438-77.5625-76.5813-74.6000-72.6750-74.6938-77.7125-76.7313-74.7500-79.7875-79.8250-79.8438-81.8625-76.8813-77.9000-74.9375-74.9750-74.9938-79.10125-74.10313-76.10500-72.11250-72&pitch=0&soft=0.75&ring=0.35&clang=0&vol=0.8&mute=0&part=melody&layer=&color=0&strum=0&low=64&octs=2&kind=pluck&hits=0-60.750-55.1500-60.2250-55.3000-55.3750-62.4500-60.5250-55.6000-60.6750-55.7500-60.8250-55.9000-55.9750-62.10500-60.11250-55&pitch=0&soft=0.65&ring=0.45&clang=0.1&vol=0.85&mute=0&part=bass&layer=&color=1&strum=0&low=52&octs=1&kind=marimba&hits=375-64.375-72.1125-64.1125-72.1875-64.1875-72.2625-64.2625-72.3375-67.3375-74.4125-67.4125-74.4875-64.4875-72.5625-64.5625-72.6375-64.6375-72.7125-64.7125-72.7875-64.7875-72.8625-64.8625-72.9375-67.9375-74.10125-67.10125-74.10875-64.10875-72.11625-64.11625-72&pitch=0&soft=0.65&ring=0.25&clang=0.1&vol=0.38&mute=0&part=chords&layer=&color=2&strum=0&low=64&octs=1&kind=knock&hits=0-64.375-72.750-64.1125-72.1313-72.1500-64.1875-72.2250-64.2625-72.2813-72.3000-64.3375-72.3750-64.4125-72.4313-72.4500-64.4875-72.5250-64.5625-72.5813-72.6000-64.6375-72.6750-64.7125-72.7313-72.7500-64.7875-72.8250-64.8625-72.8813-72.9000-64.9375-72.9750-64.10125-72.10313-72.10500-64.10875-72.11250-64.11625-72.11813-72&pitch=0&soft=0.5&ring=0.2&clang=0.1&vol=0.35&mute=0&part=rhythm&layer=&color=3&strum=0&low=64&octs=1&v=3"],
+ ["Brahms’ Lullaby", "Brahms", "#ding=Brahms%E2%80%99%20Lullaby&len=15882&loop=1&bpm=102&beats=3&scale=major&root=0&kind=glass&hits=1176-76.1471-76.1765-79.2647-76.2941-76.3529-79.4706-76.5000-79.5294-84.5882-83.6765-81.7059-81.7647-79.8235-74.8529-76.8824-77.9412-74.10000-74.10294-76.10588-77.11765-74.12059-77.12353-83.12647-81.12941-79.13529-83.14118-84&pitch=0&soft=0.75&ring=0.6&clang=0.1&vol=1&mute=0&part=melody&layer=&color=0&strum=0&low=64&octs=2&kind=pluck&hits=0-60.1765-60.3529-60.5294-60.7059-60.8824-55.10588-55.12353-55.14118-60&pitch=0&soft=0.65&ring=0.45&clang=0.1&vol=0.85&mute=0&part=bass&layer=&color=1&strum=0&low=52&octs=1&kind=pluck&hits=588-64.588-72.1176-64.1176-72.2353-64.2353-72.2941-64.2941-72.4118-64.4118-72.4706-64.4706-72.5882-64.5882-72.6471-64.6471-72.7647-64.7647-72.8235-64.8235-72.9412-67.9412-74.10000-67.10000-74.11176-67.11176-74.11765-67.11765-74.12941-67.12941-74.13529-67.13529-74.14706-64.14706-72.15294-64.15294-72&pitch=0&soft=0.85&ring=0.25&clang=0.1&vol=0.35&mute=0&part=chords&layer=&color=2&strum=0&low=64&octs=1&v=3"]];
+// Songs in sections: the dings, then the order they play in.
+const WHOLE=[["Drunken Sailor", "Sea shanty", [["Sailor verse", "#ding=Sailor%20verse&len=9600&loop=1&bpm=200&beats=4&scale=dorian&root=9&kind=whistle&hits=0-76.300-76.450-76.600-76.900-76.1050-76.1200-76.1500-69.1800-72.2100-76.2400-74.2700-74.2850-74.3000-74.3300-74.3450-74.3600-74.3900-67.4200-71.4500-74.4800-76.5100-76.5250-76.5400-76.5700-76.5850-76.6000-76.6300-78.6600-79.6900-81.7200-79.7500-76.7800-74.8100-71.8400-69.9000-69&pitch=0&soft=0.5&ring=0.35&clang=0.05&vol=1&mute=0&part=melody&layer=&color=0&strum=0&low=64&octs=2&kind=pluck&hits=0-57.600-52.1200-57.1800-52.2400-55.3000-62.3600-55.4200-62.4800-57.5400-52.6000-57.6600-52.7200-55.7800-62.8400-57.9000-52&pitch=0&soft=0.65&ring=0.45&clang=0.1&vol=0.85&mute=0&part=bass&layer=&color=1&strum=0&low=52&octs=1&kind=steel&hits=300-69.300-72.900-69.900-72.1500-69.1500-72.2100-69.2100-72.2700-67.2700-74.3300-67.3300-74.3900-67.3900-74.4500-67.4500-74.5100-69.5100-72.5700-69.5700-72.6300-69.6300-72.6900-69.6900-72.7500-67.7500-74.8100-67.8100-74.8700-69.8700-72.9300-69.9300-72&pitch=0&soft=0.5&ring=0.25&clang=0.3&vol=0.5&mute=0&part=chords&layer=&color=2&strum=1&low=64&octs=1&kind=knock&hits=0-64.300-72.450-72.600-64.900-72.1200-64.1500-72.1650-72.1800-64.2100-72.2400-64.2700-72.2850-72.3000-64.3300-72.3600-64.3900-72.4050-72.4200-64.4500-72.4800-64.5100-72.5250-72.5400-64.5700-72.6000-64.6300-72.6450-72.6600-64.6900-72.7200-64.7500-72.7650-72.7800-64.8100-72.8400-64.8700-72.8850-72.9000-64.9300-72&pitch=0&soft=0.5&ring=0.2&clang=0.1&vol=0.35&mute=0&part=rhythm&layer=&color=3&strum=0&low=64&octs=1&v=3"], ["Sailor chorus", "#ding=Sailor%20chorus&len=9600&loop=1&bpm=200&beats=4&scale=dorian&root=9&kind=whistle&hits=0-76.600-76.1050-76.1200-76.1500-69.1800-72.2100-76.2400-74.3000-74.3450-74.3600-74.3900-67.4200-71.4500-74.4800-76.5400-76.5850-76.6000-76.6300-78.6600-79.6900-81.7200-79.7500-76.7800-74.8100-71.8400-69.9000-69&pitch=0&soft=0.5&ring=0.35&clang=0.05&vol=1&mute=0&part=melody&layer=&color=0&strum=0&low=64&octs=2&kind=pluck&hits=0-57.600-52.1200-57.1800-52.2400-55.3000-62.3600-55.4200-62.4800-57.5400-52.6000-57.6600-52.7200-55.7800-62.8400-57.9000-52&pitch=0&soft=0.65&ring=0.45&clang=0.1&vol=0.85&mute=0&part=bass&layer=&color=1&strum=0&low=52&octs=1&kind=steel&hits=300-69.300-72.900-69.900-72.1500-69.1500-72.2100-69.2100-72.2700-67.2700-74.3300-67.3300-74.3900-67.3900-74.4500-67.4500-74.5100-69.5100-72.5700-69.5700-72.6300-69.6300-72.6900-69.6900-72.7500-67.7500-74.8100-67.8100-74.8700-69.8700-72.9300-69.9300-72&pitch=0&soft=0.5&ring=0.25&clang=0.3&vol=0.5&mute=0&part=chords&layer=&color=2&strum=1&low=64&octs=1&kind=knock&hits=0-64.300-72.450-72.600-64.900-72.1200-64.1500-72.1650-72.1800-64.2100-72.2400-64.2700-72.2850-72.3000-64.3300-72.3600-64.3900-72.4050-72.4200-64.4500-72.4800-64.5100-72.5250-72.5400-64.5700-72.6000-64.6300-72.6450-72.6600-64.6900-72.7200-64.7500-72.7650-72.7800-64.8100-72.8400-64.8700-72.8850-72.9000-64.9300-72&pitch=0&soft=0.5&ring=0.2&clang=0.1&vol=0.35&mute=0&part=rhythm&layer=&color=3&strum=0&low=64&octs=1&v=3"]], [0, 1, 0, 1]],
+ ["Jingle Bells", "Carol", [["Jingle verse", "#ding=Jingle%20verse&len=16000&loop=1&bpm=240&beats=4&scale=major&root=0&kind=bell&hits=0-67.250-76.500-74.750-72.1000-67.1750-67.1875-67.2000-67.2250-76.2500-74.2750-72.3000-69.4000-69.4250-77.4500-76.4750-74.5000-71.6000-79.6250-79.6500-77.6750-74.7000-76.8000-67.8250-76.8500-74.8750-72.9000-67.10000-67.10250-76.10500-74.10750-72.11000-69.11750-69.12000-69.12250-77.12500-76.12750-74.13000-79.13250-79.13500-79.13750-79.14000-81.14250-79.14500-77.14750-74.15000-72&pitch=0&soft=0.6&ring=0.3&clang=0.2&vol=1&mute=0&part=melody&layer=&color=0&strum=0&low=64&octs=2&kind=pluck&hits=0-60.500-55.1000-60.1500-55.2000-60.2500-55.3000-57.3500-60.4000-57.4500-60.5000-55.5500-62.6000-55.6500-62.7000-60.7500-55.8000-60.8500-55.9000-60.9500-55.10000-60.10500-55.11000-57.11500-60.12000-57.12500-60.13000-55.13500-62.14000-55.14500-62.15000-60.15500-55&pitch=0&soft=0.65&ring=0.45&clang=0.1&vol=0.85&mute=0&part=bass&layer=&color=1&strum=0&low=52&octs=1&kind=marimba&hits=250-64.250-72.750-64.750-72.1250-64.1250-72.1750-64.1750-72.2250-64.2250-72.2750-64.2750-72.3250-69.3250-72.3750-69.3750-72.4250-69.4250-72.4750-69.4750-72.5250-67.5250-74.5750-67.5750-74.6250-67.6250-74.6750-67.6750-74.7250-64.7250-72.7750-64.7750-72.8250-64.8250-72.8750-64.8750-72.9250-64.9250-72.9750-64.9750-72.10250-64.10250-72.10750-64.10750-72.11250-69.11250-72.11750-69.11750-72.12250-69.12250-72.12750-69.12750-72.13250-67.13250-74.13750-67.13750-74.14250-67.14250-74.14750-67.14750-74.15250-64.15250-72.15750-64.15750-72&pitch=0&soft=0.65&ring=0.25&clang=0.1&vol=0.38&mute=0&part=chords&layer=&color=2&strum=0&low=64&octs=1&kind=knock&hits=0-64.250-72.500-64.750-72.1000-64.1250-72.1500-64.1750-72.2000-64.2250-72.2500-64.2750-72.3000-64.3250-72.3500-64.3750-72.4000-64.4250-72.4500-64.4750-72.5000-64.5250-72.5500-64.5750-72.6000-64.6250-72.6500-64.6750-72.7000-64.7250-72.7500-64.7750-72.8000-64.8250-72.8500-64.8750-72.9000-64.9250-72.9500-64.9750-72.10000-64.10250-72.10500-64.10750-72.11000-64.11250-72.11500-64.11750-72.12000-64.12250-72.12500-64.12750-72.13000-64.13250-72.13500-64.13750-72.14000-64.14250-72.14500-64.14750-72.15000-64.15250-72.15500-64.15750-72&pitch=0&soft=0.5&ring=0.2&clang=0.1&vol=0.35&mute=0&part=rhythm&layer=&color=3&strum=0&low=64&octs=1&v=3"], ["Jingle chorus", "#ding=Jingle%20chorus&len=16000&loop=1&bpm=240&beats=4&scale=major&root=0&kind=bell&hits=0-76.250-76.500-76.1000-76.1250-76.1500-76.2000-76.2250-79.2500-72.2875-74.3000-76.4000-77.4250-77.4500-77.4875-77.5000-77.5250-76.5500-76.5750-76.5875-76.6000-76.6250-74.6500-74.6750-76.7000-74.7500-79.8000-76.8250-76.8500-76.9000-76.9250-76.9500-76.10000-76.10250-79.10500-72.10875-74.11000-76.12000-77.12250-77.12500-77.12875-77.13000-77.13250-76.13500-76.13750-76.13875-76.14000-79.14250-79.14500-77.14750-74.15000-72&pitch=0&soft=0.6&ring=0.3&clang=0.2&vol=1&mute=0&part=melody&layer=&color=0&strum=0&low=64&octs=1&kind=pluck&hits=0-60.500-55.1000-60.1500-55.2000-60.2500-55.3000-60.3500-55.4000-57.4500-60.5000-60.5500-55.6000-62.6500-57.7000-55.7500-62.8000-60.8500-55.9000-60.9500-55.10000-60.10500-55.11000-60.11500-55.12000-57.12500-60.13000-60.13500-55.14000-55.14500-62.15000-60.15500-55&pitch=0&soft=0.65&ring=0.45&clang=0.1&vol=0.85&mute=0&part=bass&layer=&color=1&strum=0&low=52&octs=1&kind=marimba&hits=250-64.250-72.750-64.750-72.1250-64.1250-72.1750-64.1750-72.2250-64.2250-72.2750-64.2750-72.3250-64.3250-72.3750-64.3750-72.4250-69.4250-72.4750-69.4750-72.5250-64.5250-72.5750-64.5750-72.6250-69.6250-74.6750-69.6750-74.7250-67.7250-74.7750-67.7750-74.8250-64.8250-72.8750-64.8750-72.9250-64.9250-72.9750-64.9750-72.10250-64.10250-72.10750-64.10750-72.11250-64.11250-72.11750-64.11750-72.12250-69.12250-72.12750-69.12750-72.13250-64.13250-72.13750-64.13750-72.14250-67.14250-74.14750-67.14750-74.15250-64.15250-72.15750-64.15750-72&pitch=0&soft=0.65&ring=0.25&clang=0.1&vol=0.38&mute=0&part=chords&layer=&color=2&strum=0&low=64&octs=1&kind=knock&hits=0-64.250-72.500-64.750-72.1000-64.1250-72.1500-64.1750-72.2000-64.2250-72.2500-64.2750-72.3000-64.3250-72.3500-64.3750-72.4000-64.4250-72.4500-64.4750-72.5000-64.5250-72.5500-64.5750-72.6000-64.6250-72.6500-64.6750-72.7000-64.7250-72.7500-64.7750-72.8000-64.8250-72.8500-64.8750-72.9000-64.9250-72.9500-64.9750-72.10000-64.10250-72.10500-64.10750-72.11000-64.11250-72.11500-64.11750-72.12000-64.12250-72.12500-64.12750-72.13000-64.13250-72.13500-64.13750-72.14000-64.14250-72.14500-64.14750-72.15000-64.15250-72.15500-64.15750-72&pitch=0&soft=0.5&ring=0.2&clang=0.1&vol=0.35&mute=0&part=rhythm&layer=&color=3&strum=0&low=64&octs=1&v=3"]], [0, 1, 0, 1]],
+ ["Greensleeves", "Folk", [["Greensleeves verse", "#ding=Greensleeves%20verse&len=16000&loop=1&bpm=180&beats=6&scale=harmonic&root=9&kind=whistle&hits=0-72.667-74.1000-76.1500-78.1667-76.2000-74.2667-71.3000-67.3500-69.3667-71.4000-72.4667-69.5000-69.5500-68.5667-69.6000-71.6667-68.7000-64.7667-69.8000-72.8667-74.9000-76.9500-78.9667-76.10000-74.10667-71.11000-67.11500-69.11667-71.12000-72.12500-71.12667-69.13000-68.13500-66.13667-68.14000-69.15000-69&pitch=0&soft=0.7&ring=0.5&clang=0&vol=1&mute=0&part=melody&layer=&color=0&strum=0&low=64&octs=1&kind=nylon&hits=0-57.1000-52.2000-55.3000-62.4000-57.5000-52.6000-52.7000-52.8000-57.9000-52.10000-55.11000-62.12000-57.13000-52.14000-57.15000-52&pitch=0&soft=0.6&ring=0.5&clang=0.1&vol=0.85&mute=0&part=bass&layer=&color=1&strum=0&low=52&octs=1&kind=nylon&hits=0-69.333-72.667-76.1000-72.1333-76.1667-72.2000-67.2333-74.2667-79.3000-74.3333-79.3667-74.4000-69.4333-72.4667-76.5000-72.5333-76.5667-72.6000-64.6333-76.6667-64.7000-76.7333-64.7667-76.8000-69.8333-72.8667-76.9000-72.9333-76.9667-72.10000-67.10333-74.10667-79.11000-74.11333-79.11667-74.12000-69.12333-72.12667-69.13000-64.13333-76.13667-64.14000-69.14333-72.14667-76.15000-72.15333-76.15667-72&pitch=0&soft=0.6&ring=0.5&clang=0.1&vol=0.55&mute=0&part=chords&layer=&color=2&strum=0&low=64&octs=1&v=3"], ["Greensleeves chorus", "#ding=Greensleeves%20chorus&len=16000&loop=1&bpm=180&beats=6&scale=harmonic&root=9&kind=whistle&hits=0-79.1000-79.1500-78.1667-76.2000-74.2667-71.3000-67.3500-69.3667-71.4000-72.4667-69.5000-69.5500-68.5667-69.6000-71.6667-68.7000-64.8000-79.9000-79.9500-78.9667-76.10000-74.10667-71.11000-67.11500-69.11667-71.12000-72.12500-71.12667-69.13000-68.13500-66.13667-68.14000-69.15000-69&pitch=0&soft=0.7&ring=0.5&clang=0&vol=1&mute=0&part=melody&layer=&color=0&strum=0&low=64&octs=1&kind=nylon&hits=0-60.1000-55.2000-55.3000-62.4000-57.5000-52.6000-52.7000-52.8000-60.9000-55.10000-55.11000-62.12000-57.13000-52.14000-57.15000-52&pitch=0&soft=0.6&ring=0.5&clang=0.1&vol=0.85&mute=0&part=bass&layer=&color=1&strum=0&low=52&octs=1&kind=nylon&hits=0-72.333-76.667-79.1000-76.1333-79.1667-76.2000-67.2333-74.2667-79.3000-74.3333-79.3667-74.4000-69.4333-72.4667-76.5000-72.5333-76.5667-72.6000-64.6333-76.6667-64.7000-76.7333-64.7667-76.8000-72.8333-76.8667-79.9000-76.9333-79.9667-76.10000-67.10333-74.10667-79.11000-74.11333-79.11667-74.12000-69.12333-72.12667-69.13000-64.13333-76.13667-64.14000-69.14333-72.14667-76.15000-72.15333-76.15667-72&pitch=0&soft=0.6&ring=0.5&clang=0.1&vol=0.55&mute=0&part=chords&layer=&color=2&strum=0&low=64&octs=1&v=3"]], [0, 0, 1, 0, 1]],
+ ["Amazing Grace", "Hymn", [["Grace first half", "#ding=Grace%20first%20half&len=15429&loop=1&bpm=105&beats=3&scale=pent&root=0&kind=bell&hits=1143-67.1714-72.2857-76.3143-72.3429-76.4571-74.5143-72.6286-69.6857-67.8000-67.8571-72.9714-76.10000-72.10286-76.11429-74.12000-79.14857-76&pitch=0&soft=0.75&ring=0.45&clang=0.1&vol=1&mute=0&part=melody&layer=&color=0&strum=0&low=64&octs=1&kind=nylon&hits=0-60.1714-60.3429-60.5143-57.6857-60.8571-60.10286-60.12000-55.13714-55&pitch=0&soft=0.65&ring=0.6&clang=0.1&vol=0.85&mute=0&part=bass&layer=&color=1&strum=0&low=52&octs=1&kind=nylon&hits=571-64.571-72.1143-64.1143-72.2286-64.2286-72.2857-64.2857-72.4000-64.4000-72.4571-64.4571-72.5714-69.5714-72.6286-69.6286-72.7429-64.7429-72.8000-64.8000-72.9143-64.9143-72.9714-64.9714-72.10857-64.10857-72.11429-64.11429-72.12571-67.12571-74.13143-67.13143-74.14286-67.14286-74.14857-67.14857-74&pitch=0&soft=0.65&ring=0.5&clang=0.1&vol=0.5&mute=0&part=chords&layer=&color=2&strum=1&low=64&octs=1&v=3"], ["Grace second half", "#ding=Grace%20second%20half&len=13714&loop=1&bpm=105&beats=3&scale=pent&root=0&kind=bell&hits=0-79.1143-76.1429-72.1714-76.2857-74.3429-72.4571-69.5143-67.6286-67.6857-72.8000-76.8286-72.8571-76.9714-74.10286-72&pitch=0&soft=0.75&ring=0.45&clang=0.1&vol=1&mute=0&part=melody&layer=&color=0&strum=0&low=64&octs=1&kind=nylon&hits=0-60.1714-60.3429-57.5143-60.6857-60.8571-55.10286-60.12000-60&pitch=0&soft=0.65&ring=0.6&clang=0.1&vol=0.85&mute=0&part=bass&layer=&color=1&strum=0&low=52&octs=1&kind=nylon&hits=571-64.571-72.1143-64.1143-72.2286-64.2286-72.2857-64.2857-72.4000-69.4000-72.4571-69.4571-72.5714-64.5714-72.6286-64.6286-72.7429-64.7429-72.8000-64.8000-72.9143-67.9143-74.9714-67.9714-74.10857-64.10857-72.11429-64.11429-72.12571-64.12571-72.13143-64.13143-72&pitch=0&soft=0.65&ring=0.5&clang=0.1&vol=0.5&mute=0&part=chords&layer=&color=2&strum=1&low=64&octs=1&v=3"]], [0, 1]]];
 // A ding file, or the copied text, is one ding as JSON. A file of several has them in a list called dings.
 // A playlist file adds the playlist, whose items are places in that list.
 function toText(dings,many=false,playlist){
-  const flat=({name,d})=>({name,...d,tracks:d.tracks.map(t=>({...t,hits:t.hits.map(([s,n])=>[+s.toFixed(3),n])}))});
+  const flat=({name,d})=>({name,...d,tracks:d.tracks.map(({home,...t})=>({...t,hits:t.hits.map(([s,...n])=>[+s.toFixed(3),...n])}))});
   return JSON.stringify(many?{v:LINK,...(playlist?{playlist}:{}),dings:dings.map(flat)}:{v:LINK,...flat(dings[0])})}
 // Reads a share link, a copied recipe of any age, or a file. Gives {bad} or {dings,many}.
 function fromText(text){
@@ -300,7 +499,7 @@ function fromText(text){
 <script>
 {
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-const one=(kind,hits,pitch,soft,ring,clang)=>({tracks:[{kind,hits,pitch,soft,ring,clang,vol:1,mute:false}],len:SPAN,loop:false,bpm:0,beats:4});
+const one=(kind,hits,pitch,soft,ring,clang)=>clean({kind,hits,pitch,soft,ring,clang});   // hits here are places on the usual keys
 const PRE={
  'Kitchen bell':one('bell',[[0,5],[.15,5],[.55,5],[.7,5]],0,.5,.5,.5),
  'Doorbell':one('bell',[[0,8],[.5,5]],-3,.75,.7,.2),
@@ -309,12 +508,12 @@ const PRE={
  'Ta-da':one('pluck',[[0,3],[.13,5],[.26,6],[.42,8],[.42,5]],0,.55,.65,.35),
  'Grumpy clock':one('bell',[[0,0],[.6,0]],-9,.3,.8,1)};
 const SL=[['pitch','Pitch',-12,12,1],['soft','Softness',0,1,.01],['ring','Ring length',0,1,.01],['clang','Clang',0,1,.01],['vol','Volume',0,1,.01]];
-const HUES=['#ff7468','#ffa24d','#ffe05c','#4fd6a8','#6cc0ff'],N=NOTES.length;
+const HUES=['#4fd6a8','#b9aed0','#6cc0ff','#b9aed0','#ff7468','#ff9fc4','#b9aed0','#ffa24d','#b9aed0','#ffe05c','#b9aed0','#c3a6ff'];   // a colour for each note, grey for sharps
 const NAMES=['Pocket bell','Toast is up','Small triumph','Polite cough','Spoon on glass','Oven gossip','Bright idea','Tea time','Lost marble','Good news'];
 const KEYS=['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal'];
 const pick=a=>a[Math.floor(Math.random()*a.length)],copy=o=>JSON.parse(JSON.stringify(o));
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
-const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`,PLAY=svg('M6 3v18l15-9z'),STOP=svg('M5 5h14v14H5z'),REC=svg('M12 4a8 8 0 100 16 8 8 0 000-16z');
+const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`,PLAY=svg('M6 3v18l15-9z'),STOP=svg('M5 5h14v14H5z'),BELLY='M12 2a2 2 0 0 0-2 2v.6C7 5.500 5 8.200 5 11.500V16l-2 2v1h18v-1l-2-2v-4.500c0-3.300-2-6-5-6.900V4a2 2 0 0 0-2-2zM9.500 20.500a2.500 2.500 0 0 0 5 0z',ON=svg(BELLY),OFF=ON.replace('</svg>','<path d="M3 3l18 18" stroke="var(--card)" stroke-width="5"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2.200"/></svg>'),REC=svg('M12 4a8 8 0 100 16 8 8 0 000-16z');
 const last=p=>Math.max(0,...p.tracks.flatMap(t=>t.hits.map(h=>h[0]))),bar=p=>p.beats*60/p.bpm,most=p=>Math.max(1,Math.min(16,Math.floor(LONGEST/bar(p)+1e-6)));
 const barsOf=p=>Math.round(p.len/bar(p)),fit=(p,bars)=>{p.len=clamp(Math.max(bars,Math.ceil((last(p)-.005)/bar(p))),1,most(p))*bar(p)};
 
@@ -326,8 +525,15 @@ let open=typeof now?.open==='string'?now.open:null;             // the saved din
 let shelf=was?.shelf||read('ding.shelf');shelf=(Array.isArray(shelf)?shelf:[]).map(s=>({name:String(s?.name||'Ding').slice(0,30),d:clean(s?.d)})).filter(s=>s.d);
 shelf.forEach((s,i)=>{const n=s.name;for(let k=2;shelf.slice(0,i).some(o=>o.name===s.name);k++)s.name=n.slice(0,26)+' '+k});   // a playlist finds its dings by name, so names can't repeat
 let list=was?.list||read('ding.list');list={name:String(list?.name||'My playlist').slice(0,30),loop:!!list?.loop,items:(Array.isArray(list?.items)?list.items:[]).filter(n=>shelf.some(s=>s.name===n)).slice(0,QUEUE)};
-let prefs={favs:[],click:true,...read('ding.prefs')};prefs.favs=(Array.isArray(prefs.favs)?prefs.favs:[]).filter(k=>Object.hasOwn(KINDS,k));
-const simple=p=>p.tracks.length===1&&!p.loop&&!p.bpm&&p.len===SPAN;
+let prefs={favs:[],click:true,...read('ding.prefs')};prefs.favs=(Array.isArray(prefs.favs)?prefs.favs:[]).filter(isKind);
+let mine=read('ding.instruments');mine=(Array.isArray(mine)?mine:[]).filter(m=>parts(m?.kind)).map(m=>({kind:m.kind,name:String(m.name||plainName(parts(m.kind))).slice(0,20)}));   // instruments made here
+const toneOf=k=>mine.find(m=>m.kind===k)?.name||d.tracks.find(t=>t.kind===k)?.tone||'',called=t=>soundName(t.kind,t.tone);
+// How each layer sounded when the ding was opened or saved, or the layer was added. Reset goes back to it.
+const SOUND=['kind','tone','pitch','soft','ring','clang','vol','strum'],soundIs=t=>Object.fromEntries(SOUND.map(k=>[k,t[k]])),homes=()=>{for(const t of d.tracks)t.home??=soundIs(t)},bare=p=>{const c=copy(p);for(const t of c.tracks)delete t.home;return c};
+const astray=(t,ks=SOUND)=>!!t.home&&ks.some(k=>(t[k]??'')!==(t.home[k]??''));
+{const raw=(was?.d||now)?.tracks;if(Array.isArray(raw))d.tracks.forEach((t,i)=>{const h=raw[i]?.home,c=h&&clean({tracks:[{...h,hits:[]}]});if(c&&raw.length===d.tracks.length&&(clean(was?.d)||clean(now)))t.home=soundIs(c.tracks[0])})}
+const simple=p=>p.tracks.length===1&&!p.tracks[0].name&&!p.loop&&!p.bpm&&p.len===SPAN;
+const seen={};let drag=null,undoScale=0,K=[],tapAs='one',fitted=false,guide=null;                     // K is the keys on show, lowest first
 let mode=['ding','compose','playlist'].includes(prefs.mode)?prefs.mode:simple(d)?'ding':'compose',queue=null,cur=0,past=[],sel=-1,linked=false,ctx,rec=null,main=null,shot=null,turn=0,raf=0,soon=0;
 const T=()=>d.tracks[cur];
 // While something is playing, strikes can't be changed by a stray touch. The short replay after an edit doesn't lock, so editing keeps its flow.
@@ -336,38 +542,50 @@ const taken=n=>shelf.some(s=>s.name===n),fresh=()=>pick(NAMES.filter(n=>!taken(n
 const free=n=>{if(!taken(n))return n;for(let i=2;;i++){const m=n.slice(0,26)+' '+i;if(!taken(m))return m}};
 $('lname').value=list.name;
 $('name').value=typeof now?.name==='string'?now.name.slice(0,30):firstVisit?FIRST[0]:fresh();
-hot?.snapshot?.(()=>({d,shelf,list,name:$('name').value,open}));
+hot?.snapshot?.(()=>({d,shelf,list,guide,name:$('name').value,open}));
 const keepMode=()=>{if(prefs.mode!==mode){prefs.mode=mode;write('ding.prefs',prefs)}};
-const keepNow=()=>keepMode()||write('ding.now',{...d,name:$('name').value,open});
+const keepNow=()=>homes()||keepMode()||write('ding.now',{...d,name:$('name').value,open});
 const say=(t,label,act)=>{$('say').textContent=t;if(label){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{say('');act()};$('say').append(b)}};
-const note=n=>NOTES[n][0]+(NOTES[n][1]<72?4:NOTES[n][1]<84?5:6);
+const note=n=>PITCHES[n%12]+(Math.floor(n/12)-1),nameOf=(t,i)=>t.name||JOBS[t.part]?.[0]||'Layer '+(i+1),esc=x=>x.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const mutedBy=()=>d.tracks.flatMap((t,i)=>{const n=t.hits.filter(h=>h[2]).length;return n?[[nameOf(t,i),n]]:[]}),scaleName=()=>PITCHES[d.root]+' '+SCALES[d.scale][0].toLowerCase();
 
 // ---- drawing ----
 $('sliders').innerHTML=SL.map(([k,name,lo,hi,st])=>`<label class="s${k==='vol'?' compose':''}"><span>${name}<output id="${k}o"></output></span><input type="range" id="${k}" min="${lo}" max="${hi}" step="${st}"></label>`).join('');
 $('beats').innerHTML=[2,3,4,5,6,7].map(b=>`<option>${b}</option>`).join('');
 const row=(list,name,more,act)=>{const l=document.createElement('li'),b=document.createElement('button'),m=document.createElement('small');b.append(name,m);m.textContent=more;b.onclick=act;l.append(b);$(list).append(l)};
 for(const[name,by,link]of SONGS)row('songs',name,by,()=>{if(mode==='playlist')return borrow(name,clean(fromLink(link).d));load(clean(fromLink(link).d),name);$('top').scrollIntoView();say('Choose a layer to see its strikes, or mute the others to hear it alone.')});
-for(const k in PRE)row('pre',k,KINDS[PRE[k].tracks[0].kind][0],()=>mode==='playlist'?borrow(k,PRE[k]):load(PRE[k],k));
+for(const k in PRE)row('pre',k,called(PRE[k].tracks[0]),()=>mode==='playlist'?borrow(k,clean(PRE[k])):load(PRE[k],k));
 row('pre','Surprise me','Anything',()=>surprise());$('pre').lastChild.className='edit';
-for(let i=0;i<N;i++){const b=document.createElement('div');b.className='bar';b.id='bar'+i;b.textContent=NOTES[i][0];
-  const inset=i*.45;b.style.cssText=`left:${inset}%;right:${inset}%;top:calc(${(N-1-i)*100/N}% + 2px);height:calc(${100/N}% - 4px);background:${HUES[i%5]}`;$('pad').insertBefore(b,$('lines'))}
+for(const[name,by,dings,items]of WHOLE)row('whole',name,by+', '+items.length+' sections',()=>{openList({dings:dings.map(([name,l])=>({name,d:clean(fromLink(l).d)})),playlist:{name,loop:false,items}});$('top').scrollIntoView();play0()});
+$('scale').innerHTML=Object.entries(SCALES).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');$('root').innerHTML=PITCHES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+$('tap').innerHTML=Object.entries(TAPS).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');$('low').innerHTML=RANGES.map(n=>`<option value="${n}">E${n/12-1|0}${n===64?' (the usual)':''}</option>`).join('');
+$('add').innerHTML='<option value="">Add a layer…</option>'+Object.entries(JOBS).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('')+'<option value="blank">Something else</option>';
+$('colors').innerHTML=COLORS.map((c,i)=>`<button style="--c:${c}" aria-label="Colour ${i+1}"></button>`).join('');
 const pad=$('pad'),EDGE=40,wide=()=>pad.clientWidth-EDGE-28;   // room for the note names on the left
-const xOf=t=>EDGE+8+t/d.len*(wide()-8),yOf=n=>(N-1-n+.5)/N*pad.clientHeight;
-const seen={};                                                  // only rebuild a list when what it shows has changed, and keep the keyboard's place in it
+const xOf=t=>EDGE+8+t/d.len*(wide()-8),rowOf=n=>{let i=K.indexOf(n);if(i<0){const j=K.findIndex(k=>k>n);i=j<=0?-1:j-.5}return i},yOf=n=>(K.length-.5-rowOf(n))/K.length*pad.clientHeight;
+// Lay out the keys. They hold still while a strike is being dragged.
+function keys(){
+  if(drag)return;const k=keysOf(d,T()),key=k.join()+d.scale+d.root;if(key===seen.keys)return;seen.keys=key;K=k;const n=K.length;
+  $('inner').style.height=n*24>$('scroll').clientHeight?n*24+'px':'100%';pad.querySelectorAll('.bar').forEach(b=>b.remove());
+  K.forEach((m,i)=>{const b=document.createElement('div');b.className='bar'+(inScale(d,m)?'':' odd');b.id='bar'+m;b.textContent=PITCHES[m%12]+(n>12&&m%12===0?m/12-1:'');
+    const inset=i*5.4/n;b.style.cssText=`left:${inset}%;right:${inset}%;top:calc(${(n-1-i)*100/n}% + ${n>18?1:2}px);height:calc(${100/n}% - ${n>18?2:4}px);background-color:${HUES[m%12]}`;pad.insertBefore(b,$('lines'))})}
+// Scroll the keys so the layer's strikes are in view.
+const aim=()=>{const c=$('scroll'),ys=T().hits.map(h=>yOf(h[1]));c.scrollTop=(ys.length?(Math.min(...ys)+Math.max(...ys))/2:pad.clientHeight*.6)-c.clientHeight/2};
+                                                  // only rebuild a list when what it shows has changed, and keep the keyboard's place in it
 function build(id,key,make){key=JSON.stringify(key);if(seen[id]===key)return;seen[id]=key;const k=document.activeElement?.dataset?.k;$(id).replaceChildren(...make());if(k)document.querySelector(`[data-k="${k}"]`)?.focus()}
 const btn=(text,k,label,act)=>{const b=document.createElement('button');b.textContent=text;b.dataset.k=k;if(label)b.setAttribute('aria-label',label);b.onclick=act;return b};
 const li=(...c)=>{const l=document.createElement('li');l.append(...c);return l};
 const opt=(v,t)=>new Option(t??v,v);
-function draw(){
-  const t=T(),comp=mode==='compose';
+function draw(){homes();
+  const t=T(),comp=mode==='compose';keys();pad.style.setProperty('--c',COLORS[t.color]);
   let dots=[...pad.querySelectorAll('.dot')];
   while(dots.length<t.hits.length){const b=document.createElement('button');b.className='dot';b.type='button';pad.append(b);dots.push(b)}
   while(dots.length>t.hits.length)dots.pop().remove();
   pad.classList.toggle('long',d.len>3);pad.classList.toggle('full',d.len>8);
-  t.hits.forEach(([s,n],i)=>{const b=dots[i];b.style.left=xOf(s)+'px';b.style.top=yOf(n)+'px';b.classList.toggle('sel',i===sel);b.setAttribute('aria-label',`Strike ${i+1}: ${note(n)} at ${s.toFixed(2)} seconds. Arrow keys move it, Delete removes it.`)});
+  t.hits.forEach(([s,n],i)=>{const b=dots[i];b.style.left=xOf(s)+'px';b.style.top=yOf(n)+'px';b.classList.toggle('sel',i===sel);b.classList.toggle('off',!!t.hits[i][2]);b.setAttribute('aria-label',`Strike ${i+1}: ${note(n)} at ${s.toFixed(2)} seconds${t.hits[i][2]?', muted because it doesn’t fit the scale or range':''}. Arrow keys move it, Delete removes it.`)});
   const step=d.bpm?60/d.bpm:d.len>4?1:.5;let html='';
   for(let i=1;i*step<d.len-.001;i++)html+=`<div class="tick${d.bpm&&i%d.beats===0?' big':''}" style="left:${xOf(i*step)}px"></div>`;
-  d.tracks.forEach((o,i)=>{if(i!==cur&&!o.mute)for(const[s,n]of o.hits)html+=`<div class="ghost" style="left:${xOf(s)}px;top:${yOf(n)}px"></div>`});
+  d.tracks.forEach((o,i)=>{if(i!==cur&&!o.mute)for(const[s,n,m]of o.hits)if(rowOf(n)>=0)html+=`<div class="ghost${m?' off':''}" style="--c:${COLORS[o.color]};left:${xOf(s)}px;top:${yOf(n)}px"></div>`});
   $('lines').innerHTML=html;
   for(const[k]of SL){$(k).value=t[k];$(k).style.setProperty('--p',(t[k]-$(k).min)/($(k).max-$(k).min)*100+'%');$(k+'o').textContent=k==='pitch'?(t[k]>0?'+':'')+t[k]:Math.round(t[k]*100)+'%'}
   const pl=mode==='playlist';document.querySelectorAll('.compose,.edit,.plist').forEach(e=>{const c=e.classList;e.hidden=pl?!c.contains('plist'):c.contains('compose')?!comp:c.contains('plist')});
@@ -375,22 +593,29 @@ function draw(){
   for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.mode===mode);
   const n=t.hits.length;$('len').textContent=(n===1?'1 strike':n+' strikes')+(d.bpm?`, ${barsOf(d)} bar${barsOf(d)>1?'s':''}`:`, ${+d.len.toFixed(1)} seconds`);
   $('rm').hidden=sel<0||locked();const lock=locked();$('locked').hidden=!lock;$('clear').hidden=sel>=0||lock;$('clear').disabled=!n||!!rec;$('undo').disabled=!past.length||!!rec||lock;$('reset').disabled=!!rec||lock;document.body.classList.toggle('lock',lock);
-  const on=!!(main||queue)&&!rec;$('play').innerHTML=(on?STOP:PLAY)+(on?'Stop':comp||pl?'Play':'Ding!');$('play').disabled=!!rec||!on&&(pl?!list.items.length:!d.tracks.some(o=>o.hits.length&&!o.mute));
+  const on=!!(main||queue)&&!rec;$('play').innerHTML=(on?STOP:PLAY)+(on?'Stop':comp||pl?'Play':'Ding!');$('play').disabled=!!rec||!on&&(pl?!list.items.length:!d.tracks.some(sounding));
   $('rec').innerHTML=(rec?STOP:REC)+(rec?'Stop':'Record');$('loop').setAttribute('aria-pressed',pl?list.loop:d.loop);$('loop').disabled=!!rec;
   document.body.classList.toggle('recording',!!rec);for(const i of['top','panel','lib','modes'])$(i).inert=!!rec;
-  const names=d.tracks.map(o=>KINDS[o.kind][0]);
-  $('which').textContent=d.tracks.length>1?'Layer '+(cur+1)+' of '+d.tracks.length:'';
-  build('layers',[lock,cur,d.len,d.tracks.map(o=>[o.kind,o.hits,o.mute])],()=>d.tracks.map((o,i)=>{
-    const a=btn(`${i+1}. ${names[i]}, ${o.hits.length||'no'} strike${o.hits.length===1?'':'s'}`,'l'+i,'',()=>{cur=i;sel=-1;draw()});a.setAttribute('aria-pressed',i===cur);
-    const s=document.createElement('span');s.className='strip';s.innerHTML=o.hits.map(([t,n])=>`<i style="left:${t/d.len*98}%;top:${11-n}px"></i>`).join('');a.append(s);
-    const m=btn('Mute','m'+i,'Mute layer '+(i+1),()=>{mark();o=d.tracks[i];o.mute=!o.mute;changed()});m.className='mute';m.setAttribute('aria-pressed',o.mute);
-    const x=btn('×','x'+i,'Remove layer '+(i+1),()=>{mark();d.tracks.splice(i,1);cur=clamp(cur-(i<cur),0,d.tracks.length-1);sel=-1;changed()});x.className='x';x.disabled=lock||d.tracks.length<2;
-    return li(a,m,x)}));
+  const names=d.tracks.map(nameOf);
+  const gone=mutedBy(),count=gone.reduce((a,x)=>a+x[1],0);if(!count)fitted=false;$('fit').hidden=pl||!count||fitted;$('cancelscale').hidden=undoScale!==past.length||locked();$('fitsay').textContent=`${count} strike${count>1?'s don’t':' doesn’t'} fit ${scaleName()}${d.tracks.some(o=>o.hits.some(h=>h[2]?.[0]==='R'))?' or the keys on show':''}, so ${count>1?'they’re':'it’s'} muted`+(d.tracks.length>1?' ('+gone.map(([n,c])=>n+' '+c).join(', ')+').':'.');
+  $('keysum').textContent='Keys: '+scaleName()+', '+(tapAs==='one'?'one note a tap':TAPS[tapAs][0].split(' (')[0].toLowerCase());$('scale').value=d.scale;$('root').value=d.root;$('tap').value=tapAs;$('low').value=t.low;$('octs').value=t.octs;
+  $('rangeof').textContent=(d.tracks.length>1?'Lowest key and octaves are for '+names[cur]+' only. ':'')+(K.length*24>$('scroll').clientHeight?'Drag the note names up or down to see more keys.':'');$('rangeof').hidden=!$('rangeof').textContent;
+  if(document.activeElement!==$('lay'))$('lay').value=names[cur];[...$('colors').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===t.color));$('fill').hidden=!!t.hits.length||!t.part||!d.bpm||!!guide;
+  $('guideme').hidden=!!guide||mode==='ding';$('guide').inert=!!rec;guideDraw();
+  $('which').textContent=d.tracks.length>1?names[cur]:'';
+  build('layers',[lock,cur,d.len,d.tracks.map(o=>[o.kind,o.tone,o.hits,o.mute,o.name,o.color,o.part])],()=>d.tracks.map((o,i)=>{
+    const a=btn('','l'+i,'',()=>{cur=i;sel=-1;draw();aim()}),low=Math.min(...o.hits.map(h=>h[1])),span=Math.max(11,Math.max(...o.hits.map(h=>h[1]))-low);a.innerHTML=`<span class="sw" style="--c:${COLORS[o.color]}"></span>${esc(names[i])} <small>${esc(called(o))}, ${o.hits.length||'no'} strike${o.hits.length===1?'':'s'}</small>`;a.setAttribute('aria-pressed',i===cur);
+    const s=document.createElement('span');s.className='strip';s.innerHTML=o.hits.map(([t,n])=>`<i style="left:${t/d.len*98}%;top:${(1-(n-low)/span)*11}px"></i>`).join('');a.append(s);
+    const m=btn('','m'+i,'Mute '+names[i],()=>{mark();o=d.tracks[i];o.mute=!o.mute;changed()});m.className='mute';m.title=o.mute?'Muted':'Mute';m.innerHTML=o.mute?OFF:ON;m.setAttribute('aria-pressed',o.mute);
+    const x=btn('×','x'+i,'Remove '+names[i],()=>{mark();d.tracks.splice(i,1);cur=clamp(cur-(i<cur),0,d.tracks.length-1);sel=-1;changed()});x.className='x';x.disabled=lock||d.tracks.length<2;
+    const l=li(a,m,x);l.classList.toggle('off',o.mute);return l}));
   document.querySelectorAll('#list .x,#list .ed,#shelf .x').forEach(b=>b.disabled=lock||!!b.end);
   $('add').disabled=d.tracks.length>=LAYERS;
-  build('kind',prefs.favs,()=>{const g=(label,ks)=>{const o=document.createElement('optgroup');o.label=label;o.append(...ks.map(k=>opt(k,KINDS[k][0])));return o},rest=Object.keys(KINDS).filter(k=>!prefs.favs.includes(k));
-    return prefs.favs.length?[g('★ Favourites',prefs.favs),...(rest.length?[g('More sounds',rest)]:[])]:rest.map(k=>opt(k,KINDS[k][0]))});
-  $('kind').value=t.kind;const f=prefs.favs.includes(t.kind);$('fav').setAttribute('aria-pressed',f);$('fav').setAttribute('aria-label','Favourite: '+KINDS[t.kind][0]);$('fav').title=f?'Remove from favourites':'Add to favourites';
+  const here=d.tracks.filter(o=>parts(o.kind)&&!mine.some(m=>m.kind===o.kind)).map(o=>o.kind);      // instruments that came with this ding
+  build('kind',[prefs.favs,mine,here,d.tracks.map(o=>o.tone)],()=>{const g=(label,ks)=>{const o=document.createElement('optgroup');o.label=label;o.append(...ks.map(k=>opt(k,soundName(k,toneOf(k)))));return ks.length?[o]:[]},rest=ks=>[...new Set(ks)].filter(k=>!prefs.favs.includes(k)),all=rest(Object.keys(KINDS));
+    return prefs.favs.length||mine.length||here.length?[...g('★ Favourites',prefs.favs),...g('My instruments',rest(mine.map(m=>m.kind))),...g('Came with this ding',rest(here)),...g(prefs.favs.length?'More sounds':'Sounds',all)]:all.map(k=>opt(k,KINDS[k][0]))});
+  $('maker').textContent=parts(t.kind)?'Change this instrument':'Make an instrument';$('maker').disabled=!!rec;
+  $('strum').checked=t.strum;$('kind').value=t.kind;$('back').hidden=!astray(t);$('back').disabled=!!rec;$('back').textContent=t.kind===t.home.kind?'Reset this sound':'Reset to '+called(t.home);$('moved').hidden=!astray(t,SOUND.slice(2));const f=prefs.favs.includes(t.kind);$('fav').setAttribute('aria-pressed',f);$('fav').setAttribute('aria-label','Favourite: '+called(t));$('fav').title=f?'Remove from favourites':'Add to favourites';
   $('usebeat').checked=!!d.bpm;$('secs').hidden=!!d.bpm;$('beat').hidden=$('clickbox').hidden=!d.bpm;$('click').checked=prefs.click;
   if(document.activeElement!==$('length'))$('length').value=+d.len.toFixed(2);
   if(d.bpm){if(document.activeElement!==$('bpm'))$('bpm').value=d.bpm;$('beats').value=d.beats;build('bars',most(d),()=>Array.from({length:most(d)},(_,i)=>opt(i+1)));$('bars').value=barsOf(d)}}
@@ -439,7 +664,7 @@ for(const e of['pointerup','click','keydown'])addEventListener(e,()=>{if(ctx&&ct
 const late=()=>ctx.outputLatency||ctx.baseLatency||0;           // how long after we send a sound it is heard
 function source(samples,when,offset=0,loop=false){const b=ctx.createBuffer(1,samples.length,RATE),g=ctx.createGain(),s=ctx.createBufferSource();b.getChannelData(0).set(samples);s.buffer=b;s.loop=loop;s.connect(g).connect(ctx.destination);s.start(when,offset);return{s,g}}
 function fade(v,at=ctx.currentTime){if(!v)return;v.g.gain.setValueAtTime(1,at);v.g.gain.linearRampToValueAtTime(0,at+.015);try{v.s.stop(at+.02)}catch{}}
-function preview(n,ring){const s=mix({...d,loop:false,tracks:[{...T(),mute:false,hits:[[0,n]]}]});ready(()=>{if(!ring)fade(shot);shot=source(s,0);glow($('bar'+n))})}
+function preview(ns,ring){ns=[ns].flat();const s=mix({...d,loop:false,tracks:[{...T(),mute:false,hits:ns.map(n=>[0,n])}]});ready(()=>{if(!ring)fade(shot);shot=source(s,0);ns.forEach(n=>glow($('bar'+n)))})}
 const glow=e=>{if(!e)return;e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('hit'),350)};
 // Starts the whole piece, no sooner than `at`. Given the time an earlier run started, it picks up where that one would be by now.
 // The metronome is a second sound beside a recording, so it can't reach an export.
@@ -448,14 +673,14 @@ function begin(piece,keep=null,at=0){
   return{parts:[source(audio,when,offset,loop),...(clicks?[source(clicks,when,offset,true)]:[])],when,start:when-offset,loop,end:last(piece)+.25}}
 const halt=at=>{main?.parts.forEach(p=>fade(p,at));main=null;cancelAnimationFrame(raf);$('head').style.display='none'};
 function stop(){turn++;clearTimeout(soon);halt();hush();if(ctx)fade(shot);shot=null;draw()}
-function play(keep=null,held=false){if(!d.tracks.some(t=>t.hits.length&&!t.mute))return stop();clearTimeout(soon);
+function play(keep=null,held=false){if(!d.tracks.some(sounding))return stop();clearTimeout(soon);
   ready(()=>{const next=begin(d,keep);next.held=held||keep!=null&&!!main?.held||next.loop||next.end>3;halt(next.when);fade(shot);shot=null;main=next;if(next.held)sel=-1;run();draw()})}
 // While a loop is going, an edit slips in without missing a beat. Otherwise it plays from the start.
 function heard(){if(main?.loop&&d.loop){clearTimeout(soon);soon=setTimeout(()=>{if(main?.loop)play(main.start)},90)}else play()}
 function run(){let before=-.001;const step=()=>{if(!main)return;let t=ctx.currentTime-late()-main.start;
   if(!main.loop&&t>main.end){main=null;$('head').style.display='none';return draw()}
   if(main.loop&&t>0)t%=d.len;
-  if(t<before)before=-.001;const dots=pad.querySelectorAll('.dot');T().hits.forEach(([s,n],i)=>{if(s>before&&s<=t&&!T().mute){glow(dots[i]);glow($('bar'+n))}});before=Math.max(before,t);
+  if(t<before)before=-.001;const dots=pad.querySelectorAll('.dot');T().hits.forEach(([s,n,m],i)=>{if(s>before&&s<=t&&!T().mute&&!m){glow(dots[i]);glow($('bar'+n))}});before=Math.max(before,t);
   head(t);raf=requestAnimationFrame(step)};cancelAnimationFrame(raf);step()}
 const head=t=>{const h=$('head');h.style.display=t>=0&&t<=d.len?'block':'none';h.style.left=xOf(t)+'px'};
 
@@ -463,10 +688,10 @@ const head=t=>{const h=$('head');h.style.display=t>=0&&t<=d.len?'block':'none';h
 // On its own, a recording starts with the first tap. With other layers playing or the metronome on, it keeps time with them.
 function record(){
   if(rec)return finish();
-  const others=d.tracks.some((t,i)=>i!==cur&&t.hits.length&&!t.mute),clicking=!!d.bpm&&prefs.click;
+  const others=d.tracks.some((t,i)=>i!==cur&&sounding(t)),clicking=!!d.bpm&&prefs.click;
   ready(()=>{halt();fade(shot);shot=null;const before=copy(d),had=T().hits.length;mark();unlink();sel=-1;T().hits=[];T().mute=false;
     rec={before,had,timed:others||clicking,others,zero:null,max:d.bpm?most(d)*bar(d):LONGEST,wrap:(others||clicking)&&d.loop};
-    for(let n=0;n<N;n++)voice({...T(),hits:[[0,n]]});            // work the notes out now, so taps sound at once
+    draw();for(const n of K)voice({...T(),hits:[[0,n]]});            // work the notes out now, so taps sound at once
     if(rec.timed){const lead=clicking?bar(d):.4,back={...d,tracks:d.tracks.filter((_,i)=>i!==cur)};
       const c=clicking&&ticks({...d,len:lead}),from=ctx.currentTime+.25;
       main=begin(back,null,from+lead);if(c)main.parts.push(source(c,from));rec.zero=performance.now()+(main.start-ctx.currentTime+late())*1000}
@@ -478,11 +703,11 @@ function follow(){const step=()=>{if(!rec)return;const t=clock(performance.now()
     if(!rec.wrap&&t>=rec.max)return finish('That’s as long as a ding can be: '+Math.round(rec.max)+' seconds.');
     if(!rec.wrap&&t>d.len){d.len=d.bpm?Math.min(most(d),Math.ceil(t/bar(d)))*bar(d):Math.min(LONGEST,t+.5);draw()}
     if(rec.zero!=null)head(rec.wrap&&t>0?t%d.len:t);raf=requestAnimationFrame(step)};cancelAnimationFrame(raf);step()}
-function tap(n,at){
+function tap(n,at){const ns=chord(d,tapAs,n);
   if(rec.zero==null)rec.zero=at;
-  let t=clock(at);preview(n,true);if(t<-.15)return;              // still counting in
+  let t=clock(at);preview(ns,true);if(t<-.15)return;              // still counting in
   t=Math.max(0,t);if(rec.wrap)t%=d.len;
-  T().hits.push([t,n]);draw();if(T().hits.length>=MAX)finish('That’s the most strikes one layer can hold: '+MAX+'.')}
+  T().hits.push(...ns.slice(0,MAX-T().hits.length).map(n=>[t,n]));draw();if(T().hits.length>=MAX)finish('That’s the most strikes one layer can hold: '+MAX+'.')}
 let pressed=0;                                                  // when a finger went down on Stop, so a loop ends on the beat it was stopped on
 function finish(why){
   const r=rec,t=clock(pressed||performance.now()),keep=r.wrap?main?.start:null;pressed=0;rec=null;halt();const hits=T().hits.sort((a,b)=>a[0]-b[0]);
@@ -495,7 +720,7 @@ function finish(why){
 // ---- editing ----
 function mark(name){past.push({...copy(d),cur,...(name?{name:$('name').value,open}:{})});if(past.length>60)past.shift()}
 function changed(quiet){unlink();keepNow();draw();if(!quiet&&main?.loop)heard()}
-function load(next,name,from=null){mark(true);d=copy(next);cur=0;sel=-1;open=from;$('name').value=name;mode=!simple(d)?'compose':mode==='playlist'?'ding':mode;changed(true);play();say('')}
+function load(next,name,from=null){mark(true);d=bare(next);cur=0;sel=-1;open=from;fitted=false;$('name').value=name;mode=!simple(d)?'compose':mode==='playlist'?'ding':mode;changed(true);play();aim();say('')}
 // An opened link stays in the address, and the ding being worked on in this browser stays as it was, until something is changed.
 function unlink(){if(!linked)return;linked=false;$('from').textContent='';try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
 const WHY={newer:'That was made by a newer version of this page. Reload the page, then try again.',broken:'That link is incomplete, so the ding can’t be opened. Ask for it to be sent again.'};
@@ -505,28 +730,31 @@ function openLink(){const l=fromLink(location.hash);if(!l)return;if(rec)finish()
   stop();drag=null;const had=past.length||read('ding.now');if(had)mark(true);d=next;cur=0;sel=-1;open=null;$('name').value=l.name;mode=!simple(d)||prefs.mode==='compose'?'compose':'ding';draw();
   $('from').textContent=(l.name?'“'+l.name+'”':'A ding')+' has arrived by link. Press '+(mode==='ding'?'Ding!':'Play')+' to hear it, then change anything you like.'+(had?' Undo brings back the ding that was here before.':'')}
 
-let drag=null;
-const at=e=>{const r=pad.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return{x,y,t:clamp((x-EDGE-8)/(wide()-8)*d.len,0,d.len),n:clamp(N-1-Math.floor(y/r.height*N),0,N-1)}};
+const at=e=>{const r=pad.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return{x,y,t:clamp((x-EDGE-8)/(wide()-8)*d.len,0,d.len),n:K[clamp(K.length-1-Math.floor(y/r.height*K.length),0,K.length-1)]}};
+// The note names sit outside the keys, so a finger there can scroll them. A tap there plays the note.
+$('names').addEventListener('click',e=>{if(!rec)preview(chord(d,tapAs,at(e).n))});$('names').addEventListener('pointerdown',e=>{if(rec&&!e.button)tap(at(e).n,e.timeStamp)});
 pad.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();const p=at(e);if(rec)return tap(p.n,e.timeStamp);if(drag)return;if(locked())return say('The keys are locked while it plays. Press Stop to change strikes.');
   const hits=T().hits;let best=-1,far=d.len>8?12:d.len>3?18:24;
   hits.forEach(([t,n],i)=>{const q=Math.hypot(xOf(t)-p.x,yOf(n)-p.y);if(q<far){far=q;best=i}});
-  const isNew=best<0,before=copy(d);
-  if(isNew){if(hits.length>=MAX)return say('That’s the most strikes one layer can hold: '+MAX+'.');mark();hits.push([p.t,p.n]);best=hits.length-1;changed()}
-  sel=best;drag={id:e.pointerId,i:best,dx:p.x-xOf(hits[best][0]),dy:p.y-yOf(hits[best][1]),x:p.x,y:p.y,before:isNew?null:{...before,cur},moved:false};
-  try{pad.setPointerCapture(e.pointerId)}catch{}draw();if(!main?.loop||!isNew)preview(hits[best][1])});
+  const isNew=best<0,before=copy(d),ns=chord(d,tapAs,p.n);let group=null;
+  if(isNew){if(hits.length>=MAX)return say('That’s the most strikes one layer can hold: '+MAX+'.');mark();best=hits.length;hits.push(...ns.slice(0,MAX-hits.length).map(n=>[p.t,n]));if(hits.length-best>1)group=hits.slice(best).map((h,i)=>[best+i,h[1]-p.n]);changed()}
+  sel=best;drag={id:e.pointerId,i:best,group,dx:p.x-xOf(hits[best][0]),dy:p.y-yOf(hits[best][1]),x:p.x,y:p.y,before:isNew?null:{...before,cur},moved:false};
+  try{pad.setPointerCapture(e.pointerId)}catch{}draw();if(!main?.loop||!isNew)preview(isNew?ns:hits[best][1])});
 pad.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const p=at(e);if(!drag.moved&&Math.hypot(p.x-drag.x,p.y-drag.y)<6)return;
   if(!drag.moved){drag.moved=true;if(drag.before)past.push(drag.before)}
-  const h=T().hits[drag.i],old=h[1],q=at({clientX:e.clientX-drag.dx,clientY:e.clientY-drag.dy});h[0]=q.t;h[1]=q.n;changed();if(h[1]!==old&&!main?.loop)preview(h[1])});
-const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const m=drag.moved;drag=null;if(m&&!main?.loop)play()};
+  const h=T().hits[drag.i],old=h[1],q=at({clientX:e.clientX-drag.dx,clientY:e.clientY-drag.dy});h[0]=q.t;if(q.n!==old){h[1]=q.n;h.length=2}
+  for(const[i,up]of drag.group||[]){const g=T().hits[i];g[0]=q.t;g[1]=Math.min(HIGHEST,q.n+up)}
+  changed();if(h[1]!==old&&!main?.loop)preview(drag.group?drag.group.map(([i])=>T().hits[i][1]):h[1])});
+const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const m=drag.moved;drag=null;draw();if(m&&!main?.loop)play()};
 pad.addEventListener('pointerup',drop);pad.addEventListener('pointercancel',drop);
 const remove=()=>{if(sel<0)return;mark();T().hits.splice(sel,1);sel=-1;changed()};
 pad.addEventListener('focusin',e=>{const i=[...pad.querySelectorAll('.dot')].indexOf(e.target);if(i>=0&&!rec&&!locked()){sel=i;draw()}});
 pad.addEventListener('keydown',e=>{if(rec||locked()||sel<0||!e.target.classList.contains('dot'))return;const h=T().hits[sel],m={ArrowLeft:[-.05,0],ArrowRight:[.05,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
-  if(m){e.preventDefault();mark();h[0]=clamp(h[0]+m[0],0,d.len);h[1]=clamp(h[1]+m[1],0,N-1);changed();preview(h[1])}
+  if(m){e.preventDefault();mark();h[0]=clamp(h[0]+m[0],0,d.len);if(m[1]){const to=K[clamp(K.indexOf(h[1])+m[1],0,K.length-1)];if(to!==h[1]){h[1]=to;h.length=2}}changed();preview(h[1])}
   else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();remove();$('play').focus()}
   else if(e.key==='Enter'||e.key===' '){e.preventDefault();preview(h[1])}});
 addEventListener('keydown',e=>{
-  if(rec){const n=KEYS.indexOf(e.code);if(n>=0&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();tap(n,e.timeStamp)}else if(e.key==='Escape')finish();return}
+  if(rec){const n=K[KEYS.indexOf(e.code)];if(n&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();tap(n,e.timeStamp)}else if(e.key==='Escape')finish();return}
   if(e.key===' '&&e.target===document.body){e.preventDefault();$('play').click()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&rec)finish()});
 
@@ -544,10 +772,72 @@ $('undo').onclick=()=>{if(!past.length)return;const{name,open:o,cur:c,...was}=pa
 $('reset').onclick=()=>{load(one('bell',[],0,.5,.5,.5),fresh());say('Here’s a blank one. Your saved dings are untouched, and Undo brings the last one back.')};
 $('modes').onclick=e=>{const m=e.target.closest('button')?.dataset.mode;if(!m||m===mode)return;if(queue||m==='playlist')stop();mode=prefs.mode=m;write('ding.prefs',prefs);draw();
   say(m==='ding'&&!simple(d)?`You’re placing strikes on layer ${cur+1}. Its other layers and timing are kept, and are under Compose.`:'')};
-$('kind').onchange=()=>{mark();T().kind=$('kind').value;changed(true);T().hits.length&&!T().mute?heard():preview(5)};
-$('fav').onclick=()=>{const k=T().kind,i=prefs.favs.indexOf(k);i<0?prefs.favs.push(k):prefs.favs.splice(i,1);write('ding.prefs',prefs);draw();say(KINDS[k][0]+(i<0?' is now at the top of the sounds list.':' is no longer a favourite.'))};
-$('add').onclick=()=>{mark();const used=d.tracks.map(t=>t.kind),kind=[...prefs.favs,...Object.keys(KINDS)].find(k=>!used.includes(k))||'bell';
-  d.tracks.push({kind,hits:[],pitch:0,soft:.5,ring:.5,clang:.3,vol:1,mute:false});cur=d.tracks.length-1;sel=-1;changed(true);say(`Layer ${cur+1} is ${KINDS[kind][0]}. Press Record to play it over the others, or place strikes on the keys.`)};
+$('back').onclick=()=>{const t=T(),h=copy(t.home);mark();for(const k of SOUND)delete t[k];Object.assign(t,h);changed(true);if(sounding(t))heard();say(`${d.tracks.length>1?nameOf(t,cur)+' is':'The sound is'} back to how it was. Undo reverses this.`);$('kind').focus()};
+$('strum').onchange=()=>{mark();T().strum=$('strum').checked;changed(true);if(sounding(T()))heard()};
+$('kind').onchange=()=>{mark();const k=$('kind').value;T().tone=parts(k)?toneOf(k):undefined;T().kind=k;if(GUITARS[T().kind])T().strum=true;changed(true);sounding(T())?heard():preview(K[K.length>>1])};
+$('fav').onclick=()=>{const k=T().kind,i=prefs.favs.indexOf(k);i<0?prefs.favs.push(k):prefs.favs.splice(i,1);write('ding.prefs',prefs);draw();say(soundName(k,toneOf(k))+(i<0?' is now at the top of the sounds list.':' is no longer a favourite.'))};
+function newLayer(job){const j=JOBS[job],used=d.tracks.map(t=>t.kind),kind=[...prefs.favs,...Object.keys(KINDS)].find(k=>!used.includes(k))||'bell';
+  d.tracks.push(clean({tracks:[{kind,tone:toneOf(kind),hits:[],clang:.3,...j?.[1],part:j?job:'',color:COLORS.findIndex((_,i)=>!d.tracks.some(t=>t.color===i))}]}).tracks[0]);cur=d.tracks.length-1;sel=-1}
+$('add').onchange=()=>{const job=$('add').value;$('add').value='';if(!job)return;mark();newLayer(job);changed(true);aim();say(`${nameOf(T(),cur)} added, with the ${called(T())} sound. Press Record to play it over the others, or place strikes on the keys.`)};
+$('lay').onchange=()=>{const v=$('lay').value.trim(),t=T();mark();t.name=v===(JOBS[t.part]?.[0]||'Layer '+(cur+1))?'':v;changed(true);$('lay').value=nameOf(t,cur)};
+$('colors').onclick=e=>{const i=[...$('colors').children].indexOf(e.target);if(i<0)return;mark();T().color=i;changed(true)};
+let takes=0;const pattern=()=>{mark();T().hits=starter(T().part,d,guide?.turn||0,takes++);sel=-1;changed(true);aim();play()};
+$('fill').onclick=()=>{takes=0;pattern();say('That’s a starting point. Press Stop, then move, add or remove strikes to make it yours.')};
+
+// ---- keys: scale, range and chords ----
+function rescale(change,ranged){const was={scale:d.scale,root:d.root};mark();change();refit(d,was,ranged);sel=-1;fitted=false;undoScale=past.length;changed(true);aim();if(main)heard();say('')}
+$('cancelscale').onclick=()=>$('undo').onclick();
+$('scale').onchange=()=>rescale(()=>d.scale=$('scale').value);$('root').onchange=()=>rescale(()=>d.root=+$('root').value);
+$('low').onchange=()=>rescale(()=>T().low=+$('low').value,T());$('octs').onchange=()=>rescale(()=>T().octs=+$('octs').value,T());
+$('tap').onchange=()=>{tapAs=$('tap').value;draw();preview(chord(d,tapAs,K[Math.floor(K.length/3)]))};
+$('shift').onclick=()=>{mark();const n=shift(d);sel=-1;changed(true);aim();heard();say(`${n} strike${n>1?'s':''} moved to the closest note${n>1?'s':''} that fit${n>1?'':'s'}. Undo puts ${n>1?'them':'it'} back.`)};
+$('leave').onclick=()=>{fitted=true;draw();say('They’ll come back if you change the scale or range back. To shift them later, choose the scale again.')};
+
+// ---- the guide: one small step at a time, from a beat to a whole song ----
+const TEMPO={Slow:80,Steady:110,Lively:140},JOBSTEP={
+ rhythm:['Start with a rhythm','This is the part people tap their foot to. Keep it simple: a low knock on the first beat of each bar and a higher one in between is plenty.'],
+ bass:['Add a bass line','Low notes that hold everything up. One or two a bar is enough, and the first beat matters most.'],
+ chords:['Fill in the chords','Two or more notes together, between the bass and the tune. Keep them quiet. Under Keys you can make each tap add a whole chord.'],
+ melody:['Now the melody','The part people hum. Use few notes, leave gaps, and repeat an idea before you change it. Every key on show fits the chords, so you can’t go far wrong.']};
+const STEPS=['speed','rhythm','bass','chords','melody','verse','chorus','song'],here=()=>STEPS[guide.step],verse=()=>pieceOf(guide?.verse),chorus=()=>pieceOf(guide?.chorus);
+const keepGuide=()=>write('ding.guide',guide);
+function saveAs(part,name){if(!any())return false;const had=guide[part]&&taken(guide[part]);open=had?guide[part]:null;$('name').value=had?guide[part]:name;$('save').onclick();guide[part]=open;keepGuide();return true}
+function go(n){
+  const before=here();if(JOBSTEP[before]&&d.tracks.length>1)d.tracks=d.tracks.filter(t=>t.hits.length||t.part!==before);
+  cur=Math.min(cur,d.tracks.length-1);guide.step=clamp(n,0,STEPS.length-1);takes=0;const step=here();keepGuide();
+  if(mode!=='compose'){mode='compose'}
+  if(JOBSTEP[step]){if(before==='chorus'||before==='verse')verse()&&open!==guide.verse&&load(verse(),guide.verse,guide.verse);const i=d.tracks.findIndex(t=>t.part===step);if(i>=0)cur=i;else if(d.tracks.length<LAYERS)newLayer(step);changed();aim()}
+  if(step==='verse'&&verse()&&open!==guide.verse)load(verse(),guide.verse,guide.verse);
+  if(step==='chorus'){if(chorus())load(chorus(),guide.chorus,guide.chorus);else{const next=copy(d);for(const t of next.tracks)if(t.part==='melody')t.hits=[];load(next,free('Chorus'));if(!d.tracks.some(t=>t.part==='melody'))newLayer('melody');cur=Math.max(0,d.tracks.findIndex(t=>t.part==='melody'));takes=1;changed(true)}}
+  say('');draw();$('guide').querySelector('h2')?.focus({preventScroll:true});$('guide').scrollIntoView({block:'nearest'})}
+function begin0(bpm,moody){mark(true);d=clean({bpm,beats:4,len:16*60/bpm,loop:true,scale:moody?'minpent':'pent',root:moody?9:0,tracks:[{...JOBS.rhythm[1],hits:[],part:'rhythm'}]});cur=0;sel=-1;open=null;$('name').value='Verse';guide={step:0,turn:Math.floor(Math.random()*3)};stop();changed(true);go(1)}
+function guideDraw(){
+  const g=$('guide');g.hidden=!guide||mode==='ding';if(g.hidden){seen.guide='';return}
+  const step=here(),t=T(),mine=JOBSTEP[step]&&t.part===step,full=mine&&t.hits.length>0,chor=step==='chorus'&&d.tracks.find(t=>t.part==='melody')?.hits.length>0;
+  build('guide',[guide,mine,full,chor,mode,verse()?1:0,chorus()?1:0],()=>{
+    const h=document.createElement('h2'),p=document.createElement('p'),row=document.createElement('div'),foot=document.createElement('div'),head=document.createElement('div'),pips=document.createElement('div');
+    h.id='gh';h.tabIndex=-1;head.className='head';row.className=foot.className='row';pips.className='pips';pips.innerHTML=STEPS.map((_,i)=>`<i class="${i<=guide.step?'on':''}"></i>`).join('');pips.setAttribute('role','img');pips.setAttribute('aria-label',`Step ${guide.step+1} of ${STEPS.length}`);
+    const add=(text,act,main)=>{const b=btn(text,'g'+text,'',act);if(main)b.className='go';row.append(b);return b},x=btn('×','gx','Leave the guide',()=>{guide=null;keepGuide();draw();say('You’ve left the guide. Everything you made is still here.')});x.className='x plain';head.append(h,x);
+    let next='Next',can=true;
+    if(step==='speed'){h.textContent='Pick a mood and a speed';p.textContent='You’ll build a short verse one layer at a time, then a chorus, then put them together. Skip anything you like. You can change all of this later.';
+      const s=document.createElement('select');s.id='mood';s.setAttribute('aria-label','Mood');s.append(opt('bright','Bright'),opt('moody','Moody'));s.style.width='auto';row.append(s);for(const k in TEMPO)add(k,()=>begin0(TEMPO[k],s.value==='moody'),k==='Steady');can=false}
+    else if(JOBSTEP[step]){[h.textContent,p.textContent]=JOBSTEP[step];
+      if(!mine){p.textContent+=' You’re on another layer at the moment.';add('Go to the '+step+' layer',()=>go(guide.step),true)}
+      else{add(full?'Try another pattern':'Give me a pattern',pattern,!full);p.textContent+=full?' Press Stop to move strikes around, or Record to play your own.':' Press Record and tap it in, place strikes on the keys, or start from a pattern.'}
+      if(!full)next='Skip'}
+    else if(step==='verse'){h.textContent='That’s your verse';p.textContent='Listen to it loop. If a layer is too loud, turn it down with Volume. When you’re happy, save it.';add(verse()?'Save changes':'Save as the verse',()=>{if(saveAs('verse','Verse'))go(guide.step+1)},true);next=verse()?'Next':'';}
+    else if(step==='chorus'){h.textContent='Write a chorus';p.textContent='The rhythm, bass and chords carry on from your verse, and the melody is empty. Make this one bigger: higher notes, longer notes, or an idea that repeats.'+(chor?'':' Record it, place it, or start from a pattern.');
+      const i=d.tracks.findIndex(t=>t.part==='melody');if(i>=0)add(chor?'Try another pattern':'Give me a pattern',()=>{cur=i;pattern()},!chor);if(chor)add(chorus()?'Save changes':'Save as the chorus',()=>{if(saveAs('chorus','Chorus'))go(guide.step+1)},true);next=chorus()?'Next':'Skip'}
+    else{h.textContent=mode==='playlist'&&guide.made?'You’ve made a song':'Put it together';next='';
+      if(mode==='playlist'&&guide.made){p.textContent='Press Play to hear it from the top. Move sections with the arrows, tap a saved ding to use it again, and export the whole thing from the File menu.';add('Finish',()=>{guide=null;keepGuide();draw()},true)}
+      else{p.textContent='A song is sections in an order. This makes a playlist: an intro with just the rhythm and bass, then verse, chorus, verse, chorus. It replaces the playlist you have now, and you can bring that one back.';add('Build my song',assemble,true).disabled=!verse()}}
+    if(guide.step)foot.append(btn('Back','gback','',()=>{if(mode!=='compose')stop();go(guide.step-1)}));if(can&&next&&guide.step<STEPS.length-1){const sp=document.createElement('span');sp.style.flex=1;foot.append(sp,btn(next,'gnext','',()=>go(guide.step+1)))}
+    return[pips,head,p,row,...(foot.childNodes.length?[foot]:[])]})}
+function assemble(){const v=verse(),c=chorus();if(!v)return;const intro={...copy(v),tracks:copy(v).tracks.filter(t=>t.part==='rhythm'||t.part==='bass')},dings=[{name:guide.verse,d:v}],items=[];
+  if(intro.tracks.some(sounding)&&intro.tracks.length<v.tracks.length){dings.push({name:'Intro',d:intro});items.push(1)}
+  if(c){dings.push({name:guide.chorus,d:c});const i=dings.length-1;items.push(0,i,0,i)}else items.push(0,0);
+  guide.made=true;keepGuide();openList({dings,playlist:{name:'My song',loop:false,items}})}
+$('guideme').onclick=()=>{stop();guide={step:0,turn:0};if(mode!=='compose')mode='compose';draw();$('guide').querySelector('h2').focus()};
 
 // ---- timing ----
 $('usebeat').onchange=()=>{mark();if($('usebeat').checked){d.bpm=120;fit(d,Math.round(d.len/bar(d)))}else d.bpm=0;changed(true);if(main)heard()};
@@ -562,7 +852,7 @@ $('beats').onchange=()=>{const want=+$('beats').value,next={...d,beats:want};mar
   const bars=barsOf(d);d.beats=want;fit(d,bars);changed(true);if(main)heard()};
 $('bars').onchange=()=>{const want=+$('bars').value;mark();fit(d,want);changed(true);if(main)heard();say(barsOf(d)>want?'There are strikes in bar '+barsOf(d)+', so it can’t be shorter than that.':'')};
 $('click').onchange=()=>{prefs.click=$('click').checked;write('ding.prefs',prefs)};
-function surprise(){const R=Math.random,k=2+Math.floor(R()*4),gap=pick([.12,.16,.22,.3]);let t=0,n=3+Math.floor(R()*7);const hits=[];
+function surprise(){const N=USUAL.length;const R=Math.random,k=2+Math.floor(R()*4),gap=pick([.12,.16,.22,.3]);let t=0,n=3+Math.floor(R()*7);const hits=[];
   for(let i=0;i<k;i++){hits.push([Math.min(SPAN,t),n]);t+=gap*pick([1,1,2]);n=clamp(n+pick([-3,-2,-1,1,2,3]),0,N-1)}
   load(one(pick(Object.keys(KINDS)),hits,Math.round(R()*14-7),.25+R()*.7,.15+R()*.7,R()*.9),fresh())}
 
@@ -579,8 +869,9 @@ const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'
 $('lname').onchange=()=>{list.name=$('lname').value.trim()||'My playlist';$('lname').value=list.name;listed()};
 $('queue').onclick=()=>{if(!any())return;$('save').onclick();const name=open;if(list.items.length>=QUEUE)return enqueue(name);list.items.push(name);listed();say(name+' saved, and added to the playlist as number '+list.items.length+'.','Go to playlist',()=>$('modes').lastElementChild.click())};
 $('save').onclick=()=>{if(!any())return;let name=title()||fresh();const i=shelf.findIndex(s=>s.name===name&&name===open),old=shelf[i];
-  if(old)shelf[i]={name,d:copy(d)};else shelf.unshift({name:name=free(name),d:copy(d)});
-  open=name;$('name').value=name;const ok=write('ding.shelf',shelf);keepNow();shelfDraw();listed();
+  if(old)shelf[i]={name,d:bare(d)};else shelf.unshift({name:name=free(name),d:bare(d)});
+  for(const t of d.tracks)t.home=soundIs(t);                   // what was saved is now what Reset goes back to
+  open=name;$('name').value=name;const ok=write('ding.shelf',shelf);keepNow();draw();shelfDraw();listed();
   const t=name+(old?' saved over the earlier version.':' saved.')+(ok?'':' This browser won’t remember it after you close the page, so export it too.');
   old?say(t,'Keep both',()=>{const j=shelf.findIndex(s=>s.name===name);shelf.splice(j+1,0,{name:free(name),d:old.d});write('ding.shelf',shelf);shelfDraw()}):say(t)};
 async function give(filename,data,type){
@@ -600,20 +891,61 @@ $('copy').onclick=()=>{if(any())clip(toText([{name:title(),d}]),'Copied. Import 
 $('share').onclick=async()=>{if(!any())return;const url=location.href.split('#')[0]+toLink(title(),d),long=url.length>2000?' It’s a long link, and some apps cut those short, so a ding file is safer.':'';
   if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:title()||'Ding',url});return say(long.trim())}catch(e){if(e.name==='AbortError')return}
   clip(url,'Link copied. Anyone who opens it can play and change their own copy.'+long)};
+// ---- making an instrument ----
+let mk=null;const mkind=()=>`my-${mk.type}-${mk.play}-${Math.round(mk.x)}-${Math.round(mk.y)}`;
+$('mtype').append(...Object.entries(MADE).map(([k,m])=>opt(k,m[0])));$('mplay').append(...Object.entries(PLAYED).map(([k,m])=>opt(k,m[0]+' it')));
+function mkDraw(fresh){const m=MADE[mk.type],near=m[6].map(([n,x,y])=>[Math.hypot(x-mk.x,y-mk.y),n]).sort((a,b)=>a[0]-b[0])[0];
+  $('mtype').value=mk.type;$('mplay').value=mk.play;$('gy0').textContent=m[2][0];$('gy1').textContent=m[2][1];
+  if(fresh)$('marks').innerHTML=m[6].map(([n,x,y])=>`<span style="left:${clamp(x,14,86)}%;bottom:${clamp(y,5,95)}%">${n}</span>`).join('');
+  $('spot').style.left=mk.x+'%';$('spot').style.bottom=mk.y+'%';
+  $('spot').setAttribute('aria-label',`Ring ${Math.round(mk.x)} of 100, ${m[2][1].toLowerCase()} ${Math.round(mk.y)} of 100, nearest to ${near[1]}. Arrow keys move it.`);
+  if(!mk.named)$('mname').value=plainName(mk);mkMoved()}
+const mkMoved=()=>$('mback').hidden=!mk.start||mkind()===mk.start.kind&&$('mname').value===mk.start.name;
+function mkHear(ns=[K[K.length>>1]]){mk.heard=[mk.x,mk.y,performance.now()];const s=mix({...d,loop:false,tracks:[{...T(),kind:mkind(),mute:false,vol:1,strum:false,hits:ns.map((n,i)=>[i*.45,n])}]});ready(()=>{fade(shot);shot=source(s,0)})}
+$('maker').onclick=()=>{if(rec)return;stop();const t=T(),p=parts(t.kind);mk=p?{...p,from:t.kind,named:true}:{type:'strings',play:'twang',x:58,y:30,named:false};if(p)$('mname').value=called(t);
+  $('mh').textContent=p?'Change this instrument':'Make an instrument';$('mdel').hidden=!mine.some(m=>m.kind===t.kind);mkDraw(true);mk.start={...mk,kind:mkind(),name:$('mname').value};mkMoved();$('mk').showModal()};
+$('mback').onclick=()=>{const o=mk.start;mk={...o,start:o,heard:mk.heard};$('mname').value=o.name;mkDraw(true);mkHear();$('spot').focus()};
+$('mtype').onchange=()=>{mk.type=$('mtype').value;mkDraw(true);mkHear()};$('mplay').onchange=()=>{mk.play=$('mplay').value;mkDraw();mkHear()};
+$('mname').oninput=()=>{mk.named=!!$('mname').value.trim();mkMoved()};
+{const g=$('grid'),to=e=>{const b=g.getBoundingClientRect();mk.x=clamp(Math.round((e.clientX-b.left)/b.width*100),0,100);mk.y=clamp(Math.round((b.bottom-e.clientY)/b.height*100),0,100);mkDraw()};let on=null;
+g.onpointerdown=e=>{if(on!==null||e.button)return;e.preventDefault();on=e.pointerId;g.setPointerCapture(on);$('spot').focus({focusVisible:false});to(e);mkHear()};
+g.onpointermove=e=>{if(e.pointerId!==on)return;to(e);const[x,y,t]=mk.heard;if(Math.hypot(mk.x-x,mk.y-y)>6&&performance.now()-t>170)mkHear()};
+g.onpointerup=e=>{if(e.pointerId!==on)return;on=null;const[x,y]=mk.heard;if(x!==mk.x||y!==mk.y)mkHear()};g.onpointercancel=g.onlostpointercapture=()=>{on=null}}
+$('spot').onkeydown=e=>{const m={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[e.key];if(!m)return;e.preventDefault();mk.x=clamp(mk.x+m[0],0,100);mk.y=clamp(mk.y+m[1],0,100);mkDraw();mkHear()};
+$('spot').onclick=e=>{if(!e.detail)mkHear()};
+$('mhear').onclick=()=>mkHear([K[0],K[K.length>>1],K[K.length-1]]);
+const quiet=()=>{if(shot)fade(shot);shot=null;$('mk').close()};
+$('mno').onclick=quiet;$('mk').addEventListener('cancel',()=>{if(shot)fade(shot);shot=null});
+const keepMine=()=>write('ding.instruments',mine);
+// Saving over a name changes that instrument. Dings already saved keep the sound they were made with.
+function mkSave(){const before=[copy(mine),[...prefs.favs]];const kind=mkind(),name=$('mname').value.trim()||plainName(mk),old=mine.find(m=>m.name.toLowerCase()===name.toLowerCase());
+  if(old&&old.kind!==kind)prefs.favs=[...new Set(prefs.favs.map(k=>k===old.kind?kind:k))];
+  const i=old?mine.indexOf(old):mine.findIndex(m=>m.kind===kind);mine=mine.filter((m,j)=>j===i||m.kind!==kind);const at=old?mine.indexOf(old):i;at<0?mine.push({kind,name}):mine[at]={kind,name};
+  const stored=keepMine();write('ding.prefs',prefs);quiet();mark();const at0=past.length,was=T().kind,h=T().home;if(mk.from&&h.kind===mk.from){h.kind=kind;h.tone=name}T().kind=kind;T().tone=name;for(const t of d.tracks)if(t.kind===kind)t.tone=name;changed(true);
+  if(stored&&old&&old.kind!==kind)return say(`${name} is changed.`,'Put it back',()=>{[mine,prefs.favs]=before;keepMine();write('ding.prefs',prefs);if(past.length===at0&&!locked())$('undo').onclick();else draw();say(`${name} is as it was.`)});
+  say(stored?`${name} is ${old||was===kind?'updated':'in your sounds list'}.`:`This layer now uses ${name}, but this browser wouldn’t keep it in the list.`)}
+$('mok').onclick=mkSave;$('mk').querySelector('form').onsubmit=e=>{e.preventDefault();mkSave()};
+$('mdel').onclick=()=>{const i=mine.findIndex(m=>m.kind===mk.from),gone=mine[i],fav=prefs.favs.slice();if(!gone)return;mine.splice(i,1);prefs.favs=fav.filter(k=>k!==gone.kind);keepMine();write('ding.prefs',prefs);quiet();draw();
+  say(`${gone.name} is off your list. Dings that use it still sound the same.`,'Put it back',()=>{mine.splice(i,0,gone);prefs.favs=fav;keepMine();write('ding.prefs',prefs);draw()})};
 $('import').onclick=()=>{$('paste').value='';$('bad').textContent='';$('dlg').showModal()};
 $('cancel').onclick=()=>$('dlg').close();$('pick').onclick=()=>$('picker').click();
+// Adds dings to the saved ones, skipping any already there. Gives how many were new and the name each ended up with.
+function adopt(dings){let n=0;const names=[];
+  for(const[i,{name,d:x}]of[...dings.entries()].reverse()){const same=shelf.find(s=>s.name===name&&JSON.stringify(s.d)===JSON.stringify(x));if(same){names[i]=name;continue}shelf.unshift({name:names[i]=free(name||'Ding'),d:x});n++}
+  const ok=write('ding.shelf',shelf);shelfDraw();return{n,names,ok}}
+function openList({dings,playlist}){const{names}=adopt(dings);stop();const old=list;list={...playlist,name:playlist.name||'My playlist',items:playlist.items.map(i=>names[i])};$('lname').value=list.name;mode='playlist';listed();
+  const t=list.name+' is open, and its sections are in your saved dings.';old.items.length&&old.items.join()!==list.items.join()?say(t,'Bring back the old playlist',()=>{stop();list=old;list.items=old.items.filter(taken);$('lname').value=list.name;listed()}):say(t)}
+const play0=()=>playList();
 function bring(text){const r=fromText(text);if(r.bad){$('bad').textContent=r.bad==='newer'?WHY.newer:'That isn’t a whole ding. Check that all of the link, text or file is there.';return}
   $('dlg').close();
   if(!r.many){const{name,d:x}=r.dings[0];load(x,name||fresh());return say((name||'The ding')+' is open. Save it to keep it in this browser.')}
-  let n=0;const names=[];for(const[i,{name,d:x}]of[...r.dings.entries()].reverse()){const same=shelf.find(s=>s.name===name&&JSON.stringify(s.d)===JSON.stringify(x));if(same){names[i]=name;continue}shelf.unshift({name:names[i]=free(name||'Ding'),d:x});n++}
-  const ok=write('ding.shelf',shelf);shelfDraw();
-  if(r.playlist){stop();const old=list;list={...r.playlist,name:r.playlist.name||'My playlist',items:r.playlist.items.map(i=>names[i])};$('lname').value=list.name;mode='playlist';listed();
-    const t=list.name+' is open, and its dings are in your saved dings.';return old.items.length?say(t,'Bring back the old playlist',()=>{stop();list=old;list.items=old.items.filter(taken);$('lname').value=list.name;listed()}):say(t)}
+  if(r.playlist)return openList(r);const{n,ok}=adopt(r.dings);
   say((n?`${n} ding${n>1?'s':''} added to your saved dings.`:'You already have all of those.')+(ok?'':' This browser won’t remember them after you close the page.'))}
 $('ok').onclick=()=>bring($('paste').value);
 $('picker').onchange=async()=>{const f=$('picker').files[0];$('picker').value='';if(!f)return;if(f.size>5e6)return $('bad').textContent='That file is too big to be a ding.';try{bring(await f.text())}catch{$('bad').textContent='That file couldn’t be read.'}};
 
-const ro=new ResizeObserver(draw);ro.observe(pad);shelfDraw();listed();
+{const g=was?.guide||read('ding.guide');if(g&&Number.isInteger(g.step)&&STEPS[g.step])guide=g}
+const ro=new ResizeObserver(()=>{if($('scroll').clientHeight!==ro.h){ro.h=$('scroll').clientHeight;seen.keys=''}draw()});ro.observe($('scroll'));shelfDraw();listed();aim();
 if(!was)openLink();addEventListener('hashchange',openLink);
 }
 </script></body></html>
