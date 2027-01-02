@@ -690,7 +690,7 @@ function draw(){homes();
   put($('which'),d.tracks.length>1?'For layer '+tag(cur):'');
   for(const o of ticked)if(!d.tracks.includes(o))ticked.delete(o);$('layundo').disabled=!lpast.length||!!rec||lock;$('layundo').title=lpast.length?'Undo: '+lpast.at(-1).what:'Undo layer changes';if(binned!==lpast.at(-1))$('laysay').textContent='';
   {const n=ticked.size,all=d.tracks.length,space=LAYERS-all;$('allticks').checked=n===all;$('allticks').indeterminate=n>0&&n<all;$('ticksay').textContent=!n?'Select all':n+' selected'+(n>space?space?`. Room to duplicate ${space}`:`. ${LAYERS} layers is the most, so no room to duplicate`:'');$('bin').disabled=!n||lock;$('twin').disabled=!n||n>space;$('takeout').disabled=![...ticked].some(o=>o.hits.length)}
-  if(pl0())arranging=false;if(!arranging)ticked.clear();$('lays').classList.toggle('arranging',arranging);if(seen.arr!==arranging){seen.arr=arranging;$('arrange').innerHTML=arranging?'Done':PEN;$('arrange').setAttribute('aria-pressed',arranging);$('arrange').setAttribute('aria-label',arranging?'Done editing layers':'Edit layers');$('arrange').title=arranging?'Done':'Edit: reorder, duplicate, delete'}
+  if(pl0())arranging=false;if(!arranging)ticked.clear();$('lays').classList.toggle('arranging',arranging);if(seen.arr!==arranging){seen.arr=arranging;$('arrange').innerHTML=arranging?'Done':PEN;$('arrange').setAttribute('aria-pressed',arranging);$('arrange').setAttribute('aria-label',arranging?'Done editing layers':'Edit layers');$('arrange').title=arranging?'Done':'Edit: reorder, duplicate, delete (E)'}
   build('layers',[lock,cur,d.len,arranging,d.tracks.map(o=>ticked.has(o)),d.tracks.map(o=>[o.kind,o.tone,o.hits,o.times,o.every,o.mute,o.name,o.color,o.part])],()=>(slid=null,d.tracks).map((o,i)=>{
     const pickIt=()=>{o=d.tracks[i];ticked.has(o)?ticked.delete(o):ticked.add(o);draw()},a=btn('','l'+i,'',()=>{if(arranging)return pickIt();cur=i;sel=-1;draw();aim()}),low=Math.min(...o.hits.map(h=>h[1])),span=Math.max(11,Math.max(...o.hits.map(h=>h[1]))-low);a.innerHTML=`${esc(names[i])} <small>${esc(called(o))}, ${o.hits.length||'no'} strike${o.hits.length===1?'':'s'}${o.times>1?' ×'+o.times:''}</small>`;a.setAttribute('aria-pressed',arranging?ticked.has(o):i===cur);a.setAttribute('aria-keyshortcuts','F2 Alt+ArrowUp Alt+ArrowDown');
     const s=document.createElement('span');s.className='strip';s.innerHTML=spread(o).map(([t,n])=>`<i style="left:${t/d.len*98}%;top:${(1-(n-low)/span)*11}px"></i>`).join('');a.append(s);
@@ -1000,7 +1000,7 @@ function told(text){binned=lpast.at(-1);const e=$('laysay');put(e,text);e.append
 const full0=n=>{$('laysay').textContent=`There’s no room for ${n>1?n+' more':'another'}: a ding can hold ${LAYERS} layers.`};
 $('arrange').onclick=()=>{arranging=!arranging;draw()};
 addEventListener('keydown',e=>{if(mode!=='compose'||rec||document.querySelector('dialog[open]'))return;
-  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='e'){e.preventDefault();$('arrange').onclick();$('lays').scrollIntoView({block:'nearest'});$('arrange').focus()}
+  if(e.key.toLowerCase()==='e'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&!e.target.matches?.('input:not([type=checkbox],[type=range]),textarea,select')){e.preventDefault();$('arrange').onclick();$('lays').scrollIntoView({block:'nearest'});$('arrange').focus()}
   else if(e.key==='Escape'&&arranging&&!e.target.matches?.('input[type=text]')&&!picks.size&&!selecting){arranging=false;draw()}});
 // Each copy goes right under its original, with its own name and colour.
 function twin(list){list=d.tracks.filter(t=>list.includes(t));if(rec||!list.length)return;if(d.tracks.length+list.length>LAYERS)return full0(list.length);seal();const made=[];
@@ -1106,12 +1106,12 @@ function hintDraw(){const alt=/Mac/.test(navigator.platform)?'Option':'Alt';
   const key=/Mac/.test(navigator.platform)?'Cmd':'Ctrl';
   const moves=hand==='touch'?{Layers:[['Tap','Choose it'],['Double tap its name','Rename it'],['Hold, then drag','Change the order'],['Swipe left','Delete it'],['Swipe right','Duplicate it'],['Tap its dot','Change its colour'],['Tap its ear','Mute it'],['Tap the pencil','Pick several at once']],
     Strikes:[['Tap the keys','Add one'],['Drag a strike','Move it'],['Press Select, then draw a box','Pick several to move, copy or remove'],['Slide on the note names','See higher or lower keys']]}
-    :{Layers:[['Click','Choose it'],['Double-click its name, or F2','Rename it'],[`Drag, or ${alt} ↑ ↓`,'Change the order'],['Delete','Delete it'],[key+' D','Duplicate it'],['Click its dot','Change its colour'],['Click its ear','Mute it'],[key+' E','Pick several at once']],
+    :{Layers:[['Click','Choose it'],['Double-click its name, or F2','Rename it'],[`Drag, or ${alt} ↑ ↓`,'Change the order'],['Delete','Delete it'],[key+' D','Duplicate it'],['Click its dot','Change its colour'],['Click its ear','Mute it'],['E, and Esc to finish','Pick several at once']],
     Strikes:[['Click the keys','Add one'],['Drag a strike, or arrow keys','Move it'],['Shift and drag','Pick several'],['Delete','Remove what’s picked'],[`${key} C, ${key} V`,'Copy and paste'],['Number keys','Play notes while recording']]};
   $('movesum').textContent=hand==='touch'?'Touch controls':'Mouse and keyboard controls';
   $('moves').innerHTML=Object.entries(moves).map(([h,l])=>`<section><h3>${h}</h3><dl>${l.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>`).join('');
   $('hint').hidden=!!prefs.hints?.[hand];
-  $('hintsay').textContent=(hand==='touch'?'Double tap a layer to rename it. Hold and drag to move it. Swipe left to delete, or right to duplicate.':'Double-click a layer to rename it, or drag it to move it.')+' The rest is in the controls guide at the bottom of the page.'}
+  $('hintsay').textContent=(hand==='touch'?'Double tap a layer to rename it. Hold and drag to move it. Swipe left to delete, or right to duplicate.':'Double-click a layer to rename it, or drag it to move it. Press E to pick several.')+' The rest is in the controls guide at the bottom of the page.'}
 const handed=h=>{if(h===hand)return;hand=h;hintDraw()};
 addEventListener('pointerdown',e=>handed(e.pointerType==='touch'?'touch':'mouse'),true);addEventListener('keydown',e=>{if(!e.target.matches?.('input,textarea,select'))handed('mouse')},true);
 $('hintno').onclick=()=>{prefs.hints={...prefs.hints,[hand]:true};write('ding.prefs',prefs);hintDraw()};
