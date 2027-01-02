@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 
 // The first script in the page is pure, so it can run here as it is.
 const page=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs,trueKeys,stepAll,inScale,transpose,ownKeys,keyed,nearest,nextLine,lineUp,START,COLORS}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs,trueKeys,stepAll,inScale,transpose,ownKeys,keyed,nearest,nextLine,lineUp,START,COLORS}')();
+const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs,trueKeys,stepAll,inScale,transpose,ownKeys,keyed,nearest,nextLine,lineUp,START,COLORS,tie,untie,prune,tied}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs,trueKeys,stepAll,inScale,transpose,ownKeys,keyed,nearest,nextLine,lineUp,START,COLORS,tie,untie,prune,tied}')();
 
 const BELL={hits:[[0,5],[.15,5],[.55,5],[.7,5]],pitch:0,soft:.5,ring:.5,clang:.5};
 const SPOON={hits:[[0,8],[.3,11],[.6,11],[1.2,11],[1.5,9]],pitch:-2,soft:.610450006673149,ring:.4759812336395395,clang:.1};
@@ -29,7 +29,7 @@ test('a link cut short anywhere is refused',()=>{for(const link of[toLink('Ding'
 
 test('damaged and newer links are refused, other addresses are ignored',()=>{const link=toLink('Ding',clean(BELL));
   for(const[a,b]of[['hits=0-5','hits=x-5'],['pitch=0','pitch='],['soft=0.5','soft=loud'],['v=1','v=0']])assert.equal(fromLink(link.replace(a,b)).bad,'broken',b);
-  assert.equal(fromLink(link.replace('v=1','v=6')).bad,'newer');
+  assert.equal(fromLink(link.replace('v=1','v=7')).bad,'newer');
   assert.equal(fromLink(''),null);assert.equal(fromLink('#shelf'),null)});
 
 test('every kind of sound plays cleanly at every slider extreme, and survives a link',()=>{
@@ -57,7 +57,7 @@ test('files and copied text come back the same, and old recipes still open',()=>
   assert.deepEqual(fromText(toText(list,true)),{dings:list,many:true});assert.deepEqual(fromText(toText(list.slice(0,1))).dings[0],list[0]);
   assert.deepEqual(fromText('Listen: https://x.test/'+toLink('Band',BAND)+' nice?').dings[0],fromLink(toLink('Band',BAND)));
   for(const t of['','hello','null','[]','{}','{"tracks":[]}','{"dings":[{"name":"x"}]}'])assert.equal(fromText(t).bad,'broken',t);
-  assert.equal(fromText('{"v":6,"tracks":[]}').bad,'newer')});
+  assert.equal(fromText('{"v":7,"tracks":[]}').bad,'newer')});
 
 test('a loop is exactly its length, joins without a click, and leaves out muted layers and the metronome',()=>{
   const x=mix(BAND),other=clean(BAND);other.tracks[1].hits=[[1,1]];
@@ -214,4 +214,13 @@ test('examples and new layers share their colours, and old dings keep theirs',()
   assert.deepEqual([...START].sort((a,b)=>a-b),Array.from({length:24},(_,i)=>i));assert.deepEqual(START.slice(0,4).map(i=>COLORS[i]),['#ffbfe0','#ffc28a','#ffa39e','#a6d4ff']);
   const want={melody:15,bass:16,chords:13,rhythm:10};for(const l of [...SONGS.map(s=>s[2]),...WHOLE.flatMap(w=>w[2].map(x=>x[1]))])for(const t of fromLink(l).d.tracks)if(want[t.part]!=null)assert.equal(t.color,want[t.part]);
   assert.deepEqual(clean({tracks:[{...BELL,hits:[]},{...BELL,hits:[]}]}).tracks.map(t=>t.color),[0,1]);
+});
+
+test('groups of notes last through links, files and a change of scale, and never change the sound',()=>{
+  const p=clean({len:2,bpm:120,beats:4,scale:'major',root:0,tracks:[{...BELL,hits:[[0,60],[.5,64],[1,65],[1.5,67]]}]}),t=p.tracks[0],before=mix(p);
+  tie(t.hits,[t.hits[0],t.hits[1]]);tie(t.hits,[t.hits[2],t.hits[3]]);assert.deepEqual(t.hits.map(h=>h[3]),[1,1,2,2]);assert.deepEqual(mix(p),before);
+  const link=toLink('x',p);assert.match(link,/hits=0-60_1\.500-64_1\.1000-65_2.*&v=6$/);assert.deepEqual(fromLink(link).d,p);assert.deepEqual(fromText(toText([{name:'x',d:p}])).dings[0].d,p);assert.deepEqual(clean(JSON.parse(JSON.stringify(p))),p);
+  const was={scale:p.scale,root:p.root};p.scale='pent';refit(p,was);assert.equal(t.hits[2][2],'major0');assert.equal(t.hits[2][3],2);assert.deepEqual(fromLink(toLink('x',p)).d,p);p.scale='major';refit(p,{scale:'pent',root:0});assert.equal(t.hits[2][2],'');assert.equal(t.hits[2][3],2);
+  tie(t.hits,[t.hits[1],t.hits[2]]);assert.deepEqual(t.hits,[[0,60],[.5,64,'',1],[1,65,'',1],[1.5,67]]);assert.equal(tied(t.hits,t.hits[1]).length,2);
+  for(const h of t.hits)if(h[3])untie(h);assert.match(toLink('x',p),/&v=3$/);assert.deepEqual(mix(p),before);
 });

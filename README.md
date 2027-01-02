@@ -23,6 +23,8 @@ Every layer follows the ding's scale unless it is given its own in **Keys**. The
 
 The grid is as tall as its keys, and Play, Record, Loop and Undo stay at the bottom of the screen. On a touch screen a swipe over the grid scrolls the page. A tap adds a strike, and a strike moves when it is dragged sideways, or held for a moment first.
 
+The arrow under the grid starts a selection, and × ends it. **Group** ties the selected strikes together until **Ungroup**, and a line joins them on the grid. Touching one takes the whole group, and tapping it again takes just that one. Groups of strikes are saved with the ding, and have nothing to do with groups of layers.
+
 **Snap** puts strikes on the beat, the half beat or the quarter beat as they are placed, moved and recorded. It needs beats and bars, and is off until it is picked. Strikes already there stay where they are until **Line up** is pressed.
 
 The keys are locked while a ding plays. **Unlock**, beside Play, lets strikes be added, moved and removed as it plays, and every visit starts locked. While an instrument is being made, its layer plays it. It isn't part of the ding, its files or its links until it is saved.
@@ -61,7 +63,7 @@ Everything else goes out as version 3, or as version 4 if the ding plays more th
 | `scale`, `root` | One of `SCALES` in `index.html`, and its starting note from 0 (C) to 11 (B) |
 | `kind` | The sound, one of `KINDS` in `index.html`, or a made instrument such as `my-drum-strum-50-32`: type, way of playing, across and up, each 0 to 100. Version 1 is always marimba. |
 | `tone` | The name of a saved sound or made instrument, which can be empty. Only there, on every layer, when a layer uses one. |
-| `hits` | One `time-note` pair per strike, joined by dots. Time is in milliseconds. Notes are numbered by semitone, and 60 is middle C. Up to 128 strikes. A third part marks a strike muted by a change of scale or range. |
+| `hits` | One `time-note` pair per strike, joined by dots. Time is in milliseconds. Notes are numbered by semitone, and 60 is middle C. Up to 128 strikes. A third part marks a strike muted by a change of scale or range. A strike in a group ends with `_` and the group's number, and the link is then version 6. |
 | `pitch` | Semitones added to every note, -12 to 12 |
 | `soft`, `ring`, `clang`, `vol` | 0 to 1 |
 | `mute` | 1 if the layer is muted |
