@@ -256,34 +256,34 @@ function knock(freq,d,rate){
   const out=strike(KNOCK,5)(freq,d,rate),h=hiss(),dull=.08+.6*(1-d.soft)**2,len=Math.min(out.length,Math.round(rate*.04));let lp=0;
   for(let k=0;k<len;k++){lp+=dull*(h()-lp);out[k]+=1.6*lp*Math.exp(-k/rate*140)*Math.min(1,k/(rate*.0008))*(1-k/len)}
   return out}
-// A guitar string, worked out and not recorded: every overtone is its own little swing, and fades in its own time, as on a real string.
-// Each swings two ways at once, a hair apart, which gives the shimmer. Overtones sit slightly sharp because a real string is stiff.
-// A few resonances stand for the wooden body, close together higher up so that no part of the top is missing.
+// A guitar string, worked out and not recorded: one plucked shape goes round and round a loop as long as the note's wave, losing a little top each time.
+// A second string a hair out of tune stands for the string swinging two ways at once, and a few resonances stand for the wooden body.
 // Softness is how round the pluck is, and clang moves it towards the bridge. Take is which of three slightly different plucks this is.
 const GUITARS={
- nylon:{last:2.6,slow:.9,fade:.55,pick:.3,tilt:1.05,wound:.35,stiff:.00004,uneven:.45,beat:.0006,noise:.05,ease:.0006,floor:130,top:7000,direct:.5,
-  body:[[101,8,.35],[188,9,.9],[221,11,-.55],[276,10,.6],[334,12,-.45],[402,12,.5],[487,13,-.35],[568,13,.4],[702,14,-.3],[845,14,.35],[1040,15,-.28]]},
- steel:{last:4.2,slow:.55,fade:.3,pick:.2,tilt:.95,wound:.3,stiff:.00009,uneven:.45,beat:.0008,noise:.05,ease:.0004,floor:130,top:10000,direct:.55,
-  body:[[108,8,.3],[201,9,.8],[238,11,-.5],[292,10,.6],[361,12,-.45],[428,12,.5],[516,13,-.35],[610,13,.4],[758,14,-.32],[930,14,.35],[1180,15,-.3]]}};
-for(const g of Object.values(GUITARS))for(let f=1290,a=.3;f<7500;f*=1.13+.05*Math.sin(f),a=-a)g.body.push([f,16,a*(.8+.3*Math.sin(f*3))]);
+ nylon:{last:2.4,dull:.42,grit:.015,pick:.3,tilt:1.0,wound:.5,bloom:.4,noise:.05,tone:.05,snap:220,ease:.0010,floor:150,top:3600,beat:.0005,direct:.4,
+  body:[[101,8,.35],[188,9,.9],[221,11,-.55],[276,10,.6],[334,12,-.5],[402,12,.65],[487,13,-.4],[568,13,.5],[702,14,-.35],[845,14,.4],[1040,15,-.28],[1310,15,.26],[1720,14,-.18]]},
+ steel:{last:3.8,dull:.27,grit:.02,pick:.22,tilt:.85,wound:.5,bloom:.4,noise:.06,tone:.12,snap:260,ease:.0006,floor:150,top:5500,beat:.0007,direct:.5,
+  body:[[108,8,.3],[201,9,.8],[238,11,-.5],[292,10,.6],[361,12,-.5],[428,12,.6],[516,13,-.4],[610,13,.5],[758,14,-.38],[930,14,.42],[1180,15,-.3],[1490,15,.32],[2050,14,-.25]]}};
 function guitar(g){return(freq,d,rate,take=0)=>{
   const h=hiss(Math.round(freq*7)+take*977+1),jit=()=>h()*.5,last=Math.min(8,g.last*longer(d)*Math.pow(220/freq,.45)),n=Math.ceil(Math.min(last*1.05,9)*rate),out=new Float32Array(n);
-  const where=Math.max(.06,g.pick*(1.25-d.clang*.9)+jit()*.03),low=Math.max(0,Math.log2(260/freq)),tilt=g.tilt+(d.soft-.5)*1.3+jit()*.08+low*g.wound;   // thick, wound strings have less top
-  const odd=hiss(Math.round(freq*7)+1);                         // how unevenly the overtones fade belongs to the string, so every take shares it
-  for(let k=1;k<=70;k++){
-    const wild=Math.exp(odd()*g.uneven*Math.min(1,(k-1)/3)),wild2=Math.exp(odd()*g.uneven),f=freq*k*Math.sqrt((1+g.stiff*k*k)/(1+g.stiff));if(f>Math.min(12000,rate*.42))break;
-    const a=Math.sin(Math.PI*k*where)/Math.pow(k,tilt)*(1+jit()*.12),kHz=(f-freq)/1000,drop=(1/last+g.fade*(.5+d.soft)*kHz*.7+g.slow*.12*kHz*kHz)*wild/longer(d)**.5;
-    for(const[part,bend,quick]of[[.64,1-g.beat*wild2,1.9],[.36,1+g.beat*wild2*1.2,1]]){
-      const w=TAU*f*bend/rate,r=Math.pow(.001,drop*quick/rate),m=Math.min(n,Math.ceil(rate*1.5/(drop*quick))),c=2*r*Math.cos(w),rr=r*r;let y1=0,y0=a*part*Math.sin(w);
-      for(let i=1;i<m;i++){out[i]+=y0;const y=c*y0-rr*y1;y1=y0;y0=y}}}
-  // the fingertip or pick leaving the string: a breath of air at the top, with no thump under it
-  let lp=0,lp2=0;const touch=Math.round(rate*.014);for(let k=0;k<touch&&k<n;k++){const x=h();lp+=.62*(x-lp);lp2+=.25*(lp-lp2);out[k]+=g.noise*(1.4-d.soft)*(lp-lp2)*Math.exp(-k/rate*330)}
+  const where=Math.max(.06,g.pick*(1.25-d.clang*.9)+jit()*.03),low=Math.max(0,Math.log2(260/freq)),tilt=g.tilt+(d.soft-.5)*1.3+jit()*.08+low*g.wound;   // thick, wound strings have far less top
+  for(const[part,bend,stay]of[[.7,1-g.beat,1-g.bloom*.9],[.3,1+g.beat*1.3,1]]){
+    const f=freq*bend,b=Math.min(.85,g.dull*Math.pow(220/f,.5)*(.7+d.soft*.6)*(1+low*g.wound*.25)),period=rate/f;
+    // the loop is a whole delay, then a one-sample mellowing filter, then an all-pass for the bit in between, so it is in tune
+    const w=TAU*f/rate,mellow=Math.atan2(b*Math.sin(w),1-b*Math.cos(w))/w,N=Math.floor(period-mellow-.3),bit=period-mellow-N,c=(1-bit)/(1+bit),loss=Math.pow(.001,1/(f*last*stay))*Math.hypot(1-b*Math.cos(w),b*Math.sin(w))/(1-b);
+    const line=new Float32Array(N),top=Math.min(60,Math.floor(rate*.42/f));
+    for(let k=1;k<=top;k++){const a=Math.sin(Math.PI*k*where)/Math.pow(k,tilt),q=TAU*k/period;for(let i=0;i<N;i++)line[i]+=a*Math.sin(q*i)}
+    for(let i=0;i<N;i++)line[i]+=h()*g.grit*(1-d.soft*.6);
+    let x1=0,y1=0,u1=0,i=0;
+    for(let k=0;k<n;k++){const v=line[i];out[k]+=part*v;x1=(1-b)*v+b*x1;const u=Math.min(loss,.99999)*x1;const y=c*u+u1-c*y1;u1=u;y1=y;line[i]=y;if(++i===N)i=0}}
+  // fingertip or pick touching the string
+  let lp=0;const touch=Math.round(rate*.012);for(let k=0;k<touch&&k<n;k++){lp+=g.tone*(h()-lp);out[k]+=g.noise*(1.5-d.soft)*3*lp*Math.exp(-k/rate*g.snap)}
   const wood=new Float32Array(n);
   for(const[f,Q,a]of g.body){const w=TAU*f/rate,al=Math.sin(w)/(2*Q),a0=1+al,b0=al/a0,a1=-2*Math.cos(w)/a0,a2=(1-al)/a0;let x1=0,x2=0,y1=0,y2=0;
     for(let k=0;k<n;k++){const x=out[k],y=b0*(x-x2)-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;wood[k]+=a*y}}
-  let hp=0,px=0,s1=0;const air=1-Math.exp(-TAU*g.top/rate),keep=Math.exp(-TAU*g.floor/rate);
-  for(let k=0;k<n;k++){const x=g.direct*out[k]+wood[k];hp=keep*(hp+x-px);px=x;s1+=air*(hp-s1);out[k]=s1}
-  return ends(out,g.ease*Math.pow(4,d.soft)*rate,rate)}}
+  let hp=0,px=0,s1=0,s2=0;const air=1-Math.exp(-TAU*g.top/rate);const keep=Math.exp(-TAU*g.floor/rate);
+  for(let k=0;k<n;k++){const x=g.direct*out[k]+wood[k];hp=keep*(hp+x-px);px=x;s1+=air*(hp-s1);s2+=air*(s1-s2);out[k]=s2}
+  return ends(out,g.ease*Math.pow(6,d.soft)*rate,rate)}}
 // The names on the left go into links, so they can't change. Dings from before there was a choice are marimba.
 const KINDS={bell:['Bell',strike(BELL)],nylon:['Nylon guitar',guitar(GUITARS.nylon)],steel:['Steel guitar',guitar(GUITARS.steel)],glass:['Glass',strike(GLASS,8)],pluck:['Pluck',pluck],beep:['Beep',beep],bubble:['Bubble',bubble],whistle:['Whistle',whistle],knock:['Knock',knock],marimba:['Marimba',strike(MARIMBA)]};
 // Instruments people make. What it is made of gives the overtones, how it is played gives what sets them off, and a spot on a grid does the rest:
