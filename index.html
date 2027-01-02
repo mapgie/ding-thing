@@ -320,23 +320,25 @@ const barsOf=p=>Math.round(p.len/bar(p)),fit=(p,bars)=>{p.len=clamp(Math.max(bar
 
 const hot=window.claude?.hot,was=hot?.data;
 const now=was?.d?was:read('ding.now');
-let d=clean(was?.d)||clean(now)||copy(PRE['Kitchen bell']);
+// A first visit opens on a song to play with. After that, the page opens on whatever was there last.
+const FIRST=SONGS[0];let d=clean(was?.d)||clean(now)||clean(fromLink(FIRST[2]).d);const firstVisit=!was?.d&&!clean(now);
 let open=typeof now?.open==='string'?now.open:null;             // the saved ding being edited, which Save writes over
 let shelf=was?.shelf||read('ding.shelf');shelf=(Array.isArray(shelf)?shelf:[]).map(s=>({name:String(s?.name||'Ding').slice(0,30),d:clean(s?.d)})).filter(s=>s.d);
 shelf.forEach((s,i)=>{const n=s.name;for(let k=2;shelf.slice(0,i).some(o=>o.name===s.name);k++)s.name=n.slice(0,26)+' '+k});   // a playlist finds its dings by name, so names can't repeat
 let list=was?.list||read('ding.list');list={name:String(list?.name||'My playlist').slice(0,30),loop:!!list?.loop,items:(Array.isArray(list?.items)?list.items:[]).filter(n=>shelf.some(s=>s.name===n)).slice(0,QUEUE)};
 let prefs={favs:[],click:true,...read('ding.prefs')};prefs.favs=(Array.isArray(prefs.favs)?prefs.favs:[]).filter(k=>Object.hasOwn(KINDS,k));
 const simple=p=>p.tracks.length===1&&!p.loop&&!p.bpm&&p.len===SPAN;
-let mode=prefs.mode==='playlist'?'playlist':prefs.mode==='compose'||!simple(d)?'compose':'ding',queue=null,cur=0,past=[],sel=-1,linked=false,ctx,rec=null,main=null,shot=null,turn=0,raf=0,soon=0;
+let mode=['ding','compose','playlist'].includes(prefs.mode)?prefs.mode:simple(d)?'ding':'compose',queue=null,cur=0,past=[],sel=-1,linked=false,ctx,rec=null,main=null,shot=null,turn=0,raf=0,soon=0;
 const T=()=>d.tracks[cur];
 // While something is playing, strikes can't be changed by a stray touch. The short replay after an edit doesn't lock, so editing keeps its flow.
 const locked=()=>!rec&&!!(queue||main?.held);
 const taken=n=>shelf.some(s=>s.name===n),fresh=()=>pick(NAMES.filter(n=>!taken(n)).concat(shelf.length>=NAMES.length?['New ding']:[]))||'New ding';
 const free=n=>{if(!taken(n))return n;for(let i=2;;i++){const m=n.slice(0,26)+' '+i;if(!taken(m))return m}};
 $('lname').value=list.name;
-$('name').value=typeof now?.name==='string'?now.name.slice(0,30):fresh();
+$('name').value=typeof now?.name==='string'?now.name.slice(0,30):firstVisit?FIRST[0]:fresh();
 hot?.snapshot?.(()=>({d,shelf,list,name:$('name').value,open}));
-const keepNow=()=>write('ding.now',{...d,name:$('name').value,open});
+const keepMode=()=>{if(prefs.mode!==mode){prefs.mode=mode;write('ding.prefs',prefs)}};
+const keepNow=()=>keepMode()||write('ding.now',{...d,name:$('name').value,open});
 const say=(t,label,act)=>{$('say').textContent=t;if(label){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{say('');act()};$('say').append(b)}};
 const note=n=>NOTES[n][0]+(NOTES[n][1]<72?4:NOTES[n][1]<84?5:6);
 
@@ -500,7 +502,7 @@ const WHY={newer:'That was made by a newer version of this page. Reload the page
 function openLink(){const l=fromLink(location.hash);if(!l)return;if(rec)finish();
   const next=l.d&&clean(l.d);linked=true;
   if(!next){unlink();$('from').textContent=WHY[l.bad]||WHY.broken;return}
-  stop();drag=null;const had=past.length||read('ding.now');if(had)mark(true);d=next;cur=0;sel=-1;open=null;$('name').value=l.name;mode=!simple(d)?'compose':mode==='playlist'?'ding':mode;draw();
+  stop();drag=null;const had=past.length||read('ding.now');if(had)mark(true);d=next;cur=0;sel=-1;open=null;$('name').value=l.name;mode=!simple(d)||prefs.mode==='compose'?'compose':'ding';draw();
   $('from').textContent=(l.name?'“'+l.name+'”':'A ding')+' has arrived by link. Press '+(mode==='ding'?'Ding!':'Play')+' to hear it, then change anything you like.'+(had?' Undo brings back the ding that was here before.':'')}
 
 let drag=null;
@@ -538,8 +540,8 @@ $('play').onclick=()=>main||queue?(say(''),stop()):mode==='playlist'?playList():
 $('loop').onclick=()=>{if(mode==='playlist'){list.loop=!list.loop;return listed()}mark();d.loop=!d.loop;const on=!!main;changed(true);if(d.loop||on)d.loop?play():stop()};
 $('clear').onclick=()=>{mark();T().hits=[];sel=-1;if(!main?.loop)stop();changed()};
 $('undo').onclick=()=>{if(!past.length)return;const{name,open:o,cur:c,...was}=past.pop();d=was;cur=c;if(name!=null){$('name').value=name;open=o}sel=-1;mode=!simple(d)?'compose':mode==='playlist'?'ding':mode;changed(true);heard();say('')};
-// Back to how the page first opens. Saved dings stay as they are, and Undo brings back the ding and its name.
-$('reset').onclick=()=>{load(PRE['Kitchen bell'],fresh());say('Back to the start. Your saved dings are untouched, and Undo brings this one back.')};
+// A blank ding. Saved dings stay as they are, and Undo brings back the ding and its name.
+$('reset').onclick=()=>{load(one('bell',[],0,.5,.5,.5),fresh());say('Here’s a blank one. Your saved dings are untouched, and Undo brings the last one back.')};
 $('modes').onclick=e=>{const m=e.target.closest('button')?.dataset.mode;if(!m||m===mode)return;if(queue||m==='playlist')stop();mode=prefs.mode=m;write('ding.prefs',prefs);draw();
   say(m==='ding'&&!simple(d)?`You’re placing strikes on layer ${cur+1}. Its other layers and timing are kept, and are under Compose.`:'')};
 $('kind').onchange=()=>{mark();T().kind=$('kind').value;changed(true);T().hits.length&&!T().mute?heard():preview(5)};
