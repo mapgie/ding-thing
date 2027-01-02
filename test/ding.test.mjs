@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 
 // The first script in the page is pure, so it can run here as it is.
 const page=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS}')();
+const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,chain}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,chain}')();
 
 const BELL={hits:[[0,5],[.15,5],[.55,5],[.7,5]],pitch:0,soft:.5,ring:.5,clang:.5};
 const SPOON={hits:[[0,8],[.3,11],[.6,11],[1.2,11],[1.5,9]],pitch:-2,soft:.610450006673149,ring:.4759812336395395,clang:.1};
@@ -70,3 +70,12 @@ test('the sample songs open whole, loop, and stay within the limits',()=>{
   assert.equal(SONGS.length,4);
   for(const[name,,link]of SONGS){const{d}=fromLink(link);assert.ok(d.loop&&d.tracks.length>3,name);assert.ok(name.length<=30,name);
     assert.deepEqual(clean(d).tracks,d.tracks,name);assert.ok(d.len<=16,name);assert.ok(Math.abs(clean(d).len-d.len)<.001,name)}});
+
+test('a playlist starts each ding exactly where the last one ends, and its file comes back the same',async()=>{
+  const a=clean({...BELL,hits:[[0,5]],ring:0}),b=clean({...BELL,kind:'beep',hits:[[0,2]],len:.5}),x=await chain([a,b,a,a]),y=mix(a);
+  assert.ok(x.length>=Math.round((1.6*3+.5)*RATE));
+  const from=Math.round(2.1*RATE),k=x[from+500]/y[500];for(const i of[40,500,3000])assert.ok(Math.abs(x[from+i]-y[i]*k)<1e-5);
+  assert.ok(x.slice(Math.round(1.5*RATE),Math.round(1.6*RATE)).every(v=>v===0));assert.notEqual(x[Math.round(1.6*RATE)+300],0);
+  const dings=[{name:'A',d:a},{name:'B',d:b}],playlist={name:'Mine',loop:true,items:[0,1,0,0]};
+  assert.deepEqual(fromText(toText(dings,true,playlist)),{dings,many:true,playlist});
+  assert.equal(fromText(toText(dings,true,{...playlist,items:[0,7]})).bad,'broken')});

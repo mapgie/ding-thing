@@ -6,8 +6,9 @@ It is one page, `index.html`, with no build step. Dings you save stay in your br
 
 - **Ding** mode is for a quick sound: place strikes on the keys, pick a sound, shape it.
 - **Compose** mode adds recording at the speed you tap, up to 6 layers, loops, BPM and bars, and a metronome. Taps are never moved to fit the beat. The metronome only sounds while recording.
+- **Playlist** mode plays saved dings one after another, up to 40, each starting exactly where the one before ends. It exports as one sound file, or as a file that Import can read back. Playlists have no share link, because it would be too long.
 
-Both modes work on the same ding.
+Ding and Compose work on the same ding.
 
 ## Share links
 
@@ -36,7 +37,7 @@ Everything else goes out as version 2. The parts from `kind` to `mute` repeat, i
 | `mute` | 1 if the layer is muted |
 | `v` | The format version, always last. A link without it was cut short. |
 
-Links people have already sent must keep working. If the format or the sound changes, raise `LINK` in `index.html` and keep reading the older versions. Ding files and copied text are JSON with the same parts and the same version number.
+Links people have already sent must keep working. If the format or the sound changes, raise `LINK` in `index.html` and keep reading the older versions. Ding files and copied text are JSON with the same parts and the same version number. A playlist file lists its dings once each, and `playlist.items` gives the order as places in that list.
 
 ## Tests
 
