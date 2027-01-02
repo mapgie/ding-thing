@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 
 // The first script in the page is pure, so it can run here as it is.
 const page=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs}')();
+const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs,trueKeys,stepAll,inScale}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs,trueKeys,stepAll,inScale}')();
 
 const BELL={hits:[[0,5],[.15,5],[.55,5],[.7,5]],pitch:0,soft:.5,ring:.5,clang:.5};
 const SPOON={hits:[[0,8],[.3,11],[.6,11],[1.2,11],[1.5,9]],pitch:-2,soft:.610450006673149,ring:.4759812336395395,clang:.1};
@@ -29,7 +29,7 @@ test('a link cut short anywhere is refused',()=>{for(const link of[toLink('Ding'
 
 test('damaged and newer links are refused, other addresses are ignored',()=>{const link=toLink('Ding',clean(BELL));
   for(const[a,b]of[['hits=0-5','hits=x-5'],['pitch=0','pitch='],['soft=0.5','soft=loud'],['v=1','v=0']])assert.equal(fromLink(link.replace(a,b)).bad,'broken',b);
-  assert.equal(fromLink(link.replace('v=1','v=5')).bad,'newer');
+  assert.equal(fromLink(link.replace('v=1','v=6')).bad,'newer');
   assert.equal(fromLink(''),null);assert.equal(fromLink('#shelf'),null)});
 
 test('every kind of sound plays cleanly at every slider extreme, and survives a link',()=>{
@@ -57,7 +57,7 @@ test('files and copied text come back the same, and old recipes still open',()=>
   assert.deepEqual(fromText(toText(list,true)),{dings:list,many:true});assert.deepEqual(fromText(toText(list.slice(0,1))).dings[0],list[0]);
   assert.deepEqual(fromText('Listen: https://x.test/'+toLink('Band',BAND)+' nice?').dings[0],fromLink(toLink('Band',BAND)));
   for(const t of['','hello','null','[]','{}','{"tracks":[]}','{"dings":[{"name":"x"}]}'])assert.equal(fromText(t).bad,'broken',t);
-  assert.equal(fromText('{"v":5,"tracks":[]}').bad,'newer')});
+  assert.equal(fromText('{"v":6,"tracks":[]}').bad,'newer')});
 
 test('a loop is exactly its length, joins without a click, and leaves out muted layers and the metronome',()=>{
   const x=mix(BAND),other=clean(BAND);other.tracks[1].hits=[[1,1]];
@@ -165,3 +165,31 @@ test('loop counts and repeats travel in links and files, and pieces without them
   const fast=clean({...p,bpm:140,len:60/140*16,tracks:[{...p.tracks[0],every:60/140*4}]});assert.deepEqual(fromLink(toLink('x',fast)).d.tracks[0].every,fast.tracks[0].every);
   const many=fromText(toText([{name:'A',d:BAND}],true,{name:'L',loop:false,times:5,items:[0]}));assert.equal(many.playlist.times,5);
   assert.deepEqual([runs(p),runs(BAND),runs(clean(BELL))],[3,1,1])});
+
+test('a ding holds 12 layers, and one with more than 6 says it is too new for older pages',()=>{
+  const kinds=Object.keys(KINDS),big=n=>clean({len:4,loop:true,bpm:120,beats:4,tracks:Array.from({length:n},(_,i)=>({...BELL,kind:kinds[i%kinds.length],name:'L'+i,color:i}))});
+  const p=big(12),link=toLink('Big',p);assert.equal(p.tracks.length,12);assert.equal(big(13).tracks.length,12);assert.equal(new Set(p.tracks.map(t=>t.color)).size,12);
+  assert.match(link,/&v=5$/);assert.deepEqual(fromLink(link).d,p);assert.match(toText([{name:'Big',d:p}]),/^\{"v":5/);assert.deepEqual(fromText(toText([{name:'Big',d:p}])).dings[0].d,p);
+  assert.match(toLink('Six',big(6)),/&v=3$/);assert.match(toLink('Seven',big(7)),/&v=5$/);
+  const x=mix(p);assert.ok(x.every(v=>Math.abs(v)<=.8501));mix(big(7));assert.deepEqual(mix(p),x);
+  const q=big(12);q.tracks[3].hits[0][1]+=2;assert.notDeepEqual(mix(q),x);assert.deepEqual(mix(p),x)});
+
+test('groups travel in links and files, stay together, and dings without them go out as before',()=>{
+  const four=(...g)=>clean({...BAND,tracks:g.map((group,i)=>({...BELL,kind:'knock',name:'L'+i,group}))}),names=p=>p.tracks.map(t=>t.name).join();
+  const p=four('','Low & slow','Low & slow',''),link=toLink('G',p);assert.match(link,/&v=5$/);assert.deepEqual(p.tracks.map(t=>t.group),[undefined,'Low & slow','Low & slow',undefined]);
+  assert.deepEqual(fromLink(link).d,p);assert.deepEqual(fromText(toText([{name:'G',d:p}])).dings[0].d,p);
+  assert.equal(names(four('A','','A','B')),'L0,L2,L1,L3');assert.equal(names(four('','','','')),'L0,L1,L2,L3');
+  assert.ok(!('group' in BAND.tracks[0]));assert.doesNotMatch(toLink('Band',BAND),/group/);assert.deepEqual(mix(p),mix(four('','','','')));
+  assert.equal(fromLink(link.replace('&group=','&grope=')).bad,'broken')});
+
+test('a layer pitched off its keys can show its real notes and sound the same',()=>{
+  const p=clean({len:2,bpm:120,beats:4,scale:'major',root:0,tracks:[{...BELL,pitch:5,hits:[[0,60],[.5,64],[1,67]]}]}),before=mix(p);
+  assert.equal(trueKeys(p,p.tracks[0]),0);assert.deepEqual(p.tracks[0].hits,[[0,65],[.5,69],[1,72]]);assert.equal(p.tracks[0].pitch,0);assert.deepEqual(mix(p),before);
+  const q=clean({len:2,bpm:120,beats:4,scale:'major',root:0,tracks:[{...BELL,pitch:3,hits:[[0,60],[.5,64]]}]});
+  assert.equal(trueKeys(q,q.tracks[0]),1);assert.ok(q.tracks[0].hits.every(h=>inScale(q,h[1])));
+});
+test('moving every note goes by steps of the scale, or not at all',()=>{
+  const p=clean({len:2,bpm:120,beats:4,scale:'major',root:0,tracks:[{...BELL,pitch:0,hits:[[0,64],[.5,71]]}]}),t=p.tracks[0];
+  assert.ok(stepAll(p,t,1));assert.deepEqual(t.hits.map(h=>h[1]),[65,72]);assert.ok(stepAll(p,t,-1));assert.deepEqual(t.hits.map(h=>h[1]),[64,71]);
+  t.hits[0][1]=28;assert.equal(stepAll(p,t,-1),false);assert.equal(t.hits[1][1],71);
+});
