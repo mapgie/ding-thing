@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 
 // The first script in the page is pure, so it can run here as it is.
 const page=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText}')();
+const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs}')();
 
 const BELL={hits:[[0,5],[.15,5],[.55,5],[.7,5]],pitch:0,soft:.5,ring:.5,clang:.5};
 const SPOON={hits:[[0,8],[.3,11],[.6,11],[1.2,11],[1.5,9]],pitch:-2,soft:.610450006673149,ring:.4759812336395395,clang:.1};
@@ -29,7 +29,7 @@ test('a link cut short anywhere is refused',()=>{for(const link of[toLink('Ding'
 
 test('damaged and newer links are refused, other addresses are ignored',()=>{const link=toLink('Ding',clean(BELL));
   for(const[a,b]of[['hits=0-5','hits=x-5'],['pitch=0','pitch='],['soft=0.5','soft=loud'],['v=1','v=0']])assert.equal(fromLink(link.replace(a,b)).bad,'broken',b);
-  assert.equal(fromLink(link.replace('v=1','v=4')).bad,'newer');
+  assert.equal(fromLink(link.replace('v=1','v=5')).bad,'newer');
   assert.equal(fromLink(''),null);assert.equal(fromLink('#shelf'),null)});
 
 test('every kind of sound plays cleanly at every slider extreme, and survives a link',()=>{
@@ -57,7 +57,7 @@ test('files and copied text come back the same, and old recipes still open',()=>
   assert.deepEqual(fromText(toText(list,true)),{dings:list,many:true});assert.deepEqual(fromText(toText(list.slice(0,1))).dings[0],list[0]);
   assert.deepEqual(fromText('Listen: https://x.test/'+toLink('Band',BAND)+' nice?').dings[0],fromLink(toLink('Band',BAND)));
   for(const t of['','hello','null','[]','{}','{"tracks":[]}','{"dings":[{"name":"x"}]}'])assert.equal(fromText(t).bad,'broken',t);
-  assert.equal(fromText('{"v":4,"tracks":[]}').bad,'newer')});
+  assert.equal(fromText('{"v":5,"tracks":[]}').bad,'newer')});
 
 test('a loop is exactly its length, joins without a click, and leaves out muted layers and the metronome',()=>{
   const x=mix(BAND),other=clean(BAND);other.tracks[1].hits=[[1,1]];
@@ -143,3 +143,25 @@ test('moving strikes into a new key range never loses one',()=>{
   assert.equal(shift(p,t),2);                                    // 67 and the 70 outside the scale go up an octave as they are, but 64 would land on 76
   assert.deepEqual(t.hits.map(h=>h[1]),[64,76,79,82,88]);assert.ok(t.hits[0][2]);assert.deepEqual(other.hits,[[0,64]]);
   const q=clean({tracks:[{low:64,octs:2,hits:JSON.parse(before)}]}),u=q.tracks[0];for(const low of[28,76,40,64]){u.low=low;refit(q,q,u)}assert.equal(JSON.stringify(u.hits),before)});
+
+const LOOPY=()=>clean({bpm:120,beats:4,len:8,times:3,tracks:[{kind:'knock',hits:[[0,64],[.5,76]],times:4,every:2},{kind:'glass',hits:[[0,72],[7.5,74]]}]});
+test('a layer repeats inside a piece, just as if its strikes had been copied out',()=>{
+  const p=LOOPY(),[t]=p.tracks;assert.deepEqual([t.times,t.every,p.len],[4,2,8]);assert.equal(t.hits.length,2);
+  const long=clean({...p,tracks:[{...t,times:1,hits:spread(t)},p.tracks[1]]});assert.equal(long.tracks[0].hits.length,8);assert.deepEqual(mix(p),mix(long))});
+
+test('repeats stay on the beat, hold their strikes and keep the piece within 16 seconds',()=>{
+  const q=(o,top={})=>clean({...top,tracks:[{hits:[[0,64],[1.2,64]],...o}]});
+  assert.deepEqual((({times,every})=>[times,every])(q({times:3,every:.4}).tracks[0]),[3,1.2]);          // no shorter than its strikes
+  assert.equal(q({times:99,every:2}).tracks[0].times,8);assert.ok(last(q({times:99,every:2}))<=16);
+  assert.deepEqual((({times,every})=>[times,every])(q({times:2,every:1.6},{bpm:120}).tracks[0]),[2,1.5]);
+  const one=q({times:2,every:12}).tracks[0];assert.ok(!('times' in one)&&!('every' in one));
+  assert.equal(q({times:4,every:2},{len:1}).len,7.2)});
+
+test('loop counts and repeats travel in links and files, and pieces without them go out as before',()=>{
+  const p=LOOPY(),link=toLink('Loopy',p);assert.match(link,/&loop=0&times=3&.*&reps=4&every=2000.*&reps=1&every=0&v=4$/);
+  assert.deepEqual(fromLink(link).d,p);assert.deepEqual(fromText(toText([{name:'Loopy',d:p}])).dings[0].d,p);assert.match(toText([{name:'x',d:p}]),/^\{"v":4/);
+  assert.match(toLink('Band',BAND),/&v=3$/);assert.match(toText([{name:'x',d:BAND}]),/^\{"v":3/);assert.doesNotMatch(toLink('Band',BAND),/times|reps/);
+  for(let i=6;i<link.length;i++)assert.equal(fromLink(link.slice(0,i)).bad,'broken');
+  const fast=clean({...p,bpm:140,len:60/140*16,tracks:[{...p.tracks[0],every:60/140*4}]});assert.deepEqual(fromLink(toLink('x',fast)).d.tracks[0].every,fast.tracks[0].every);
+  const many=fromText(toText([{name:'A',d:BAND}],true,{name:'L',loop:false,times:5,items:[0]}));assert.equal(many.playlist.times,5);
+  assert.deepEqual([runs(p),runs(BAND),runs(clean(BELL))],[3,1,1])});

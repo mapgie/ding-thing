@@ -5,8 +5,8 @@ A tool for designing short notification sounds.
 It is one page, `index.html`, with no build step. Dings you save stay in your browser.
 
 - **Ding** mode is for a quick sound: place strikes on the keys, pick a sound, shape it.
-- **Compose** mode adds recording at the speed you tap, up to 6 layers, loops, BPM and bars, and a metronome. Sliding across the keys records each one as it is reached. Taps are never moved to fit the beat. The metronome only sounds while recording.
-- **Playlist** mode plays saved dings one after another, up to 40, each starting exactly where the one before ends. It exports as one sound file, or as a file that Import can read back. Playlists have no share link, because it would be too long.
+- **Compose** mode adds recording at the speed you tap, up to 6 layers, loops, BPM and bars, and a metronome. Sliding across the keys records each one as it is reached. A ding plays once, a chosen number of times, or until it is stopped. A layer can repeat inside the ding, so a one-bar rhythm can sit under a four-bar melody. Only its first time round is stored, so the repeats follow every change. Layers can be reordered, renamed, and copied into a new ding. Taps are never moved to fit the beat. The metronome only sounds while recording.
+- **Playlist** mode plays saved dings one after another, up to 40, each starting exactly where the one before ends. A ding set to play more than once does so there too, and one that keeps going until it is stopped plays once. It exports as one sound file, or as a file that Import can read back. Playlists have no share link, because it would be too long.
 
 Ding and Compose work on the same ding. In Compose, "Build a song step by step" leads from a first beat to a verse, a chorus and a playlist.
 
@@ -26,7 +26,7 @@ A share link holds the whole ding after the `#`, so there is no account or datab
 #ding=Spoon%20on%20glass&hits=0-8.300-11.600-11.1200-11.1500-9&pitch=-2&soft=0.61&ring=0.476&clang=0.1&v=1
 ```
 
-Everything else goes out as version 3. The parts from `kind` to `octs` repeat, in the same order, for each layer:
+Everything else goes out as version 3, or as version 4 if the ding plays more than once or a layer repeats. The parts from `kind` to `octs` repeat, in the same order, for each layer:
 
 ```
 #ding=Hold&len=4000&loop=1&bpm=120&beats=4&scale=pent&root=0&kind=knock&hits=0-64.750-64&pitch=0&soft=0.5&ring=0.4&clang=0.2&vol=0.7&mute=0&part=rhythm&layer=&color=0&strum=0&low=64&octs=1&v=3
@@ -36,7 +36,8 @@ Everything else goes out as version 3. The parts from `kind` to `octs` repeat, i
 | --- | --- |
 | `ding` | The name, up to 30 characters. It can be empty. |
 | `len` | Length in milliseconds, up to 16000. Version 1 is always 1600. |
-| `loop` | 1 if it loops |
+| `loop` | 1 if it keeps going until it is stopped |
+| `times` | How many times it plays, 2 to 99. Left out when it plays once or keeps going. Version 4. |
 | `bpm`, `beats` | Beats a minute, 40 to 240, or 0 when it isn't counted in beats. Beats in a bar, 2 to 7. |
 | `scale`, `root` | One of `SCALES` in `index.html`, and its starting note from 0 (C) to 11 (B) |
 | `kind` | The sound, one of `KINDS` in `index.html`, or a made instrument such as `my-drum-strum-50-32`: type, way of playing, across and up, each 0 to 100. Version 1 is always marimba. |
@@ -48,6 +49,7 @@ Everything else goes out as version 3. The parts from `kind` to `octs` repeat, i
 | `part`, `layer`, `color` | The layer's job, its name, and its colour. The first two can be empty. |
 | `strum` | 1 if notes placed together are strummed |
 | `low`, `octs` | The layer's lowest key and its range in octaves |
+| `reps`, `every` | How many times the layer plays inside the ding, and the length of the part that repeats, in milliseconds. Only there, on every layer, when a layer repeats. Version 4. |
 | `v` | The format version, always last. A link without it was cut short. |
 
 In versions 1 and 2, `hits` hold places on the usual keys, 0 to 11, in place of notes. Version 2 has no parts after `mute`, and no `scale` or `root`.
