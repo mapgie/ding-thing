@@ -4,28 +4,78 @@ import {readFileSync} from 'node:fs';
 
 // The first script in the page is pure, so it can run here as it is.
 const page=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const {render,toLink,fromLink}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{render,toLink,fromLink}')();
+const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,chain}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,chain}')();
 
 const BELL={hits:[[0,5],[.15,5],[.55,5],[.7,5]],pitch:0,soft:.5,ring:.5,clang:.5};
 const SPOON={hits:[[0,8],[.3,11],[.6,11],[1.2,11],[1.5,9]],pitch:-2,soft:.610450006673149,ring:.4759812336395395,clang:.1};
+// Two layers, looping, in beats.
+const BAND=clean({len:4,loop:true,bpm:120,beats:4,tracks:[{...BELL,kind:'knock',vol:.5},{...SPOON,kind:'glass',mute:true},{...BELL,hits:[],kind:'beep'}]});
 
 for(const[name,d,length,samples]of[['Kitchen bell',BELL,92610,[-.1661,-.0917,-.2430]],['Spoon on glass',SPOON,123913,[.6809,.0591,.5641]]])
-  test(name+' sounds as it always has',()=>{const x=render(d);assert.equal(x.length,length);
+  test(name+' sounds as it always has',()=>{const x=voice(d),y=mix(clean(d));assert.deepEqual(y,x);assert.equal(x.length,length);
     [1000,10000,30000].forEach((k,i)=>assert.ok(Math.abs(x[k]-samples[i])<.0001,`sample ${k} is ${x[k]}`))});
 
 test('a version 1 link keeps opening',()=>{
   const link='#ding=Spoon%20on%20glass&hits=0-8.300-11.600-11.1200-11.1500-9&pitch=-2&soft=0.61&ring=0.476&clang=0.1&v=1';
-  assert.equal(toLink('Spoon on glass',SPOON),link);
-  assert.deepEqual(fromLink(link),{name:'Spoon on glass',d:{...SPOON,soft:.61,ring:.476}})});
+  assert.equal(toLink('Spoon on glass',clean(SPOON)),link);
+  assert.deepEqual(fromLink(link),{name:'Spoon on glass',d:clean({...SPOON,soft:.61,ring:.476})})});
 
 test('awkward names survive, and leave nothing for a chat app to trip on',()=>{
   for(const name of['','Tom & Jo #1 = 100%+','_*~(!)~*_',"M's ding",'お茶 🔔','<img src=x>']){
-    const link=toLink(name,BELL);assert.match(link,/^#ding=[\w%.-]*&[\w.&=-]+$/);assert.doesNotMatch(link,/[_*~]/);assert.equal(fromLink(link).name,name)}});
+    const link=toLink(name,clean(BELL));assert.match(link,/^#ding=[\w%.-]*&[\w.&=-]+$/);assert.doesNotMatch(link,/[_*~]/);assert.equal(fromLink(link).name,name)}});
 
-test('a link cut short anywhere is refused',()=>{const link=toLink('Ding',SPOON);
+test('a link cut short anywhere is refused',()=>{for(const link of[toLink('Ding',clean(SPOON)),toLink('Ding',BAND)])
   for(let i='#ding='.length;i<link.length;i++)assert.deepEqual(fromLink(link.slice(0,i)),{bad:'broken'},link.slice(0,i))});
 
-test('damaged and newer links are refused, other addresses are ignored',()=>{const link=toLink('Ding',BELL);
+test('damaged and newer links are refused, other addresses are ignored',()=>{const link=toLink('Ding',clean(BELL));
   for(const[a,b]of[['hits=0-5','hits=x-5'],['pitch=0','pitch='],['soft=0.5','soft=loud'],['v=1','v=0']])assert.equal(fromLink(link.replace(a,b)).bad,'broken',b);
-  assert.equal(fromLink(link.replace('v=1','v=2')).bad,'newer');
+  assert.equal(fromLink(link.replace('v=1','v=3')).bad,'newer');
   assert.equal(fromLink(''),null);assert.equal(fromLink('#shelf'),null)});
+
+test('every kind of sound plays cleanly at every slider extreme, and survives a link',()=>{
+  const heard=new Set();
+  for(const kind in KINDS){
+    for(let i=0;i<16;i++){
+      const d={kind,hits:[[0,i&8?11:0]],pitch:i&8?12:-12,soft:i&1,ring:i&2?1:0,clang:i&4?1:0},x=voice(d,22050),peak=x.reduce((p,v)=>Math.max(p,Math.abs(v)),0);
+      assert.ok(Math.abs(peak-.85)<.001,kind+' '+i+' peaks at '+peak);assert.ok(Math.abs(x.at(-1))<.001,kind+' ends with a click')}
+    const d={...BELL,kind};heard.add(voice(d,22050).slice(0,400).join());
+    assert.deepEqual(voice(d,22050),voice(d,22050));
+    assert.equal(fromLink(toLink('Ding',clean(d))).d.tracks[0].kind,kind)}
+  assert.equal(heard.size,Object.keys(KINDS).length)});
+
+test('a version 2 link keeps opening, and carries layers, loop and beats',()=>{
+  const link='#ding=Ding&len=4000&loop=1&bpm=120&beats=4&kind=knock&hits=0-5.150-5&pitch=0&soft=0.5&ring=0.5&clang=0.5&vol=0.5&mute=0&kind=glass&hits=&pitch=-2&soft=0.5&ring=0.5&clang=0.1&vol=1&mute=1&v=2';
+  const d={len:4,loop:true,bpm:120,beats:4,tracks:[{kind:'knock',hits:[[0,5],[.15,5]],pitch:0,soft:.5,ring:.5,clang:.5,vol:.5,mute:false},{kind:'glass',hits:[],pitch:-2,soft:.5,ring:.5,clang:.1,vol:1,mute:true}]};
+  assert.deepEqual(fromLink(link),{name:'Ding',d});assert.equal(toLink('Ding',d),link);
+  for(const k of['kazoo','toString',''])assert.equal(fromLink(link.replace('glass',k)).bad,'broken');
+  for(const k of['&kind=glass','&vol=0.5','&len=4000','&beats=4'])assert.equal(fromLink(link.replace(k,'')).bad,'broken',k)});
+
+test('files and copied text come back the same, and old recipes still open',()=>{
+  const old='{"name":"Spoon on glass","hits":[[0,8],[0.3,11],[0.6,11],[1.2,11],[1.5,9]],"pitch":-2,"soft":0.610450006673149,"ring":0.4759812336395395,"clang":0.1}';
+  assert.deepEqual(fromText(old),{dings:[{name:'Spoon on glass',d:clean(SPOON)}],many:false});
+  const list=[{name:'Band',d:BAND},{name:'Bell',d:clean(BELL)}];
+  assert.deepEqual(fromText(toText(list,true)),{dings:list,many:true});assert.deepEqual(fromText(toText(list.slice(0,1))).dings[0],list[0]);
+  assert.deepEqual(fromText('Listen: https://x.test/'+toLink('Band',BAND)+' nice?').dings[0],fromLink(toLink('Band',BAND)));
+  for(const t of['','hello','null','[]','{}','{"tracks":[]}','{"dings":[{"name":"x"}]}'])assert.equal(fromText(t).bad,'broken',t);
+  assert.equal(fromText('{"v":3,"tracks":[]}').bad,'newer')});
+
+test('a loop is exactly its length, joins without a click, and leaves out muted layers and the metronome',()=>{
+  const x=mix(BAND),other=clean(BAND);other.tracks[1].hits=[[1,1]];
+  assert.equal(x.length,4*RATE);assert.deepEqual(mix(other),x);
+  const ring=mix(clean({...BELL,kind:'bell',ring:1,loop:true,len:1}));let big=0;for(let k=1;k<ring.length;k++)big=Math.max(big,Math.abs(ring[k]-ring[k-1]));
+  assert.ok(Math.abs(ring[0]-ring.at(-1))<=big);assert.ok(ring.reduce((p,v)=>Math.max(p,Math.abs(v)),0)<=.8501);
+  assert.equal(ticks(BAND).length,x.length)});
+
+test('the sample songs open whole, loop, and stay within the limits',()=>{
+  assert.equal(SONGS.length,4);
+  for(const[name,,link]of SONGS){const{d}=fromLink(link);assert.ok(d.loop&&d.tracks.length>3,name);assert.ok(name.length<=30,name);
+    assert.deepEqual(clean(d).tracks,d.tracks,name);assert.ok(d.len<=16,name);assert.ok(Math.abs(clean(d).len-d.len)<.001,name)}});
+
+test('a playlist starts each ding exactly where the last one ends, and its file comes back the same',async()=>{
+  const a=clean({...BELL,hits:[[0,5]],ring:0}),b=clean({...BELL,kind:'beep',hits:[[0,2]],len:.5}),x=await chain([a,b,a,a]),y=mix(a);
+  assert.ok(x.length>=Math.round((1.6*3+.5)*RATE));
+  const from=Math.round(2.1*RATE),k=x[from+500]/y[500];for(const i of[40,500,3000])assert.ok(Math.abs(x[from+i]-y[i]*k)<1e-5);
+  assert.ok(x.slice(Math.round(1.5*RATE),Math.round(1.6*RATE)).every(v=>v===0));assert.notEqual(x[Math.round(1.6*RATE)+300],0);
+  const dings=[{name:'A',d:a},{name:'B',d:b}],playlist={name:'Mine',loop:true,items:[0,1,0,0]};
+  assert.deepEqual(fromText(toText(dings,true,playlist)),{dings,many:true,playlist});
+  assert.equal(fromText(toText(dings,true,{...playlist,items:[0,7]})).bad,'broken')});
