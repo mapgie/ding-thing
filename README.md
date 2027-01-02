@@ -12,7 +12,9 @@ Ding and Compose work on the same ding. In Compose, "Build a song step by step" 
 
 A ding has a scale, which decides the keys on show. Changing it mutes strikes that no longer fit, and they come back if the scale does. They can also be shifted to the closest notes that fit. Each layer has its own key range.
 
-**Make an instrument** sets what it is made of, how it is played, and where it sits on a grid: across for how long it rings, up for how far it strays from a clean note. The list of made instruments stays in the browser, but each ding carries the ones it uses.
+**Make an instrument** sets what it is made of, how it is played, and where it sits on a grid: across for how long it rings, up for how far it strays from a clean note. 
+
+Moving a sound's sliders marks it "(unsaved)". **Save this sound** keeps it under its own name in **My sounds**, next to made instruments, with its pitch, softness, ring length, clang and strum. Volume belongs to the layer. The list stays in the browser, each ding carries the sounds it uses, and My sounds can export one or all of them to a file and import them again.
 
 Every sound is calculated in the page. There are no recordings.
 
@@ -38,7 +40,7 @@ Everything else goes out as version 3. The parts from `kind` to `octs` repeat, i
 | `bpm`, `beats` | Beats a minute, 40 to 240, or 0 when it isn't counted in beats. Beats in a bar, 2 to 7. |
 | `scale`, `root` | One of `SCALES` in `index.html`, and its starting note from 0 (C) to 11 (B) |
 | `kind` | The sound, one of `KINDS` in `index.html`, or a made instrument such as `my-drum-strum-50-32`: type, way of playing, across and up, each 0 to 100. Version 1 is always marimba. |
-| `tone` | The made instrument's name. Only there, on every layer, when a layer uses one. |
+| `tone` | The name of a saved sound or made instrument, which can be empty. Only there, on every layer, when a layer uses one. |
 | `hits` | One `time-note` pair per strike, joined by dots. Time is in milliseconds. Notes are numbered by semitone, and 60 is middle C. Up to 128 strikes. A third part marks a strike muted by a change of scale or range. |
 | `pitch` | Semitones added to every note, -12 to 12 |
 | `soft`, `ring`, `clang`, `vol` | 0 to 1 |
@@ -50,7 +52,7 @@ Everything else goes out as version 3. The parts from `kind` to `octs` repeat, i
 
 In versions 1 and 2, `hits` hold places on the usual keys, 0 to 11, in place of notes. Version 2 has no parts after `mute`, and no `scale` or `root`.
 
-Links people have already sent must keep working. If the format or the sound changes, raise `LINK` in `index.html` and keep reading the older versions. Ding files and copied text are JSON with the same parts and the same version number. A playlist file lists its dings once each, and `playlist.items` gives the order as places in that list.
+Links people have already sent must keep working. If the format or the sound changes, raise `LINK` in `index.html` and keep reading the older versions. Ding files and copied text are JSON with the same parts and the same version number. A file of sounds has them in a list called `sounds`, each with a `kind`, a `name` and its sliders. A playlist file lists its dings once each, and `playlist.items` gives the order as places in that list.
 
 ## Tests
 

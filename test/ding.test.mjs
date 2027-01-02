@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 
 // The first script in the page is pure, so it can run here as it is.
 const page=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts}')();
+const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText}')();
 
 const BELL={hits:[[0,5],[.15,5],[.55,5],[.7,5]],pitch:0,soft:.5,ring:.5,clang:.5};
 const SPOON={hits:[[0,8],[.3,11],[.6,11],[1.2,11],[1.5,9]],pitch:-2,soft:.610450006673149,ring:.4759812336395395,clang:.1};
@@ -120,9 +120,19 @@ test('every made instrument can be played every way, and sounds the same each ti
   assert.equal(seen.size,30)});
 
 test('made instruments travel in links and files, name and all',()=>{
-  const d=clean({len:2,tracks:[{kind:'my-drum-strum-30-80',tone:'Bin & lid <b>',hits:[[0,60]]},{kind:'bell',tone:'ignored',hits:[[.5,64]]}]});
+  const d=clean({len:2,tracks:[{kind:'my-drum-strum-30-80',tone:'Bin & lid <b>',hits:[[0,60]]},{kind:'bell',tone:'',hits:[[.5,64]]}]});
   assert.equal(d.tracks[0].tone,'Bin & lid <b>');assert.ok(!('tone'in d.tracks[1]));
   assert.deepEqual(fromLink(toLink('Odd',d)).d,d);assert.deepEqual(fromText(toText([{name:'Odd',d}])).dings[0].d,d);
   for(const bad of['my-drum-strum-30-101','my-drum-strum-030-1','my-toString-tap-1-1','my-drum-constructor-1-1','my-drum-tap-1'])assert.equal(parts(bad),null);
   assert.equal(fromLink(toLink('Odd',d).replace('my-drum-strum-30-80','my-drum-eat-30-80')).bad,'broken');
   assert.ok(!toLink('Plain',clean({...d,tracks:[d.tracks[1]]})).includes('tone'))});
+
+test('saved sounds travel in dings, and in files of their own',()=>{
+  const t={kind:'steel',tone:'Campfire & co',pitch:-3,soft:.8,ring:.66,clang:.69,strum:true,hits:[[0,60]]},d=clean({tracks:[t]});
+  assert.equal(d.tracks[0].tone,'Campfire & co');assert.deepEqual(fromLink(toLink('Odd',d)).d,d);
+  const plain=clean({hits:[[0,5]]});assert.ok(!('tone'in plain.tracks[0]));
+  const named=clean({tracks:[{...plain.tracks[0],tone:'Mine'}]});assert.equal(fromLink(toLink('Odd',named)).d.tracks[0].tone,'Mine');
+  const list=[{kind:'steel',name:'Campfire & co',pitch:-3,soft:.8,ring:.66,clang:.69,strum:true},{kind:'my-drum-tap-1-2',name:'Old one'}];
+  assert.deepEqual(fromText(soundsText(list)).sounds,list);
+  assert.equal(fromText('{"v":3,"sounds":[]}').bad,'broken');assert.equal(fromText('{"v":3,"sounds":[{"kind":"nope"}]}').bad,'broken');assert.equal(fromText('{"v":99,"sounds":[]}').bad,'newer');
+  assert.deepEqual(fromText('{"v":3,"sounds":[{"kind":"bell","pitch":99,"soft":-1,"ring":0.5,"clang":0.5}]}').sounds,[{kind:'bell',name:'Bell',pitch:12,soft:0,ring:.5,clang:.5,strum:false}])});

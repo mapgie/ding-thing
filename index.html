@@ -16,7 +16,7 @@ h2{font-size:19px;font-weight:600;margin:0}
 p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:44px;padding:6px 14px;border:0;border-radius:12px;background:var(--soft);font-weight:500;cursor:pointer;touch-action:manipulation;transition:background .15s}
-@media(hover:hover){button:hover:not(:disabled,#play,#rec,[aria-pressed=true]){background:color-mix(in srgb,var(--soft) 88%,var(--ink))}}
+@media(hover:hover){button:hover:not(:disabled,#play,#rec,.go,[aria-pressed=true]){background:color-mix(in srgb,var(--soft) 88%,var(--ink))}}
 button.plain{background:none;padding:6px 10px}
 button:disabled{opacity:.45;cursor:default}
 button:active:not(:disabled){transform:translateY(1px)}
@@ -78,7 +78,8 @@ main{display:grid;gap:18px 24px;grid-template-columns:minmax(0,1fr)}
 #grid{position:relative;aspect-ratio:1;border-radius:14px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;background:linear-gradient(var(--line) 1px,#0000 1px) 0 -1px/100% 25%,linear-gradient(90deg,var(--line) 1px,#0000 1px) -1px 0/25% 100%,var(--soft)}
 #marks span{position:absolute;transform:translate(-50%,50%);white-space:nowrap;font-size:13px;color:var(--ink);opacity:.8;pointer-events:none}
 #spot{position:absolute;width:32px;height:32px;min-height:0;padding:0;margin:0 0 -16px -16px;border-radius:50%;background:var(--rec);border:3px solid var(--card);box-shadow:0 0 0 2px var(--ink);touch-action:none}#spot:active{transform:none}
-.go{background:var(--ink);color:var(--on)}#mk form{display:grid;gap:10px}
+.go{background:var(--ink);color:var(--on)}#unsaved button,#maker,#mysounds{flex:1 1 auto}#snsave,#snlist{display:grid;gap:12px}#sounds{max-height:45vh;overflow:auto}#sounds li button:first-child{flex:1;text-align:left}#snsay:empty{display:none}
+#mk form{display:grid;gap:10px}
 #beat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 ul,ol{list-style:none;margin:0;padding:0}ol:empty,ul:empty{display:none}
 li{display:flex;align-items:center;border-top:1px solid var(--line)}
@@ -141,8 +142,8 @@ dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
 <section class="card compose" aria-labelledby="lh"><div class="head"><h2 id="lh">Layers</h2><select id="add" aria-label="Add a layer"></select></div><ul id="layers"></ul><div class="row" id="look"><input type="text" id="lay" maxlength="20" aria-label="Name of this layer" autocomplete="off"><div id="colors" role="group" aria-label="Colour of this layer"></div></div><button id="fill" hidden>Give me a pattern to start from</button></section>
 <section class="card" aria-labelledby="sh"><div class="head"><h2 id="sh">Sound</h2><span class="dim" id="which"></span></div>
 <div class="row" style="flex-wrap:nowrap"><select id="kind" aria-labelledby="sh"></select><button id="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.2L12 17.1l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg></button></div>
-<button id="maker">Make an instrument</button>
-<button id="back" hidden></button>
+<div class="row" id="unsaved" hidden><button id="keep" class="go">Save this sound</button><button id="back">Reset</button></div>
+<div class="row"><button id="maker">Make an instrument</button><button id="mysounds">My sounds</button></div>
 <details id="tone"><summary><span>Pitch, softness and more</span><small id="moved" hidden>Changed</small></summary><div id="sliders"></div><label class="check"><input type="checkbox" id="strum">Strum notes placed together, like a guitar</label></details></section>
 <section class="card compose" aria-labelledby="th"><h2 id="th">Timing</h2>
 <label class="check"><input type="checkbox" id="usebeat">Use beats and bars</label>
@@ -155,12 +156,18 @@ dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
 </main>
 <dialog id="dlg" aria-labelledby="dh"><form method="dialog"><h2 id="dh">Import</h2><label class="f">Paste a share link or copied text<textarea id="paste"></textarea></label><p id="bad" role="status"></p>
 <div class="row"><button type="button" id="pick">Choose a file</button><span style="flex:1"></span><button type="button" class="plain" id="cancel">Cancel</button><button type="button" id="ok">Import</button></div><input type="file" id="picker" accept=".json,.txt,application/json,text/plain" hidden></form></dialog>
+<dialog id="sn" aria-labelledby="sh2"><form method="dialog"><h2 id="sh2">My sounds</h2>
+<div id="snsave"><label class="f">Name<input type="text" id="snname" maxlength="20" autocomplete="off"></label><p class="dim">Keeps the pitch, softness, ring length, clang and strum. Volume stays with the layer.</p>
+<div class="row"><button type="button" id="snok" class="go">Save as new</button><button type="button" id="snup"></button><button type="button" class="plain" id="snno">Cancel</button></div></div>
+<div id="snlist"><ul id="sounds"></ul><p id="nosounds" class="dim">Nothing here yet. Change a sound or make an instrument, then save it.</p>
+<div class="row"><button type="button" id="snnew">Save current sound</button><button type="button" id="snin">Import</button><button type="button" id="snall">Export all</button><span style="flex:1"></span><button type="button" class="plain" id="snshut">Close</button></div></div>
+<p id="snsay" role="status"></p><input type="file" id="snpick" accept=".json,.txt,application/json,text/plain" hidden></form></dialog>
 <dialog id="mk" aria-labelledby="mh"><form method="dialog"><div class="head"><h2 id="mh">Make an instrument</h2><button type="button" id="mback" hidden>Reset</button></div>
 <div class="two"><label class="f">It’s made of<select id="mtype"></select></label><label class="f">You<select id="mplay"></select></label></div>
 <div id="gridbox"><span id="gy1"></span><div id="grid" role="group" aria-label="Shape of the sound"><div id="marks" aria-hidden="true"></div><button type="button" id="spot"></button></div><span class="ends"><span>Short</span><span id="gy0"></span><span>Ringing</span></span></div>
 <p class="dim">Drag the dot. The names are rough directions.</p>
 <label class="f">Name<input type="text" id="mname" maxlength="20" autocomplete="off"></label>
-<div class="row"><button type="button" id="mhear">Hear it</button><button type="button" class="plain" id="mdel">Remove</button><span style="flex:1"></span><button type="button" class="plain" id="mno">Cancel</button><button type="button" id="mok" class="go">Save</button></div></form></dialog>
+<div class="row"><button type="button" id="mhear">Hear it</button><span style="flex:1"></span><button type="button" class="plain" id="mno">Cancel</button><button type="button" id="mok" class="go">Save</button></div></form></dialog>
 <script>
 // ---- sound: pure, also run by the tests ----
 // A piece is {tracks,len,loop,bpm,beats}. Each track is a layer with its own sound and strikes. SPAN is how long a plain ding is, in seconds.
@@ -299,7 +306,12 @@ const PLAYED={twang:['Twang','Twanged',1],tap:['Tap','Tapped',1],bang:['Bang','B
 // The whole instrument is in its name, such as my-drum-strum-50-32, so it goes wherever the ding goes.
 function parts(kind){const m=/^my-([a-z]+)-([a-z]+)-(\d|[1-9]\d|100)-(\d|[1-9]\d|100)$/.exec(kind);return m&&Object.hasOwn(MADE,m[1])&&Object.hasOwn(PLAYED,m[2])?{type:m[1],play:m[2],x:+m[3],y:+m[4]}:null}
 const isKind=k=>Object.hasOwn(KINDS,k)||!!parts(k),plainName=({type,play})=>PLAYED[play][1]+' '+MADE[type][1];
-const soundName=(kind,tone)=>Object.hasOwn(KINDS,kind)?KINDS[kind][0]:tone||plainName(parts(kind));
+const soundName=(kind,tone)=>tone||(Object.hasOwn(KINDS,kind)?KINDS[kind][0]:plainName(parts(kind)));
+// A saved sound is a kind, a name and where its sliders were. Volume isn't part of it, because that belongs to the mix. Ones from the first version have no sliders.
+const SET=['pitch','soft','ring','clang','strum'];
+function cleanSound(o){if(!o||!isKind(o.kind))return null;const t=clean({tracks:[{...o,hits:[]}]}).tracks[0],whole=SET.slice(0,4).every(k=>Number.isFinite(o[k]));
+  return{kind:o.kind,name:String(o.name??'').trim().slice(0,20)||soundName(o.kind),...(whole?Object.fromEntries(SET.map(k=>[k,t[k]])):{})}}
+const soundsText=list=>JSON.stringify({v:LINK,sounds:list});
 // Overtones as [times the note, loudness]. Y runs from 0, tidy, to 1, clashing.
 function overtones(type,y){const mid=(a,b)=>a.map((v,i)=>v+(b[i]-v)*y),list=(a,f)=>a.map((v,i)=>[v,f(i,v)]);
   if(type==='strings')return Array.from({length:26},(_,i)=>{const k=i+1,b=.00002+.006*y**3;return[k*Math.sqrt((1+b*k*k)/(1+b)),Math.abs(Math.sin(Math.PI*k*(.31-.2*y)))/k**(1.5-.95*y)]});
@@ -428,7 +440,7 @@ const COLORS=['#2a1848','#a3123f','#1c3f94','#0b5d3b','#7b1fa2','#8a3b00','#0066
 function clean(o){try{
   const num=(v,lo,hi,or)=>v!=null&&v!==''&&Number.isFinite(+v)?Math.min(hi,Math.max(lo,+v)):or;
   const list=Array.isArray(o.tracks)?o.tracks:[o];if(!list.length)return null;
-  const tracks=list.slice(0,LAYERS).map((t,i)=>({kind:isKind(t.kind)?t.kind:'marimba',...(parts(t.kind)?{tone:String(t.tone??'').trim().slice(0,20)}:{}),
+  const tracks=list.slice(0,LAYERS).map((t,i)=>({kind:isKind(t.kind)?t.kind:'marimba',...(parts(t.kind)||String(t.tone??'').trim()?{tone:String(t.tone??'').trim().slice(0,20)}:{}),
     hits:t.hits.slice(0,MAX).map(([s,n,m])=>[num(s,0,LONGEST,0),+n>=USUAL.length?Math.round(num(n,LOWEST,HIGHEST,USUAL[0])):USUAL[Math.round(num(n,0,USUAL.length-1,0))]??USUAL[0],...(typeof m==='string'&&/^R?[a-z]+\d{1,2}$/.test(m)&&Object.hasOwn(SCALES,m.replace(/^R|\d+/g,''))?[m]:[])]),
     pitch:num(t.pitch,-12,12,0),soft:num(t.soft,0,1,.5),ring:num(t.ring,0,1,.5),clang:num(t.clang,0,1,.5),vol:num(t.vol,0,1,1),mute:!!t.mute,part:Object.hasOwn(JOBS,t.part)?t.part:'',
     name:String(t===o?'':t.name??'').trim().slice(0,20),color:Math.round(num(t.color,0,COLORS.length-1,i%COLORS.length)),strum:!!t.strum,low:RANGES.includes(+t.low)?+t.low:64,octs:Math.round(num(t.octs,1,4,2))}));
@@ -443,10 +455,10 @@ function clean(o){try{
 const LINK=3;
 function toLink(name,p){
   const r=v=>+v.toFixed(3),safe=x=>encodeURIComponent(x.toWellFormed?.()??x).replace(/[!'()*_~]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
-  const t=p.tracks[0],old=p.tracks.length===1&&t.kind==='marimba'&&t.vol===1&&!t.mute&&!t.part&&!t.name&&!t.color&&!t.strum&&t.low===64&&t.octs===2&&t.hits.length&&t.hits.length<=16&&t.hits.every(h=>USUAL.includes(h[1])&&!h[2])&&!p.loop&&!p.bpm&&p.len===SPAN&&p.scale==='pent'&&!p.root;
+  const t=p.tracks[0],old=p.tracks.length===1&&t.kind==='marimba'&&!t.tone&&t.vol===1&&!t.mute&&!t.part&&!t.name&&!t.color&&!t.strum&&t.low===64&&t.octs===2&&t.hits.length&&t.hits.length<=16&&t.hits.every(h=>USUAL.includes(h[1])&&!h[2])&&!p.loop&&!p.bpm&&p.len===SPAN&&p.scale==='pent'&&!p.root;
   const layer=(t,f)=>`&hits=${t.hits.map(([s,n,m])=>Math.round(s*1000)+'-'+f(n)+(m?'-'+m:'')).join('.')}&pitch=${r(t.pitch)}&soft=${r(t.soft)}&ring=${r(t.ring)}&clang=${r(t.clang)}`;
   if(old)return`#ding=${safe(name)}${layer(t,n=>USUAL.indexOf(n))}&v=1`;
-  const mine=p.tracks.some(t=>parts(t.kind));
+  const mine=p.tracks.some(t=>parts(t.kind)||t.tone);
   return`#ding=${safe(name)}&len=${Math.round(p.len*1000)}&loop=${+p.loop}&bpm=${p.bpm}&beats=${p.beats}&scale=${p.scale}&root=${p.root}${p.tracks.map(t=>`&kind=${t.kind}${mine?'&tone='+safe(t.tone??''):''}${layer(t,n=>n)}&vol=${r(t.vol)}&mute=${+t.mute}&part=${t.part}&layer=${safe(t.name)}&color=${t.color}&strum=${+t.strum}&low=${t.low}&octs=${t.octs}`).join('')}&v=${LINK}`}
 // Gives null when there is no ding in the address, {bad} when there is one that can't be opened, or {name,d}.
 function fromLink(hash){
@@ -484,12 +496,13 @@ const WHOLE=[["Drunken Sailor", "Sea shanty", [["Sailor verse", "#ding=Sailor%20
 function toText(dings,many=false,playlist){
   const flat=({name,d})=>({name,...d,tracks:d.tracks.map(({home,...t})=>({...t,hits:t.hits.map(([s,...n])=>[+s.toFixed(3),...n])}))});
   return JSON.stringify(many?{v:LINK,...(playlist?{playlist}:{}),dings:dings.map(flat)}:{v:LINK,...flat(dings[0])})}
-// Reads a share link, a copied recipe of any age, or a file. Gives {bad} or {dings,many}.
+// Reads a share link, a copied recipe of any age, or a file. Gives {bad}, {dings,many} or, from a file of sounds, {sounds}.
 function fromText(text){
   const i=text.indexOf('#ding=');
   if(i>=0){const l=fromLink(text.slice(i).trim().split(/\s/)[0]),d=l.d&&clean(l.d);return d?{dings:[{name:l.name,d}],many:false}:{bad:l.bad||'broken'}}
   let o;try{o=JSON.parse(text)}catch{return{bad:'broken'}}
   if(o?.v>LINK)return{bad:'newer'};
+  if(Array.isArray(o?.sounds)){const sounds=o.sounds.map(cleanSound);return sounds.length&&sounds.every(Boolean)?{sounds}:{bad:'broken'}}
   const many=Array.isArray(o)||Array.isArray(o?.dings),list=(many?o.dings||o:[o]).map(x=>({name:String(x?.name??'').trim().slice(0,30),d:clean(x?.d||x)}));
   if(!list.length||!list.every(x=>x.d))return{bad:'broken'};
   const l=o.playlist;if(!l)return{dings:list,many};
@@ -525,13 +538,20 @@ let open=typeof now?.open==='string'?now.open:null;             // the saved din
 let shelf=was?.shelf||read('ding.shelf');shelf=(Array.isArray(shelf)?shelf:[]).map(s=>({name:String(s?.name||'Ding').slice(0,30),d:clean(s?.d)})).filter(s=>s.d);
 shelf.forEach((s,i)=>{const n=s.name;for(let k=2;shelf.slice(0,i).some(o=>o.name===s.name);k++)s.name=n.slice(0,26)+' '+k});   // a playlist finds its dings by name, so names can't repeat
 let list=was?.list||read('ding.list');list={name:String(list?.name||'My playlist').slice(0,30),loop:!!list?.loop,items:(Array.isArray(list?.items)?list.items:[]).filter(n=>shelf.some(s=>s.name===n)).slice(0,QUEUE)};
-let prefs={favs:[],click:true,...read('ding.prefs')};prefs.favs=(Array.isArray(prefs.favs)?prefs.favs:[]).filter(isKind);
-let mine=read('ding.instruments');mine=(Array.isArray(mine)?mine:[]).filter(m=>parts(m?.kind)).map(m=>({kind:m.kind,name:String(m.name||plainName(parts(m.kind))).slice(0,20)}));   // instruments made here
-const toneOf=k=>mine.find(m=>m.kind===k)?.name||d.tracks.find(t=>t.kind===k)?.tone||'',called=t=>soundName(t.kind,t.tone);
-// How each layer sounded when the ding was opened or saved, or the layer was added. Reset goes back to it.
-const SOUND=['kind','tone','pitch','soft','ring','clang','vol','strum'],soundIs=t=>Object.fromEntries(SOUND.map(k=>[k,t[k]])),homes=()=>{for(const t of d.tracks)t.home??=soundIs(t)},bare=p=>{const c=copy(p);for(const t of c.tracks)delete t.home;return c};
-const astray=(t,ks=SOUND)=>!!t.home&&ks.some(k=>(t[k]??'')!==(t.home[k]??''));
-{const raw=(was?.d||now)?.tracks;if(Array.isArray(raw))d.tracks.forEach((t,i)=>{const h=raw[i]?.home,c=h&&clean({tracks:[{...h,hits:[]}]});if(c&&raw.length===d.tracks.length&&(clean(was?.d)||clean(now)))t.home=soundIs(c.tracks[0])})}
+let prefs={favs:[],click:true,...read('ding.prefs')};
+let mine=read('ding.instruments');mine=(Array.isArray(mine)?mine:[]).map(cleanSound).filter(Boolean).filter((m,i,a)=>a.findIndex(o=>o.name===m.name)===i);   // sounds saved here, each with its own name
+// A favourite is a built-in kind, or s: and the name of a saved sound. They used to be kinds alone.
+prefs.favs=[...new Set((Array.isArray(prefs.favs)?prefs.favs:[]).map(k=>parts(k)?'s:'+mine.find(m=>m.kind===k)?.name:k))].filter(k=>Object.hasOwn(KINDS,k)||mine.some(m=>'s:'+m.name===k));
+// Home is the sound a layer was given, before its sliders were moved. While they differ it is unsaved, and Reset goes back.
+const SOUND=['kind','tone',...SET],soundIs=t=>Object.fromEntries(SOUND.map(k=>[k,t[k]])),homes=()=>{for(const t of d.tracks)t.home??=soundIs(t)},bare=p=>{const c=copy(p);for(const t of c.tracks)delete t.home;return c};
+const astray=t=>!!t.home&&SET.some(k=>t[k]!==t.home[k]),called=t=>soundName(t.kind,t.tone)+(astray(t)?' (unsaved)':'');
+{const raw=(was?.d||now)?.tracks;if(Array.isArray(raw))d.tracks.forEach((t,i)=>{const h=raw[i]?.home,c=h&&clean({tracks:[{...h,hits:[]}]});if(c&&raw.length===d.tracks.length&&(clean(was?.d)||clean(now)))t.home={...soundIs(c.tracks[0]),kind:t.kind,tone:t.tone}})}
+// Which saved sound a layer has, and what stands for its sound in the list
+const entryOf=t=>{const h=t.home||t;return mine.find(m=>m.kind===h.kind&&m.name===h.tone&&(m.soft==null||SET.every(k=>m[k]===h[k])))};
+const valueOf=t=>{const h=t.home||t,e=entryOf(t);return e?'s:'+e.name:h.tone||parts(h.kind)?'h:'+JSON.stringify(soundIs(h)):h.kind};
+const fromValue=v=>v.startsWith('s:')?mine.find(m=>m.name===v.slice(2)):v.startsWith('h:')?(({tone,...o})=>({...o,name:tone}))(JSON.parse(v.slice(2))):{kind:v};
+const clash=n=>mine.some(m=>m.name.toLowerCase()===n.toLowerCase())?'You already have a sound called '+n+'.':Object.values(KINDS).some(k=>k[0].toLowerCase()===n.toLowerCase())?n+' is the name of a built-in sound.':'';
+const freeSound=n=>{if(!clash(n))return n;for(let i=2;;i++){const m=n.replace(/ \d+$/,'').slice(0,16)+' '+i;if(!clash(m))return m}};
 const simple=p=>p.tracks.length===1&&!p.tracks[0].name&&!p.loop&&!p.bpm&&p.len===SPAN;
 const seen={};let drag=null,undoScale=0,K=[],tapAs='one',fitted=false,guide=null;                     // K is the keys on show, lowest first
 let mode=['ding','compose','playlist'].includes(prefs.mode)?prefs.mode:simple(d)?'ding':'compose',queue=null,cur=0,past=[],sel=-1,linked=false,ctx,rec=null,main=null,shot=null,turn=0,raf=0,soon=0;
@@ -611,11 +631,11 @@ function draw(){homes();
     const l=li(a,m,x);l.classList.toggle('off',o.mute);return l}));
   document.querySelectorAll('#list .x,#list .ed,#shelf .x').forEach(b=>b.disabled=lock||!!b.end);
   $('add').disabled=d.tracks.length>=LAYERS;
-  const here=d.tracks.filter(o=>parts(o.kind)&&!mine.some(m=>m.kind===o.kind)).map(o=>o.kind);      // instruments that came with this ding
-  build('kind',[prefs.favs,mine,here,d.tracks.map(o=>o.tone)],()=>{const g=(label,ks)=>{const o=document.createElement('optgroup');o.label=label;o.append(...ks.map(k=>opt(k,soundName(k,toneOf(k)))));return ks.length?[o]:[]},rest=ks=>[...new Set(ks)].filter(k=>!prefs.favs.includes(k)),all=rest(Object.keys(KINDS));
-    return prefs.favs.length||mine.length||here.length?[...g('★ Favourites',prefs.favs),...g('My instruments',rest(mine.map(m=>m.kind))),...g('Came with this ding',rest(here)),...g(prefs.favs.length?'More sounds':'Sounds',all)]:all.map(k=>opt(k,KINDS[k][0]))});
+  const val=valueOf(t),here=[...new Set(d.tracks.map(valueOf))].filter(v=>v.startsWith('h:'));      // sounds that came with this ding
+  build('kind',[prefs.favs,mine,here,val,called(t)],()=>{const g=(label,ks)=>{const o=document.createElement('optgroup');o.label=label;o.append(...ks.map(v=>{const x=fromValue(v);return opt(v,v===val?called(t):soundName(x.kind,x.name))}));return ks.length?[o]:[]},rest=ks=>ks.filter(k=>!prefs.favs.includes(k)),all=rest(Object.keys(KINDS));
+    return[...g('★ Favourites',prefs.favs),...g('My sounds',rest(mine.map(m=>'s:'+m.name))),...g('Came with this ding',here),...g(prefs.favs.length||mine.length||here.length?'More sounds':'Sounds',all)]});
   $('maker').textContent=parts(t.kind)?'Change this instrument':'Make an instrument';$('maker').disabled=!!rec;
-  $('strum').checked=t.strum;$('kind').value=t.kind;$('back').hidden=!astray(t);$('back').disabled=!!rec;$('back').textContent=t.kind===t.home.kind?'Reset this sound':'Reset to '+called(t.home);$('moved').hidden=!astray(t,SOUND.slice(2));const f=prefs.favs.includes(t.kind);$('fav').setAttribute('aria-pressed',f);$('fav').setAttribute('aria-label','Favourite: '+called(t));$('fav').title=f?'Remove from favourites':'Add to favourites';
+  $('strum').checked=t.strum;$('kind').value=val;const off=astray(t),stray=val.startsWith('h:');$('unsaved').hidden=!off&&!stray;$('back').hidden=!off;$('back').disabled=$('keep').disabled=$('mysounds').disabled=!!rec;$('moved').hidden=!off;$('fav').disabled=stray;const f=prefs.favs.includes(val);$('fav').setAttribute('aria-pressed',f);$('fav').setAttribute('aria-label','Favourite: '+called(t));$('fav').title=f?'Remove from favourites':'Add to favourites';
   $('usebeat').checked=!!d.bpm;$('secs').hidden=!!d.bpm;$('beat').hidden=$('clickbox').hidden=!d.bpm;$('click').checked=prefs.click;
   if(document.activeElement!==$('length'))$('length').value=+d.len.toFixed(2);
   if(d.bpm){if(document.activeElement!==$('bpm'))$('bpm').value=d.bpm;$('beats').value=d.beats;build('bars',most(d),()=>Array.from({length:most(d)},(_,i)=>opt(i+1)));$('bars').value=barsOf(d)}}
@@ -772,12 +792,17 @@ $('undo').onclick=()=>{if(!past.length)return;const{name,open:o,cur:c,...was}=pa
 $('reset').onclick=()=>{load(one('bell',[],0,.5,.5,.5),fresh());say('Here’s a blank one. Your saved dings are untouched, and Undo brings the last one back.')};
 $('modes').onclick=e=>{const m=e.target.closest('button')?.dataset.mode;if(!m||m===mode)return;if(queue||m==='playlist')stop();mode=prefs.mode=m;write('ding.prefs',prefs);draw();
   say(m==='ding'&&!simple(d)?`You’re placing strikes on layer ${cur+1}. Its other layers and timing are kept, and are under Compose.`:'')};
-$('back').onclick=()=>{const t=T(),h=copy(t.home);mark();for(const k of SOUND)delete t[k];Object.assign(t,h);changed(true);if(sounding(t))heard();say(`${d.tracks.length>1?nameOf(t,cur)+' is':'The sound is'} back to how it was. Undo reverses this.`);$('kind').focus()};
+$('back').onclick=()=>{const t=T();mark();Object.assign(t,copy(t.home));changed(true);if(sounding(t))heard();say(`${called(t)} is back to how it was. Undo reverses this.`);$('kind').focus()};
 $('strum').onchange=()=>{mark();T().strum=$('strum').checked;changed(true);if(sounding(T()))heard()};
-$('kind').onchange=()=>{mark();const k=$('kind').value;T().tone=parts(k)?toneOf(k):undefined;T().kind=k;if(GUITARS[T().kind])T().strum=true;changed(true);sounding(T())?heard():preview(K[K.length>>1])};
-$('fav').onclick=()=>{const k=T().kind,i=prefs.favs.indexOf(k);i<0?prefs.favs.push(k):prefs.favs.splice(i,1);write('ding.prefs',prefs);draw();say(soundName(k,toneOf(k))+(i<0?' is now at the top of the sounds list.':' is no longer a favourite.'))};
-function newLayer(job){const j=JOBS[job],used=d.tracks.map(t=>t.kind),kind=[...prefs.favs,...Object.keys(KINDS)].find(k=>!used.includes(k))||'bell';
-  d.tracks.push(clean({tracks:[{kind,tone:toneOf(kind),hits:[],clang:.3,...j?.[1],part:j?job:'',color:COLORS.findIndex((_,i)=>!d.tracks.some(t=>t.color===i))}]}).tracks[0]);cur=d.tracks.length-1;sel=-1}
+// Gives this layer a sound from the list. A saved sound brings its sliders. A built-in one keeps the layer's, unless those came from a saved sound.
+function choose(v){const t=T(),x=fromValue(v);if(!x)return;mark();const own=x.soft!=null?x:t.home.tone&&!x.name?{pitch:0,soft:.5,ring:.5,clang:.3,strum:false}:null;
+  t.kind=x.kind;if(x.name)t.tone=x.name;else delete t.tone;if(own)for(const k of SET)t[k]=own[k];
+  if(GUITARS[t.kind]&&x.soft==null)t.strum=t.home.strum=true;
+  t.home=own?soundIs(t):{...t.home,kind:t.kind,tone:t.tone};changed(true);sounding(t)?heard():preview(K[K.length>>1])}
+$('kind').onchange=()=>choose($('kind').value);
+$('fav').onclick=()=>{const v=valueOf(T()),x=fromValue(v),i=prefs.favs.indexOf(v);if(v.startsWith('h:'))return;i<0?prefs.favs.push(v):prefs.favs.splice(i,1);write('ding.prefs',prefs);draw();say(soundName(x.kind,x.name)+(i<0?' is now at the top of the sounds list.':' is no longer a favourite.'))};
+function newLayer(job){const j=JOBS[job],used=d.tracks.map(valueOf),x=fromValue([...prefs.favs,...Object.keys(KINDS)].find(k=>!used.includes(k))||'bell');
+  d.tracks.push(clean({tracks:[{...(j?.[1]||{clang:.3,...x,name:'',tone:x.name}),hits:[],part:j?job:'',color:COLORS.findIndex((_,i)=>!d.tracks.some(t=>t.color===i))}]}).tracks[0]);cur=d.tracks.length-1;sel=-1}
 $('add').onchange=()=>{const job=$('add').value;$('add').value='';if(!job)return;mark();newLayer(job);changed(true);aim();say(`${nameOf(T(),cur)} added, with the ${called(T())} sound. Press Record to play it over the others, or place strikes on the keys.`)};
 $('lay').onchange=()=>{const v=$('lay').value.trim(),t=T();mark();t.name=v===(JOBS[t.part]?.[0]||'Layer '+(cur+1))?'':v;changed(true);$('lay').value=nameOf(t,cur)};
 $('colors').onclick=e=>{const i=[...$('colors').children].indexOf(e.target);if(i<0)return;mark();T().color=i;changed(true)};
@@ -873,7 +898,6 @@ $('lname').onchange=()=>{list.name=$('lname').value.trim()||'My playlist';$('lna
 $('queue').onclick=()=>{if(!any())return;$('save').onclick();const name=open;if(list.items.length>=QUEUE)return enqueue(name);list.items.push(name);listed();say(name+' saved, and added to the playlist as number '+list.items.length+'.','Go to playlist',()=>$('modes').lastElementChild.click())};
 $('save').onclick=()=>{if(!any())return;let name=title()||fresh();const i=shelf.findIndex(s=>s.name===name&&name===open),old=shelf[i];
   if(old)shelf[i]={name,d:bare(d)};else shelf.unshift({name:name=free(name),d:bare(d)});
-  for(const t of d.tracks)t.home=soundIs(t);                   // what was saved is now what Reset goes back to
   open=name;$('name').value=name;const ok=write('ding.shelf',shelf);keepNow();draw();shelfDraw();listed();
   const t=name+(old?' saved over the earlier version.':' saved.')+(ok?'':' This browser won’t remember it after you close the page, so export it too.');
   old?say(t,'Keep both',()=>{const j=shelf.findIndex(s=>s.name===name);shelf.splice(j+1,0,{name:free(name),d:old.d});write('ding.shelf',shelf);shelfDraw()}):say(t)};
@@ -905,8 +929,8 @@ function mkDraw(fresh){const m=MADE[mk.type],near=m[6].map(([n,x,y])=>[Math.hypo
   if(!mk.named)$('mname').value=plainName(mk);mkMoved()}
 const mkMoved=()=>$('mback').hidden=!mk.start||mkind()===mk.start.kind&&$('mname').value===mk.start.name;
 function mkHear(ns=[K[K.length>>1]]){mk.heard=[mk.x,mk.y,performance.now()];const s=mix({...d,loop:false,tracks:[{...T(),kind:mkind(),mute:false,vol:1,strum:false,hits:ns.map((n,i)=>[i*.45,n])}]});ready(()=>{fade(shot);shot=source(s,0)})}
-$('maker').onclick=()=>{if(rec)return;stop();const t=T(),p=parts(t.kind);mk=p?{...p,from:t.kind,named:true}:{type:'strings',play:'twang',x:58,y:30,named:false};if(p)$('mname').value=called(t);
-  $('mh').textContent=p?'Change this instrument':'Make an instrument';$('mdel').hidden=!mine.some(m=>m.kind===t.kind);mkDraw(true);mk.start={...mk,kind:mkind(),name:$('mname').value};mkMoved();$('mk').showModal()};
+$('maker').onclick=()=>{if(rec)return;stop();const t=T(),p=parts(t.kind);mk=p?{...p,from:t.kind,named:true}:{type:'strings',play:'twang',x:58,y:30,named:false};if(p)$('mname').value=soundName(t.kind,t.tone);
+  $('mh').textContent=p?'Change this instrument':'Make an instrument';mkDraw(true);mk.start={...mk,kind:mkind(),name:$('mname').value};mkMoved();$('mk').showModal()};
 $('mback').onclick=()=>{const o=mk.start;mk={...o,start:o,heard:mk.heard};$('mname').value=o.name;mkDraw(true);mkHear();$('spot').focus()};
 $('mtype').onchange=()=>{mk.type=$('mtype').value;mkDraw(true);mkHear()};$('mplay').onchange=()=>{mk.play=$('mplay').value;mkDraw();mkHear()};
 $('mname').oninput=()=>{mk.named=!!$('mname').value.trim();mkMoved()};
@@ -920,16 +944,34 @@ $('mhear').onclick=()=>mkHear([K[0],K[K.length>>1],K[K.length-1]]);
 const quiet=()=>{if(shot)fade(shot);shot=null;$('mk').close()};
 $('mno').onclick=quiet;$('mk').addEventListener('cancel',()=>{if(shot)fade(shot);shot=null});
 const keepMine=()=>write('ding.instruments',mine);
-// Saving over a name changes that instrument. Dings already saved keep the sound they were made with.
-function mkSave(){const before=[copy(mine),[...prefs.favs]];const kind=mkind(),name=$('mname').value.trim()||plainName(mk),old=mine.find(m=>m.name.toLowerCase()===name.toLowerCase());
-  if(old&&old.kind!==kind)prefs.favs=[...new Set(prefs.favs.map(k=>k===old.kind?kind:k))];
-  const i=old?mine.indexOf(old):mine.findIndex(m=>m.kind===kind);mine=mine.filter((m,j)=>j===i||m.kind!==kind);const at=old?mine.indexOf(old):i;at<0?mine.push({kind,name}):mine[at]={kind,name};
-  const stored=keepMine();write('ding.prefs',prefs);quiet();mark();const at0=past.length,was=T().kind,h=T().home;if(mk.from&&h.kind===mk.from){h.kind=kind;h.tone=name}T().kind=kind;T().tone=name;for(const t of d.tracks)if(t.kind===kind)t.tone=name;changed(true);
-  if(stored&&old&&old.kind!==kind)return say(`${name} is changed.`,'Put it back',()=>{[mine,prefs.favs]=before;keepMine();write('ding.prefs',prefs);if(past.length===at0&&!locked())$('undo').onclick();else draw();say(`${name} is as it was.`)});
-  say(stored?`${name} is ${old||was===kind?'updated':'in your sounds list'}.`:`This layer now uses ${name}, but this browser wouldn’t keep it in the list.`)}
+const tail=ok=>ok?'':' This browser won’t remember it after you close the page, so export it too.';
+// Puts a sound in the list, over an older version if there is one, and gives it to this layer. Dings already saved keep the sound they were made with.
+function store(entry,old){const before=copy(mine);old?mine[mine.indexOf(old)]=entry:mine.push(entry);const ok=keepMine(),t=T();mark();const at=past.length;t.kind=entry.kind;t.tone=entry.name;t.home=soundIs(t);changed(true);
+  if(!old)return say(entry.name+' is in your sounds list.'+tail(ok));
+  say(entry.name+' is updated. Dings you’ve already saved keep the old version.'+tail(ok),'Put it back',()=>{mine=before;keepMine();if(past.length===at&&!locked()&&!rec)$('undo').onclick();else draw();say(entry.name+' is as it was.')})}
+const settings=()=>Object.fromEntries(SET.map(k=>[k,T()[k]]));
+// Under its own name, a changed instrument replaces the saved one. Under another, it is a new one.
+function mkSave(){const name=$('mname').value.trim()||plainName(mk),e=mk.from&&entryOf(T()),old=e&&e.name.toLowerCase()===name.toLowerCase()?e:null;quiet();store({kind:mkind(),name:old?old.name:freeSound(name),...settings()},old)}
 $('mok').onclick=mkSave;$('mk').querySelector('form').onsubmit=e=>{e.preventDefault();mkSave()};
-$('mdel').onclick=()=>{const i=mine.findIndex(m=>m.kind===mk.from),gone=mine[i],fav=prefs.favs.slice();if(!gone)return;mine.splice(i,1);prefs.favs=fav.filter(k=>k!==gone.kind);keepMine();write('ding.prefs',prefs);quiet();draw();
-  say(`${gone.name} is off your list. Dings that use it still sound the same.`,'Put it back',()=>{mine.splice(i,0,gone);prefs.favs=fav;keepMine();write('ding.prefs',prefs);draw()})};
+// ---- my sounds: save, use, export, import ----
+const tell=(t,label,act)=>{$('snsay').textContent=t;if(label){const b=btn(label,'','',()=>{tell('');act()});b.type='button';$('snsay').append(' ',b)}};
+function sheet(saving){tell('');const t=T(),e=entryOf(t),now=soundName(t.kind,t.tone);$('snsave').hidden=!saving;$('snlist').hidden=saving;$('sh2').textContent=saving?'Save this sound':'My sounds';
+  if(saving){$('snname').value=freeSound(now);$('snup').hidden=!e||!astray(t);$('snup').textContent='Update '+now}else mineDraw();
+  if(!$('sn').open)$('sn').showModal();if(saving){$('snname').focus();$('snname').select()}}
+function mineDraw(){$('sounds').replaceChildren(...mine.map((m,i)=>{const b=[btn(m.name,'','Use '+m.name,()=>{$('sn').close();choose('s:'+m.name)}),btn('Export','','Export '+m.name,()=>share([m],slug(m.name)+'-sound.json')),btn('×','','Remove '+m.name,()=>{
+    const fav=prefs.favs.slice(),save=()=>{keepMine();write('ding.prefs',prefs);draw();mineDraw()};mine.splice(i,1);prefs.favs=fav.filter(k=>k!=='s:'+m.name);save();tell(m.name+' is off your list. Dings that use it still sound the same.','Put it back',()=>{mine.splice(i,0,m);prefs.favs=fav;save()})})];
+    b.forEach(x=>x.type='button');b[2].className='x';return li(...b)}));$('nosounds').hidden=!!mine.length;$('snall').disabled=!mine.length}
+async function share(list,file){say('');await give(file,soundsText(list),'application/json');tell($('say').textContent)}
+// Adds sounds to the list. One that is already there is skipped, and a name that is taken gets a number, so nothing is replaced.
+function adoptSounds(list){let n=0,renamed=[];for(const m of list){if(mine.some(o=>o.name===m.name&&o.kind===m.kind&&SET.every(k=>o[k]===m[k])))continue;const name=freeSound(m.name);if(name!==m.name)renamed.push(name);mine.push({...m,name});n++}
+  const ok=keepMine();draw();return(n?`${n} sound${n>1?'s':''} added to your list.`:'You already have all of those.')+(renamed.length?` Some names were taken, so look for ${renamed.slice(0,3).join(', ')}${renamed.length>3?' and others':''}.`:'')+(ok?'':' This browser won’t remember them after you close the page.')}
+$('keep').onclick=()=>sheet(true);$('mysounds').onclick=()=>sheet(false);$('snnew').onclick=()=>sheet(true);$('snno').onclick=$('snshut').onclick=()=>$('sn').close();
+$('snup').onclick=()=>{const e=entryOf(T());$('sn').close();if(e)store({kind:T().kind,name:e.name,...settings()},e)};
+const saveNew=()=>{const name=$('snname').value.trim();if(!name)return tell('Give it a name first.');const c=clash(name);if(c)return tell(c+' Pick another name.');$('sn').close();store({kind:T().kind,name,...settings()})};
+$('snok').onclick=saveNew;$('sn').querySelector('form').onsubmit=e=>{e.preventDefault();if(!$('snsave').hidden)saveNew()};
+$('snall').onclick=()=>share(mine,'my-sounds.json');$('snin').onclick=()=>$('snpick').click();
+$('snpick').onchange=async()=>{const f=$('snpick').files[0];$('snpick').value='';if(!f)return;let r;try{r=f.size>5e6?{bad:'big'}:fromText(await f.text())}catch{r={bad:'broken'}}
+  if(r.sounds){const t=adoptSounds(r.sounds);mineDraw();tell(t)}else tell(r.dings?'That’s a ding file. Import it from the File menu.':r.bad==='newer'?WHY.newer:'That isn’t a file of sounds.')};
 $('import').onclick=()=>{$('paste').value='';$('bad').textContent='';$('dlg').showModal()};
 $('cancel').onclick=()=>$('dlg').close();$('pick').onclick=()=>$('picker').click();
 // Adds dings to the saved ones, skipping any already there. Gives how many were new and the name each ended up with.
@@ -941,6 +983,7 @@ function openList({dings,playlist}){const{names}=adopt(dings);stop();const old=l
 const play0=()=>playList();
 function bring(text){const r=fromText(text);if(r.bad){$('bad').textContent=r.bad==='newer'?WHY.newer:'That isn’t a whole ding. Check that all of the link, text or file is there.';return}
   $('dlg').close();
+  if(r.sounds)return say(adoptSounds(r.sounds));
   if(!r.many){const{name,d:x}=r.dings[0];load(x,name||fresh());return say((name||'The ding')+' is open. Save it to keep it in this browser.')}
   if(r.playlist)return openList(r);const{n,ok}=adopt(r.dings);
   say((n?`${n} ding${n>1?'s':''} added to your saved dings.`:'You already have all of those.')+(ok?'':' This browser won’t remember them after you close the page.'))}
