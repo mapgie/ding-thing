@@ -11,7 +11,7 @@ While a song is open, a drop-down above Layers switches between its dings. Chang
 
 A song file holds every ding and their order, and opens as a song. In the code and in files it is still called a playlist, so older files keep working.
 
-"Build a song step by step" leads from a first beat to a verse, a chorus and a whole song.
+**New ding…** opens a blank one. The arrow beside it also offers the **Wizard**, which leads from a first beat to a verse, a chorus and a whole song.
 
 A ding has a scale, which decides the keys on show. Changing it mutes strikes that no longer fit, and they come back if the scale does. They can also be shifted to the closest notes that fit. Each layer has its own key range, and changing it asks first if any strikes would fall outside it. None of this deletes a strike.
 
@@ -19,15 +19,23 @@ A ding has a scale, which decides the keys on show. Changing it mutes strikes th
 
 Changing the **BPM** speeds the whole ding up or down. **Only move the beat**, offered right after, puts the strikes back where they were and keeps the new beat, for lining the beat up with something you recorded freely.
 
-The Octave setting moves a layer by whole octaves, so it stays in its scale, and the arrows beside it move every note by a step. Dings made when pitch went by semitones still sound as they did, and the page offers to move their strikes to the keys they sound like.
+Every layer follows the ding's scale unless it is given its own in **Keys**. There its notes can also move by steps of the scale, or by semitones with the key going along, and it can sound an octave higher or lower. Layers from when pitch went by semitones still sound as they did, and the page offers to move their strikes to the keys they sound like, in their own key or fitted to the ding's.
+
+The grid is as tall as its keys, and Play, Record, Loop and Undo stay at the bottom of the screen. On a touch screen a swipe over the grid scrolls the page. A tap adds a strike, and a strike moves when it is dragged sideways, or held for a moment first.
+
+The toolbar over the grid has two tools, **Add** and **Select**, and whichever is lit stays on. The buttons beside them act on what's selected, and are greyed when nothing is. **Group** ties the selected strikes together until **Ungroup**, and a line joins them on the grid. Touching one takes the whole group, and tapping it again takes just that one. Groups of strikes are saved with the ding, and have nothing to do with groups of layers.
+
+**Snap** puts strikes on the beat, the half beat or the quarter beat as they are placed, moved and recorded. It needs beats and bars, and is off until it is picked. Strikes already there stay where they are until **Line up** is pressed.
+
+The keys are locked while a ding plays. **Unlock**, beside Play, lets strikes be added, moved and removed as it plays, and every visit starts locked. While an instrument is being made, its layer plays it. It isn't part of the ding, its files or its links until it is saved.
 
 Moving a sound's sliders marks it "(unsaved)". **Save this sound** keeps it under its own name in **My sounds**, next to made instruments, with its pitch, softness, ring length, clang and strum. Volume belongs to the layer. The list stays in the browser, each ding carries the sounds it uses, and My sounds can export one or all of them to a file and import them again.
 
-**Accessibility…** in the File menu has three separate choices, kept in the browser: shortcuts that need Ctrl and Shift (Cmd and Shift on a Mac), a shape for each family of colours, and larger buttons and keys. With all three off, everything that is dragged or swiped can also be done with taps and from the keyboard. Tab reaches the keys, where the arrows move a marker and Enter adds a strike.
+**Accessibility**, at the bottom of the page next to Help, has three separate choices, kept in the browser: shortcuts that need Ctrl and Shift (Cmd and Shift on a Mac), a shape for each family of colours, and larger buttons and keys. With all three off, everything that is dragged or swiped can also be done with taps and from the keyboard. Tab reaches the keys, where the arrows move a marker and Enter adds a strike.
 
-Layer colours come as brights and pastels, 24 of each, and a ding can mix them.
+Layer colours come as brights and pastels, 24 of each, and a ding can mix them. `START` is the order new layers take them in.
 
-The half-filled circle at the top chooses a **theme**: Tidy, Flat or Studio, each light, dark or following the device. The choice stays in the browser and is not part of a ding. A theme is a block of CSS under `data-look` in `index.html`, mostly the same variables with other values.
+The half-filled circle at the top chooses a **theme**: Tidy, Flat or Studio, each light, dark or following the device. It starts as Flat in dark. The choice stays in the browser and is not part of a ding. A theme is a block of CSS under `data-look` in `index.html`, mostly the same variables with other values.
 
 Every sound is calculated in the page. There are no recordings.
 
@@ -55,10 +63,11 @@ Everything else goes out as version 3, or as version 4 if the ding plays more th
 | `scale`, `root` | One of `SCALES` in `index.html`, and its starting note from 0 (C) to 11 (B) |
 | `kind` | The sound, one of `KINDS` in `index.html`, or a made instrument such as `my-drum-strum-50-32`: type, way of playing, across and up, each 0 to 100. Version 1 is always marimba. |
 | `tone` | The name of a saved sound or made instrument, which can be empty. Only there, on every layer, when a layer uses one. |
-| `hits` | One `time-note` pair per strike, joined by dots. Time is in milliseconds. Notes are numbered by semitone, and 60 is middle C. Up to 128 strikes. A third part marks a strike muted by a change of scale or range. |
+| `hits` | One `time-note` pair per strike, joined by dots. Time is in milliseconds. Notes are numbered by semitone, and 60 is middle C. Up to 128 strikes. A third part marks a strike muted by a change of scale or range. A strike in a group ends with `_` and the group's number, and the link is then version 6. |
 | `pitch` | Semitones added to every note, -12 to 12 |
 | `soft`, `ring`, `clang`, `vol` | 0 to 1 |
 | `mute` | 1 if the layer is muted |
+| `key` | The layer's own scale and root, such as `pent6`, or empty when it follows the ding. Only there, on every layer, when a layer has one. |
 | `part`, `layer`, `color` | The layer's job, its name, and its colour. The first two can be empty. |
 | `strum` | 1 if notes placed together are strummed |
 | `low`, `octs` | The layer's lowest key and its range in octaves |
