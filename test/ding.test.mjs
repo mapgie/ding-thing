@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 
 // The first script in the page is pure, so it can run here as it is.
 const page=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs,trueKeys,stepAll,inScale,transpose,ownKeys,keyed}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs,trueKeys,stepAll,inScale,transpose,ownKeys,keyed}')();
+const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs,trueKeys,stepAll,inScale,transpose,ownKeys,keyed,nearest,nextLine,lineUp,START,COLORS}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts,soundsText,settle,spread,last,runs,trueKeys,stepAll,inScale,transpose,ownKeys,keyed,nearest,nextLine,lineUp,START,COLORS}')();
 
 const BELL={hits:[[0,5],[.15,5],[.55,5],[.7,5]],pitch:0,soft:.5,ring:.5,clang:.5};
 const SPOON={hits:[[0,8],[.3,11],[.6,11],[1.2,11],[1.5,9]],pitch:-2,soft:.610450006673149,ring:.4759812336395395,clang:.1};
@@ -201,4 +201,17 @@ test('a layer can have its own key, and it travels',()=>{
   assert.equal(fromLink(toLink('x',p).replace('pent6','nope6')).bad,'broken');assert.ok(keysOf(p,t).includes(78)&&!keysOf(p,p.tracks[1]).includes(78));
   const hits=JSON.stringify(t.hits),was={scale:p.scale,root:p.root};p.scale='minor';p.root=0;refit(p,was);assert.equal(JSON.stringify(t.hits),hits);
   const q=clean({scale:'major',root:0,tracks:[{...BELL,hits:[[0,64]]}]});transpose(q,q.tracks[0],1);assert.equal(q.tracks[0].root,1);transpose(q,q.tracks[0],-1);assert.equal(q.tracks[0].scale,undefined);
+});
+
+test('snap goes to the nearest line, and never to the very end',()=>{
+  assert.equal(nearest(.3,.25,2),.25);assert.equal(nearest(.38,.25,2),.5);assert.equal(nearest(1.99,.25,2),1.75);assert.equal(nearest(0,.5,2),0);
+  assert.equal(nextLine(.3,.25,1),.5);assert.equal(nextLine(.3,.25,-1),.25);assert.equal(nextLine(.25,.25,1),.5);assert.equal(nextLine(0,.25,-1),0);
+  const r=lineUp([[.02,60],[.26,60],[.24,60],[.24,64],[1,67]],.25,2);assert.deepEqual(r.hits,[[0,60],[.25,60],[.25,64],[1,67]]);assert.deepEqual([r.moved,r.joined],[4,1]);
+  const a=[.3,60],b=[.8,60],s=lineUp([a,b],.25,2,new Set([b]));assert.deepEqual(s.hits,[[.3,60],[.75,60]]);
+});
+
+test('examples and new layers share their colours, and old dings keep theirs',()=>{
+  assert.deepEqual([...START].sort((a,b)=>a-b),Array.from({length:24},(_,i)=>i));assert.deepEqual(START.slice(0,4).map(i=>COLORS[i]),['#ffbfe0','#ffc28a','#ffa39e','#a6d4ff']);
+  const want={melody:15,bass:16,chords:13,rhythm:10};for(const l of [...SONGS.map(s=>s[2]),...WHOLE.flatMap(w=>w[2].map(x=>x[1]))])for(const t of fromLink(l).d.tracks)if(want[t.part]!=null)assert.equal(t.color,want[t.part]);
+  assert.deepEqual(clean({tracks:[{...BELL,hits:[]},{...BELL,hits:[]}]}).tracks.map(t=>t.color),[0,1]);
 });
