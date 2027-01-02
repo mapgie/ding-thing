@@ -173,3 +173,11 @@ test('a ding holds 12 layers, and one with more than 6 says it is too new for ol
   assert.match(toLink('Six',big(6)),/&v=3$/);assert.match(toLink('Seven',big(7)),/&v=5$/);
   const x=mix(p);assert.ok(x.every(v=>Math.abs(v)<=.8501));mix(big(7));assert.deepEqual(mix(p),x);
   const q=big(12);q.tracks[3].hits[0][1]+=2;assert.notDeepEqual(mix(q),x);assert.deepEqual(mix(p),x)});
+
+test('groups travel in links and files, stay together, and dings without them go out as before',()=>{
+  const four=(...g)=>clean({...BAND,tracks:g.map((group,i)=>({...BELL,kind:'knock',name:'L'+i,group}))}),names=p=>p.tracks.map(t=>t.name).join();
+  const p=four('','Low & slow','Low & slow',''),link=toLink('G',p);assert.match(link,/&v=5$/);assert.deepEqual(p.tracks.map(t=>t.group),[undefined,'Low & slow','Low & slow',undefined]);
+  assert.deepEqual(fromLink(link).d,p);assert.deepEqual(fromText(toText([{name:'G',d:p}])).dings[0].d,p);
+  assert.equal(names(four('A','','A','B')),'L0,L2,L1,L3');assert.equal(names(four('','','','')),'L0,L1,L2,L3');
+  assert.ok(!('group' in BAND.tracks[0]));assert.doesNotMatch(toLink('Band',BAND),/group/);assert.deepEqual(mix(p),mix(four('','','','')));
+  assert.equal(fromLink(link.replace('&group=','&grope=')).bad,'broken')});
