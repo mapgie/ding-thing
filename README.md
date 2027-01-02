@@ -10,7 +10,7 @@ It is one page, `index.html`, with no build step. Dings you save stay in your br
 
 Ding and Compose work on the same ding. In Compose, "Build a song step by step" leads from a first beat to a verse, a chorus and a playlist.
 
-A ding has a scale, which decides the keys on show. Changing it mutes strikes that no longer fit, and they come back if the scale does. They can also be shifted to the closest notes that fit. Each layer has its own key range.
+A ding has a scale, which decides the keys on show. Changing it mutes strikes that no longer fit, and they come back if the scale does. They can also be shifted to the closest notes that fit. Each layer has its own key range, and changing it asks first if any strikes would fall outside it. None of this deletes a strike.
 
 **Make an instrument** sets what it is made of, how it is played, and where it sits on a grid: across for how long it rings, up for how far it strays from a clean note. 
 

@@ -166,6 +166,8 @@ dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
 <div id="snlist"><ul id="sounds"></ul><p id="nosounds" class="dim">Nothing here yet. Change a sound or make an instrument, then save it.</p>
 <div class="row"><button type="button" id="snnew">Save current sound</button><button type="button" id="snin">Import</button><button type="button" id="snall">Export all</button><span style="flex:1"></span><button type="button" class="plain" id="snshut">Close</button></div></div>
 <p id="snsay" role="status"></p><input type="file" id="snpick" accept=".json,.txt,application/json,text/plain" hidden></form></dialog>
+<dialog id="rg" aria-labelledby="rgh" aria-describedby="rgsay"><form method="dialog"><h2 id="rgh">Some strikes won’t fit</h2><p id="rgsay"></p><p class="dim">Nothing will be deleted. Muted strikes come back if you change the keys back.</p>
+<div class="row"><button type="button" id="rgshift" class="go">Move them by octaves</button><button type="button" id="rgmute">Mute them</button><button type="button" class="plain" id="rgno">Cancel</button></div></form></dialog>
 <dialog id="mk" aria-labelledby="mh"><form method="dialog"><div class="head"><h2 id="mh">Make an instrument</h2><button type="button" id="mback" hidden>Reset</button></div>
 <div class="two"><label class="f">It’s made of<select id="mtype"></select></label><label class="f">You<select id="mplay"></select></label></div>
 <div id="gridbox"><span id="gy1"></span><div id="grid" role="group" aria-label="Shape of the sound"><div id="marks" aria-hidden="true"></div><button type="button" id="spot"></button></div><span class="ends"><span>Short</span><span id="gy0"></span><span>Ringing</span></span></div>
@@ -196,10 +198,11 @@ function refit(p,was,ranged){
     const far=(t===ranged||h[2]?.[0]==='R')&&!inRange(t,h[1]),home=h[2]?h[2].replace('R',''):id(was);
     if(far||!inScale(p,h[1])&&home!==to)h[2]=(far?'R':'')+home;else h.length=2}}
 // Moves every muted strike to the closest note that fits. When two are as close, the one at the same step of the scale wins, then the one that agrees with what sounds around it, then the one nearer the strike before.
-function shift(p){
+// One that would land on a strike already there stays muted instead, so nothing is ever lost. Given a layer, it moves only what is outside that layer's keys.
+function shift(p,only){
   let moved=0;const steps=SCALES[p.scale][1];
   for(const t of p.tracks){
-    for(const h of t.hits.slice().sort((a,b)=>a[0]-b[0])){if(!h[2])continue;
+    for(const h of t.hits.slice().sort((a,b)=>a[0]-b[0])){if(!h[2]||only&&(t!==only||h[2][0]!=='R'))continue;
       let n=h[1];if(h[2][0]==='R'){while(n<t.low)n+=12;while(!inRange(t,n)&&n-12>=t.low)n-=12}
       const m=h[2].replace('R','').match(/^([a-z]+)(\d+)$/),from=SCALES[m[1]][1],step=+m[2]===p.root&&from.length===steps.length?steps[from.indexOf((n-p.root+120)%12)]:null;
       const near=p.tracks.flatMap(o=>o.mute?[]:o.hits.filter(x=>!x[2]&&Math.abs(x[0]-h[0])<.3).map(x=>x[1]%12)),before=t.hits.filter(x=>!x[2]&&x[0]<h[0]).sort((a,b)=>b[0]-a[0])[0]?.[1]??n;
@@ -207,9 +210,9 @@ function shift(p){
       for(let x=n-12;x<=n+12;x++){if(x<LOWEST||x>HIGHEST||!inScale(p,x)||strict&&!inRange(t,x))continue;
         const rank=[Math.abs(x-n),step!=null&&(x-p.root+120)%12===step?0:1,-near.filter(y=>y===x%12).length,Math.abs(x-before),x];
         if(!best||rank.find((v,i)=>v!==best[0][i])<best[0][rank.findIndex((v,i)=>v!==best[0][i])])best=[rank,x]}
-      if(best){h[1]=best[1];h.length=2;moved++}}
-    // two strikes that end up on the same spot become one
-    t.hits=t.hits.filter((h,i)=>h[2]||!t.hits.slice(0,i).some(o=>!o[2]&&o[1]===h[1]&&Math.abs(o[0]-h[0])<.005))}
+      // out of range and nothing else, so octaves alone will do, even for a note outside the scale
+      if(strict&&h[2].slice(1)===p.scale+p.root&&inRange(t,n))best=[[],n];
+      if(best&&!t.hits.some(o=>o!==h&&!o[2]&&o[1]===best[1]&&Math.abs(o[0]-h[0])<.005)){h[1]=best[1];h.length=2;moved++}}}
   return moved}
 // What one tap adds, as semitones above the key. Fit picks the third and fifth that are in the scale.
 const TAPS={one:['One note',[0]],fit:['A chord that fits the scale'],major:['Major chord',[0,4,7]],minor:['Minor chord',[0,3,7]],power:['Power chord (root, fifth, octave)',[0,7,12]],seven:['Seventh',[0,4,7,10]],min7:['Minor seventh',[0,3,7,10]],maj7:['Major seventh',[0,4,7,11]],sus:['Suspended fourth',[0,5,7]],dim:['Diminished',[0,3,6]],octave:['Octave',[0,12]],gmajor:['Guitar chord, major (six strings)',[0,7,12,16,19,24]],gminor:['Guitar chord, minor (six strings)',[0,7,12,15,19,24]]};
@@ -838,9 +841,21 @@ $('fill').onclick=()=>{takes=0;pattern();say('That’s a starting point. Press P
 function rescale(change,ranged){const was={scale:d.scale,root:d.root};mark();change();refit(d,was,ranged);sel=-1;fitted=false;undoScale=past.length;changed(true);aim();live();say('')}
 $('cancelscale').onclick=()=>$('undo').onclick();
 $('scale').onchange=()=>rescale(()=>d.scale=$('scale').value);$('root').onchange=()=>rescale(()=>d.root=+$('root').value);
-$('low').onchange=()=>rescale(()=>T().low=+$('low').value,T());$('octs').onchange=()=>rescale(()=>T().octs=+$('octs').value,T());
+// A new lowest key or number of octaves asks first if strikes would end up outside it. Nothing changes until there is an answer.
+let asked=null;const many=(n,a,b)=>n+' '+(n===1?a:b);
+function rerange(k,v){const t=T(),next={...d,tracks:d.tracks.map(copy)},u=next.tracks[cur],to=()=>T()[k]=v;u[k]=v;refit(next,d,u);
+  const out=u.hits.filter((h,i)=>h[2]?.[0]==='R'&&t.hits[i][2]?.[0]!=='R');if(!out.length)return rescale(to,t);
+  const low=out.filter(h=>h[1]<u.low).length,high=out.length-low;$(k).value=t[k];asked=to;
+  $('rgsay').textContent=`${many(out.length,'strike','strikes')}${d.tracks.length>1?' in '+nameOf(t,cur):''} would be outside the new keys`+(low&&high?`: ${low} too low and ${high} too high.`:out.length===1?`, because it’s too ${low?'low':'high'}.`:`, because they’re too ${low?'low':'high'}.`);
+  $('rg').showModal()}
+const answer=how=>{$('rg').close();const to=asked;asked=null;if(!to)return;rescale(to,T());const t=T(),was=t.hits.filter(h=>h[2]?.[0]==='R').length;fitted=true;
+  if(how==='mute'){draw();return say(`${many(was,'strike is','strikes are')} muted, not deleted. Change the keys back and they’ll sound again.`)}
+  const n=shift(d,t),left=was-n;sel=-1;changed(true);aim();live();
+  say(`${many(n,'strike','strikes')} moved by octaves.`+(left?` ${many(left,'other would have doubled a note that’s already there, so it stays','others would have doubled notes that are already there, so they stay')} muted.`:'')+' Undo puts everything back.')};
+$('rgshift').onclick=()=>answer('shift');$('rgmute').onclick=()=>answer('mute');$('rgno').onclick=()=>$('rg').close();$('rg').onclose=()=>{asked=null};$('rg').querySelector('form').onsubmit=e=>e.preventDefault();
+$('low').onchange=()=>rerange('low',+$('low').value);$('octs').onchange=()=>rerange('octs',+$('octs').value);
 $('tap').onchange=()=>{tapAs=$('tap').value;draw();preview(chord(d,tapAs,K[Math.floor(K.length/3)]))};
-$('shift').onclick=()=>{mark();const n=shift(d);sel=-1;changed(true);aim();live();say(`${n} strike${n>1?'s':''} moved to the closest note${n>1?'s':''} that fit${n>1?'':'s'}. Undo puts ${n>1?'them':'it'} back.`)};
+$('shift').onclick=()=>{mark();const n=shift(d),left=mutedBy().reduce((a,x)=>a+x[1],0);sel=-1;fitted=true;changed(true);aim();live();say(`${many(n,'strike','strikes')} moved to the closest ${n===1?'note that fits':'notes that fit'}.`+(left?` ${many(left,'other would have doubled a note that’s already there, so it stays','others would have doubled notes that are already there, so they stay')} muted.`:'')+' Undo puts everything back.')};
 $('leave').onclick=()=>{fitted=true;draw();say('They’ll come back if you change the scale or range back. To shift them later, choose the scale again.')};
 
 // ---- the guide: one small step at a time, from a beat to a whole song ----

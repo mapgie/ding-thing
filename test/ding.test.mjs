@@ -136,3 +136,10 @@ test('saved sounds travel in dings, and in files of their own',()=>{
   assert.deepEqual(fromText(soundsText(list)).sounds,list);
   assert.equal(fromText('{"v":3,"sounds":[]}').bad,'broken');assert.equal(fromText('{"v":3,"sounds":[{"kind":"nope"}]}').bad,'broken');assert.equal(fromText('{"v":99,"sounds":[]}').bad,'newer');
   assert.deepEqual(fromText('{"v":3,"sounds":[{"kind":"bell","pitch":99,"soft":-1,"ring":0.5,"clang":0.5}]}').sounds,[{kind:'bell',name:'Bell',pitch:12,soft:0,ring:.5,clang:.5,strum:false}])});
+
+test('moving strikes into a new key range never loses one',()=>{
+  const p=clean({tracks:[{low:64,octs:2,hits:[[0,64],[0,76],[.5,67],[1,70],[1.5,88]]},{low:64,octs:2,hits:[[0,64]]}]}),[t,other]=p.tracks;
+  const before=JSON.stringify(t.hits);t.low=76;refit(p,p,t);assert.equal(t.hits.filter(h=>h[2]).length,3);
+  assert.equal(shift(p,t),2);                                    // 67 and the 70 outside the scale go up an octave as they are, but 64 would land on 76
+  assert.deepEqual(t.hits.map(h=>h[1]),[64,76,79,82,88]);assert.ok(t.hits[0][2]);assert.deepEqual(other.hits,[[0,64]]);
+  const q=clean({tracks:[{low:64,octs:2,hits:JSON.parse(before)}]}),u=q.tracks[0];for(const low of[28,76,40,64]){u.low=low;refit(q,q,u)}assert.equal(JSON.stringify(u.hits),before)});
