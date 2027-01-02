@@ -94,6 +94,7 @@ li button:first-child{flex:1;display:flex;justify-content:space-between;align-it
 #layers [aria-pressed=true]{background:var(--soft)}
 #layers .mute{width:44px;padding:0;flex:none}#layers .mute svg{margin:0;width:22px;height:22px;vertical-align:middle}#layers .mute[aria-pressed=true]{background:none;color:var(--rec)}
 #layers .sw,#colors button{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--edge);margin-right:9px;vertical-align:-1px}#layers li.off .strip,#layers li.off small{opacity:.4}
+.tag{display:inline-block;padding:0 7px;border-radius:7px;background:var(--soft);color:var(--ink);font-weight:500;overflow-wrap:anywhere}.tag i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px var(--card);margin-right:5px}
 #lay{flex:1 1 130px;width:auto}#colors{display:flex;flex-wrap:wrap}#colors button{width:26px;height:26px;min-height:0;padding:0;margin:9px 6px}#colors [aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--ink)}
 #add{width:auto;background-color:var(--soft);border-color:#0000;font-weight:500}
 #keys{background:var(--card);border-radius:14px;box-shadow:0 1px 2px var(--shade),0 4px 14px var(--shade)}#keys summary{min-height:44px;padding:10px 14px;cursor:pointer;font-weight:500;border-radius:14px}#keys .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:2px 14px 12px}#keys p{padding:0 14px 14px}.wide{grid-column:1/-1}
@@ -572,9 +573,11 @@ $('name').value=typeof now?.name==='string'?now.name.slice(0,30):firstVisit?FIRS
 hot?.snapshot?.(()=>({d,shelf,list,guide,name:$('name').value,open}));
 const keepMode=()=>{if(prefs.mode!==mode){prefs.mode=mode;write('ding.prefs',prefs)}};
 const keepNow=()=>homes()||keepMode()||write('ding.now',{...d,name:$('name').value,open});
-const say=(t,label,act)=>{$('say').textContent=t;if(label){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{say('');act()};$('say').append(b)}};
+// A layer's name inside a sentence is shown as a tag in quotes, because it's the user's own word and could be "bass" or "all". tag marks the place, and put draws it.
+const tag=i=>'\u0001'+i+'\u0001',put=(e,text)=>e.replaceChildren(...text.split('\u0001').map((x,k)=>{if(k%2===0)return x;const b=document.createElement('span'),sw=document.createElement('i');b.className='tag';sw.style.setProperty('--c',COLORS[d.tracks[x].color]);b.append(sw,'“'+nameOf(d.tracks[x],+x)+'”');return b}));
+const say=(t,label,act)=>{put($('say'),t);if(label){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{say('');act()};$('say').append(b)}};
 const note=n=>PITCHES[n%12]+(Math.floor(n/12)-1),nameOf=(t,i)=>t.name||JOBS[t.part]?.[0]||'Layer '+(i+1),esc=x=>x.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const mutedBy=()=>d.tracks.flatMap((t,i)=>{const n=t.hits.filter(h=>h[2]).length;return n?[[nameOf(t,i),n]]:[]}),scaleName=()=>PITCHES[d.root]+' '+SCALES[d.scale][0].toLowerCase();
+const mutedBy=()=>d.tracks.flatMap((t,i)=>{const n=t.hits.filter(h=>h[2]).length;return n?[[i,n]]:[]}),scaleName=()=>PITCHES[d.root]+' '+SCALES[d.scale][0].toLowerCase();
 
 // ---- drawing ----
 $('sliders').innerHTML=SL.map(([k,name,lo,hi,st])=>`<label class="s${k==='vol'?' compose':''}"><span>${name}<output id="${k}o"></output></span><input type="range" id="${k}" min="${lo}" max="${hi}" step="${st}"></label>`).join('');
@@ -629,17 +632,17 @@ function draw(){homes();
   $('rec').innerHTML=rec?STOP:REC;$('rec').title=rec?'Stop recording':'Record';$('rec').setAttribute('aria-label',$('rec').title);$('loop').setAttribute('aria-pressed',pl?list.loop:d.loop);$('loop').disabled=!!rec;
   document.body.classList.toggle('recording',!!rec);for(const i of['top','panel','lib','modes'])$(i).inert=!!rec;
   const names=d.tracks.map(nameOf);
-  const gone=mutedBy(),count=gone.reduce((a,x)=>a+x[1],0);if(!count)fitted=false;$('fit').hidden=pl||!count||fitted;$('cancelscale').hidden=undoScale!==past.length||locked();$('fitsay').textContent=`${count} strike${count>1?'s don’t':' doesn’t'} fit ${scaleName()}${d.tracks.some(o=>o.hits.some(h=>h[2]?.[0]==='R'))?' or the keys on show':''}, so ${count>1?'they’re':'it’s'} muted`+(d.tracks.length>1?' ('+gone.map(([n,c])=>n+' '+c).join(', ')+').':'.');
+  const gone=mutedBy(),count=gone.reduce((a,x)=>a+x[1],0);if(!count)fitted=false;$('fit').hidden=pl||!count||fitted;$('cancelscale').hidden=undoScale!==past.length||locked();put($('fitsay'),`${count} strike${count>1?'s don’t':' doesn’t'} fit ${scaleName()}${d.tracks.some(o=>o.hits.some(h=>h[2]?.[0]==='R'))?' or the keys on show':''}, so ${count>1?'they’re':'it’s'} muted`+(d.tracks.length>1?' ('+gone.map(([i,c])=>c+' in layer '+tag(i)).join(', ')+').':'.'));
   $('keysum').textContent='Keys: '+scaleName()+', '+(tapAs==='one'?'one note a tap':TAPS[tapAs][0].split(' (')[0].toLowerCase());$('scale').value=d.scale;$('root').value=d.root;$('tap').value=tapAs;$('low').value=t.low;$('octs').value=t.octs;
-  $('rangeof').textContent=(d.tracks.length>1?'Lowest key and octaves are for '+names[cur]+' only. ':'')+(K.length*24>$('scroll').clientHeight?'To see more keys, use the arrows under them, or drag the note names up or down.':'');$('rangeof').hidden=!$('rangeof').textContent;
+  put($('rangeof'),(d.tracks.length>1?'Lowest key and octaves only change your layer '+tag(cur)+'. ':'')+(K.length*24>$('scroll').clientHeight?'To see more keys, use the arrows under them, or drag the note names up or down.':''));$('rangeof').hidden=!$('rangeof').textContent;
   if(document.activeElement!==$('lay'))$('lay').value=names[cur];[...$('colors').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===t.color));$('fill').hidden=!!t.hits.length||!t.part||!d.bpm||!!guide;
   reach();$('guideme').hidden=!!guide||mode==='ding';$('guide').inert=!!rec;guideDraw();
-  $('which').textContent=d.tracks.length>1?names[cur]:'';
+  put($('which'),d.tracks.length>1?'For layer '+tag(cur):'');
   build('layers',[lock,cur,d.len,d.tracks.map(o=>[o.kind,o.tone,o.hits,o.mute,o.name,o.color,o.part])],()=>d.tracks.map((o,i)=>{
     const a=btn('','l'+i,'',()=>{cur=i;sel=-1;draw();aim()}),low=Math.min(...o.hits.map(h=>h[1])),span=Math.max(11,Math.max(...o.hits.map(h=>h[1]))-low);a.innerHTML=`<span class="sw" style="--c:${COLORS[o.color]}"></span>${esc(names[i])} <small>${esc(called(o))}, ${o.hits.length||'no'} strike${o.hits.length===1?'':'s'}</small>`;a.setAttribute('aria-pressed',i===cur);
     const s=document.createElement('span');s.className='strip';s.innerHTML=o.hits.map(([t,n])=>`<i style="left:${t/d.len*98}%;top:${(1-(n-low)/span)*11}px"></i>`).join('');a.append(s);
-    const m=btn('','m'+i,'Mute '+names[i],()=>{mark();o=d.tracks[i];o.mute=!o.mute;changed()});m.className='mute';m.title=o.mute?'Muted':'Mute';m.innerHTML=o.mute?OFF:ON;m.setAttribute('aria-pressed',o.mute);
-    const x=btn('×','x'+i,'Remove '+names[i],()=>{mark();d.tracks.splice(i,1);cur=clamp(cur-(i<cur),0,d.tracks.length-1);sel=-1;changed()});x.className='x';x.disabled=lock||d.tracks.length<2;
+    const m=btn('','m'+i,'Mute layer “'+names[i]+'”',()=>{mark();o=d.tracks[i];o.mute=!o.mute;changed()});m.className='mute';m.title=o.mute?'Muted':'Mute';m.innerHTML=o.mute?OFF:ON;m.setAttribute('aria-pressed',o.mute);
+    const x=btn('×','x'+i,'Remove layer “'+names[i]+'”',()=>{mark();d.tracks.splice(i,1);cur=clamp(cur-(i<cur),0,d.tracks.length-1);sel=-1;changed()});x.className='x';x.disabled=lock||d.tracks.length<2;
     const l=li(a,m,x);l.classList.toggle('off',o.mute);return l}));
   document.querySelectorAll('#list .x,#list .ed,#shelf .x').forEach(b=>b.disabled=lock||!!b.end);
   $('add').disabled=d.tracks.length>=LAYERS;
@@ -816,7 +819,7 @@ $('undo').onclick=()=>{if(!past.length||rec||locked())return;const{name,open:o,c
 // A blank ding. Saved dings stay as they are, and Undo brings back the ding and its name.
 $('reset').onclick=()=>{load(one('bell',[],0,.5,.5,.5),fresh());say('Here’s a blank one. Your saved dings are untouched, and Undo brings the last one back.')};
 $('modes').onclick=e=>{const m=e.target.closest('button')?.dataset.mode;if(!m||m===mode)return;if(queue||m==='playlist')stop();mode=prefs.mode=m;write('ding.prefs',prefs);draw();
-  say(m==='ding'&&!simple(d)?`You’re placing strikes on layer ${cur+1}. Its other layers and timing are kept, and are under Compose.`:'')};
+  say(m==='ding'&&!simple(d)?`You’re placing strikes on layer ${tag(cur)}. The other layers and timing are kept, and are under Compose.`:'')};
 $('back').onclick=()=>{const t=T();mark();Object.assign(t,copy(t.home));changed(true);heard();say(`${called(t)} is back to how it was. Undo reverses this.`);$('kind').focus()};
 $('strum').onchange=()=>{mark();T().strum=$('strum').checked;changed(true);heard()};
 // Gives this layer a sound from the list. A saved sound brings its sliders. A built-in one keeps the layer's, unless those came from a saved sound.
@@ -828,13 +831,13 @@ $('kind').onchange=()=>choose($('kind').value);
 $('fav').onclick=()=>{const v=valueOf(T()),x=fromValue(v),i=prefs.favs.indexOf(v);if(v.startsWith('h:'))return;i<0?prefs.favs.push(v):prefs.favs.splice(i,1);write('ding.prefs',prefs);draw();say(soundName(x.kind,x.name)+(i<0?' is now at the top of the sounds list.':' is no longer a favourite.'))};
 function newLayer(job){const j=JOBS[job],used=d.tracks.map(valueOf),x=fromValue([...prefs.favs,...Object.keys(KINDS)].find(k=>!used.includes(k))||'bell');
   d.tracks.push(clean({tracks:[{...(j?.[1]||{clang:.3,...x,name:'',tone:x.name}),hits:[],part:j?job:'',color:COLORS.findIndex((_,i)=>!d.tracks.some(t=>t.color===i))}]}).tracks[0]);cur=d.tracks.length-1;sel=-1}
-$('add').onchange=()=>{const job=$('add').value;$('add').value='';if(!job)return;mark();newLayer(job);changed(true);aim();say(`${nameOf(T(),cur)} added, with the ${called(T())} sound. Press Record to play it over the others, or place strikes on the keys.`)};
+$('add').onchange=()=>{const job=$('add').value;$('add').value='';if(!job)return;mark();newLayer(job);changed(true);aim();say(`Layer ${tag(cur)} added, with the ${called(T())} sound. Press Record to play it over the others, or place strikes on the keys.`)};
 $('lay').onchange=()=>{const v=$('lay').value.trim(),t=T();mark();t.name=v===(JOBS[t.part]?.[0]||'Layer '+(cur+1))?'':v;changed(true);$('lay').value=nameOf(t,cur)};
 $('colors').onclick=e=>{const i=[...$('colors').children].indexOf(e.target);if(i<0)return;mark();T().color=i;changed(true)};
 let takes=0;const pattern=()=>{mark();const take=T().hits.length||!takes?takes++:takes-1;T().hits=starter(T().part,d,guide?.turn||0,take);sel=-1;changed(true);aim();live()};
 // Empties one layer in the guide, after trying an example. Asking for a pattern again gives the same example back.
 function ownIt(i){stop();mark();cur=i;T().hits=[];sel=-1;changed(true);aim();const at=past.length;$('gh')?.focus({preventScroll:true});
-  say(`The ${nameOf(T(),cur).toLowerCase()} is empty and keeps its sound. Press Record to tap your own, or place strikes on the keys.`,'Bring it back',()=>{if(past.length===at&&!$('undo').disabled)$('undo').onclick();else say(main?'Press Stop first, then Undo.':'You’ve changed things since, so use Undo to step back to it.')})}
+  say(`Layer ${tag(cur)} is empty and keeps its sound. Press Record to tap your own, or place strikes on the keys.`,'Bring it back',()=>{if(past.length===at&&!$('undo').disabled)$('undo').onclick();else say(main?'Press Stop first, then Undo.':'You’ve changed things since, so use Undo to step back to it.')})}
 $('fill').onclick=()=>{takes=0;pattern();say('That’s a starting point. Press Play to hear it, then move, add or remove strikes to make it yours.')};
 
 // ---- keys: scale, range and chords ----
@@ -846,7 +849,7 @@ let asked=null;const many=(n,a,b)=>n+' '+(n===1?a:b);
 function rerange(k,v){const t=T(),next={...d,tracks:d.tracks.map(copy)},u=next.tracks[cur],to=()=>T()[k]=v;u[k]=v;refit(next,d,u);
   const out=u.hits.filter((h,i)=>h[2]?.[0]==='R'&&t.hits[i][2]?.[0]!=='R');if(!out.length)return rescale(to,t);
   const low=out.filter(h=>h[1]<u.low).length,high=out.length-low;$(k).value=t[k];asked=to;
-  $('rgsay').textContent=`${many(out.length,'strike','strikes')}${d.tracks.length>1?' in '+nameOf(t,cur):''} would be outside the new keys`+(low&&high?`: ${low} too low and ${high} too high.`:out.length===1?`, because it’s too ${low?'low':'high'}.`:`, because they’re too ${low?'low':'high'}.`);
+  put($('rgsay'),`${many(out.length,'strike','strikes')}${d.tracks.length>1?' in your layer '+tag(cur):''} would be outside the new keys`+(low&&high?`: ${low} too low and ${high} too high.`:out.length===1?`, because it’s too ${low?'low':'high'}.`:`, because they’re too ${low?'low':'high'}.`));
   $('rg').showModal()}
 const answer=how=>{$('rg').close();const to=asked;asked=null;if(!to)return;rescale(to,T());const t=T(),was=t.hits.filter(h=>h[2]?.[0]==='R').length;fitted=true;
   if(how==='mute'){draw();return say(`${many(was,'strike is','strikes are')} muted, not deleted. Change the keys back and they’ll sound again.`)}
@@ -879,7 +882,7 @@ function begin0(bpm,moody){mark(true);d=clean({bpm,beats:4,len:16*60/bpm,loop:tr
 function guideDraw(){
   const g=$('guide');g.hidden=!guide||mode==='ding';if(g.hidden){seen.guide='';return}
   const step=here(),t=T(),mine=JOBSTEP[step]&&t.part===step,full=mine&&t.hits.length>0,chor=step==='chorus'&&d.tracks.find(t=>t.part==='melody')?.hits.length>0;
-  build('guide',[guide,mine,full,chor,mode,verse()?1:0,chorus()?1:0],()=>{
+  build('guide',[guide,mine,d.tracks.map(nameOf),t.color,full,chor,mode,verse()?1:0,chorus()?1:0],()=>{
     const h=document.createElement('h2'),p=document.createElement('p'),row=document.createElement('div'),foot=document.createElement('div'),head=document.createElement('div'),pips=document.createElement('div');
     h.id='gh';h.tabIndex=-1;head.className='head';row.className=foot.className='row';pips.className='pips';pips.innerHTML=STEPS.map((_,i)=>`<i class="${i<=guide.step?'on':''}"></i>`).join('');pips.setAttribute('role','img');pips.setAttribute('aria-label',`Step ${guide.step+1} of ${STEPS.length}`);
     const add=(text,act,main)=>{const b=btn(text,'g'+text,'',act);if(main)b.className='go';row.append(b);return b},x=btn('×','gx','Leave the guide',()=>{guide=null;keepGuide();draw();say('You’ve left the guide. Everything you made is still here.')});x.className='x plain';head.append(h,x);
@@ -887,7 +890,7 @@ function guideDraw(){
     if(step==='speed'){h.textContent='Pick a mood and a speed';p.textContent='You’ll build a short verse one layer at a time, then a chorus, then put them together. Skip anything you like. You can change all of this later.';
       const s=document.createElement('select');s.id='mood';s.setAttribute('aria-label','Mood');s.append(opt('bright','Bright'),opt('moody','Moody'));s.style.width='auto';row.append(s);for(const k in TEMPO)add(k,()=>begin0(TEMPO[k],s.value==='moody'),k==='Steady');can=false}
     else if(JOBSTEP[step]){[h.textContent,p.textContent]=JOBSTEP[step];
-      if(!mine){p.textContent+=' You’re on another layer at the moment.';add('Go to the '+step+' layer',()=>go(guide.step),true)}
+      if(!mine){const i=d.tracks.findIndex(t=>t.part===step);put(p,p.textContent+' You’re on layer '+tag(cur)+' at the moment.');add(i<0?'Add this layer':'Go to layer “'+nameOf(d.tracks[i],i)+'”',()=>go(guide.step),true)}
       else{add(full?'Try another pattern':'Give me a pattern',pattern,!full);if(full)add('Clear and make my own',()=>ownIt(cur));p.textContent+=full?' Press Play to hear it. Stop to move strikes around, or clear it and make your own.':' Press Record and tap it in, place strikes on the keys, or start from a pattern.'}
       if(!full)next='Skip'}
     else if(step==='verse'){h.textContent='That’s your verse';p.textContent='Press Play and listen to it loop. If a layer is too loud, turn it down with Volume. When you’re happy, save it.';add(verse()?'Save changes':'Save as the verse',()=>{if(saveAs('verse','Verse'))go(guide.step+1)},true);next=verse()?'Next':'';}
