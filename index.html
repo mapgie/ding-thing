@@ -101,10 +101,12 @@ li button:first-child{flex:1;display:flex;justify-content:space-between;align-it
 #hint{display:flex;align-items:center;gap:8px;margin:8px 0;padding:8px 6px 8px 12px;border-radius:12px;background:var(--soft);font-size:15px}#hintsay{flex:1;white-space:pre-line}#hintno{flex:none}
 @media(prefers-reduced-motion:reduce){#layers.sort li:not(.lift){transition:none}}
 #layers .mute{width:44px;padding:0;flex:none}#layers .mute svg{margin:0;width:22px;height:22px;vertical-align:middle}#layers .mute[aria-pressed=true]{background:none;color:var(--rec)}
-#cplist{display:grid}#cplist .sw{margin-right:0!important}#layers .sw,#cplist .sw,#colors button{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--edge);margin-right:9px;vertical-align:-1px}#layers li.off .strip,#layers li.off small{opacity:.4}
+#layers .sw,#colors button{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--edge);margin-right:9px;vertical-align:-1px}#layers li.off .strip,#layers li.off small{opacity:.4}
 .tag{display:inline-block;padding:0 7px;border-radius:7px;background:var(--soft);color:var(--ink);font-weight:500;overflow-wrap:anywhere}.tag i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px var(--card);margin-right:5px}
 #lay{flex:1 1 130px;width:auto}#colors{display:flex;flex-wrap:wrap}#colors button{width:26px;height:26px;min-height:0;padding:0;margin:9px 6px}#colors [aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--ink)}
-#add{width:auto;background-color:var(--soft);border-color:#0000;font-weight:500}
+#adder{display:flex;border-radius:12px;background:var(--soft);overflow:hidden}#adder:focus-within{overflow:visible}#plus{width:48px;padding:0;font-size:24px;line-height:1;background:none}#add{width:40px;padding:0;color:#0000;background-color:#0000;border-color:#0000;border-left-color:var(--edge);border-radius:0 12px 12px 0;background-position:calc(50% - 3px) 55%,calc(50% + 3px) 55%}#add option{color:CanvasText;background:Canvas}
+#allbox{display:flex;align-items:center;min-height:40px;cursor:pointer}.tick0{display:grid;place-items:center;flex:none;width:34px;min-height:44px;cursor:pointer}.tick0 input{width:20px;height:20px;margin:0;cursor:pointer}#allbox .dim{margin-left:4px}
+#ticked{flex-wrap:nowrap}#ticked button{padding-left:8px;padding-right:8px}#twin,#takeout{flex:1 1 auto}#bin{flex:none;width:48px}#bin svg{margin:0;width:22px;height:22px;vertical-align:middle}#laysay:empty{display:none}#laysay button{margin-left:8px}
 #keys{background:var(--card);border-radius:14px;box-shadow:0 1px 2px var(--shade),0 4px 14px var(--shade)}#keys summary{min-height:44px;padding:10px 14px;cursor:pointer;font-weight:500;border-radius:14px}#keys .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:2px 14px 12px}#keys p{padding:0 14px 14px}.wide{grid-column:1/-1}
 #fit{background:light-dark(#ffe3b3,#57401a);border-radius:14px;padding:12px 14px;display:grid;gap:8px}#fit button{background:light-dark(#ffffffb0,#ffffff1f)}
 #guide{border:2px solid var(--top)}:root #guide{border-color:light-dark(#ffd23f,#7a5fc0)}#guide .go{background:var(--ink);color:var(--on)}#guide p{max-width:60ch}.pips{display:flex;gap:4px}.pips i{flex:1;height:5px;border-radius:3px;background:var(--soft)}.pips .on{background:var(--ink)}
@@ -152,8 +154,8 @@ dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
 <p id="say" role="status"></p>
 </div>
 <div class="side edit" id="panel">
-<section class="card compose" aria-labelledby="lh"><div class="head"><h2 id="lh">Layers</h2><select id="add" aria-label="Add a layer"></select></div><ul id="layers"></ul><div id="hint" hidden><p id="hintsay"></p><button id="hintno" class="plain">Got it</button></div><div class="row" id="look"><span class="dim">Name</span><input type="text" id="lay" maxlength="20" aria-label="Name of this layer" autocomplete="off"><div id="colors" role="group" aria-label="Colour of this layer"></div></div><div class="row" id="rep"><span class="step"><span>Repeat this layer</span><button id="repsdown" aria-label="One repeat fewer">−</button><span class="by">×</span><input type="number" id="reps" min="1" max="99" inputmode="numeric" aria-label="How many times this layer plays inside the ding"><button id="repsup" aria-label="One repeat more">+</button></span><label id="partbox" hidden>Part that repeats <select id="every"></select><span id="everys"><input type="number" id="everysec" min="0.2" max="8" step="0.1" inputmode="decimal"> seconds</span></label></div>
-<div class="row"><button id="twin">Duplicate this layer</button><button id="takeout">Copy layers to a new ding</button></div><button id="fill" hidden>Give me a pattern to start from</button></section>
+<section class="card compose" aria-labelledby="lh"><div class="head"><h2 id="lh">Layers</h2><span id="adder"><button id="plus" aria-label="Add a layer" title="Add a layer">+</button><select id="add" aria-label="Choose what kind of layer to add" title="Choose what kind"></select></span></div><label id="allbox"><span class="tick0"><input type="checkbox" id="allticks" aria-label="Tick every layer"></span><span class="dim" id="ticksay"></span></label><ul id="layers"></ul><div id="hint" hidden><p id="hintsay"></p><button id="hintno" class="plain">Got it</button></div><div class="row" id="look"><span class="dim">Name</span><input type="text" id="lay" maxlength="20" aria-label="Name of this layer" autocomplete="off"><div id="colors" role="group" aria-label="Colour of this layer"></div></div><div class="row" id="rep"><span class="step"><span>Repeat this layer</span><button id="repsdown" aria-label="One repeat fewer">−</button><span class="by">×</span><input type="number" id="reps" min="1" max="99" inputmode="numeric" aria-label="How many times this layer plays inside the ding"><button id="repsup" aria-label="One repeat more">+</button></span><label id="partbox" hidden>Part that repeats <select id="every"></select><span id="everys"><input type="number" id="everysec" min="0.2" max="8" step="0.1" inputmode="decimal"> seconds</span></label></div>
+<div class="row" id="ticked"><button id="bin" aria-label="Remove ticked layers" title="Remove ticked layers"></button><button id="twin">Duplicate</button><button id="takeout">Copy to a new ding</button></div><p id="laysay" role="status"></p><button id="fill" hidden>Give me a pattern to start from</button></section>
 <section class="card" aria-labelledby="sh"><div class="head"><h2 id="sh">Sound</h2><span class="dim" id="which"></span></div>
 <div class="row" style="flex-wrap:nowrap"><select id="kind" aria-labelledby="sh"></select><button id="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.2L12 17.1l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg></button></div>
 <div class="row" id="unsaved" hidden><button id="keep" class="go">Save this sound</button><button id="back">Reset</button></div>
@@ -178,7 +180,7 @@ dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
 <p id="snsay" role="status"></p><input type="file" id="snpick" accept=".json,.txt,application/json,text/plain" hidden></form></dialog>
 <dialog id="rg" aria-labelledby="rgh" aria-describedby="rgsay"><form method="dialog"><h2 id="rgh">Some strikes won’t fit</h2><p id="rgsay"></p><p class="dim">Nothing will be deleted. Muted strikes come back if you change the keys back.</p>
 <div class="row"><button type="button" id="rgshift" class="go">Move them by octaves</button><button type="button" id="rgmute">Mute them</button><button type="button" class="plain" id="rgno">Cancel</button></div></form></dialog>
-<dialog id="cp" aria-labelledby="cph"><form method="dialog"><h2 id="cph">Copy layers to a new ding</h2><div id="cplist"></div><label class="f">Name of the new ding<input type="text" id="cpname" maxlength="30" autocomplete="off"></label><p class="dim" id="cpsay" role="status"></p>
+<dialog id="cp" aria-labelledby="cph"><form method="dialog"><h2 id="cph">Copy layers to a new ding</h2><p id="cplist"></p><label class="f">Name of the new ding<input type="text" id="cpname" maxlength="30" autocomplete="off"></label><p class="dim" id="cpsay" role="status"></p>
 <div class="row"><button type="submit" class="go" id="cpok">Copy</button><button type="button" class="plain" id="cpno">Cancel</button></div></form></dialog>
 <dialog id="mk" aria-labelledby="mh"><form method="dialog"><div class="head"><h2 id="mh">Make an instrument</h2><button type="button" id="mback" hidden>Reset</button></div>
 <div class="two"><label class="f">It’s made of<select id="mtype"></select></label><label class="f">You<select id="mplay"></select></label></div>
@@ -565,7 +567,7 @@ const NAMES=['Pocket bell','Toast is up','Small triumph','Polite cough','Spoon o
 const KEYS=['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal'];
 const pick=a=>a[Math.floor(Math.random()*a.length)],copy=o=>JSON.parse(JSON.stringify(o));
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
-const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`,PLAY=svg('M6 3v18l15-9z'),STOP=svg('M5 5h14v14H5z'),BELLY='M12 2a2 2 0 0 0-2 2v.6C7 5.500 5 8.200 5 11.500V16l-2 2v1h18v-1l-2-2v-4.500c0-3.300-2-6-5-6.900V4a2 2 0 0 0-2-2zM9.500 20.500a2.500 2.500 0 0 0 5 0z',ON=svg(BELLY),OFF=ON.replace('</svg>','<path d="M3 3l18 18" stroke="var(--card)" stroke-width="5"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2.200"/></svg>'),GRIP=svg('M8 5h3v3H8zM13 5h3v3h-3zM8 10.500h3v3H8zM13 10.500h3v3h-3zM8 16h3v3H8zM13 16h3v3h-3z'),REC=svg('M12 4a8 8 0 100 16 8 8 0 000-16z');
+const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`,PLAY=svg('M6 3v18l15-9z'),STOP=svg('M5 5h14v14H5z'),BELLY='M12 2a2 2 0 0 0-2 2v.6C7 5.500 5 8.200 5 11.500V16l-2 2v1h18v-1l-2-2v-4.500c0-3.300-2-6-5-6.900V4a2 2 0 0 0-2-2zM9.500 20.500a2.500 2.500 0 0 0 5 0z',ON=svg(BELLY),OFF=ON.replace('</svg>','<path d="M3 3l18 18" stroke="var(--card)" stroke-width="5"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2.200"/></svg>'),BIN=svg('M9 3h6l1 2h4v2H4V5h4zM6 8.500h12L17 21H7zM9.700 11l.3 7.500h1.300L11 11zm3.300 0l-.3 7.500H14l.3-7.500z'),GRIP=svg('M8 5h3v3H8zM13 5h3v3h-3zM8 10.500h3v3H8zM13 10.500h3v3h-3zM8 16h3v3H8zM13 16h3v3h-3z'),REC=svg('M12 4a8 8 0 100 16 8 8 0 000-16z');
 const barsOf=p=>Math.round(p.len/bar(p)),fit=(p,bars)=>{p.len=clamp(Math.max(bars,Math.ceil((last(p)-.005)/bar(p))),1,most(p))*bar(p)};
 
 const hot=window.claude?.hot,was=hot?.data;
@@ -595,6 +597,8 @@ const seen={};let drag=null,undoScale=0,K=[],tapAs='one',fitted=false,guide=null
 let mode=prefs.mode==='playlist'?'playlist':'compose',queue=null,cur=0,past=[],sel=-1,linked=false,ctx,rec=null,main=null,shot=null,turn=0,raf=0,soon=0;
 const T=()=>d.tracks[cur];
 // Strikes selected to be moved, copied or removed together, as the strikes themselves. Selecting is on after the Select button. Pocket is what was last copied.
+// Layers ticked in the list, as the layers themselves.
+const ticked=new Set(),someTags=l=>(l.length>1?l.slice(0,-1).map(t=>tag(d.tracks.indexOf(t))).join(', ')+' and ':'')+tag(d.tracks.indexOf(l.at(-1)));let binned=null;
 const picks=new Set();let selecting=false,pocket=null,box=null;
 // The ding plays only when someone presses play, and while it does the strikes are locked. Anything else makes one note or chord sound at most.
 const locked=()=>!rec&&!!(queue||main);
@@ -670,7 +674,7 @@ function draw(){homes();
   const lock=locked(),many=picks.size;$('rm').hidden=sel<0&&!many||lock;$('rm').textContent=many>1?'Remove '+many:'Remove';$('cpy').hidden=$('rm').hidden||!!rec;$('pst').hidden=!pocket||lock||!!rec;$('every1').hidden=lock||!!rec||!selecting||many>0;$('choose').hidden=lock||!!rec||!n&&!selecting;$('choose').textContent=selecting||many?'Done':'Select';$('choose').setAttribute('aria-pressed',selecting||many>0);document.body.classList.toggle('picking',selecting&&!lock);if(many||selecting)$('len').textContent=many+' of '+n+' selected';$('locked').hidden=!lock;$('clear').hidden=sel>=0||lock||selecting||many>0;$('clear').disabled=!n||!!rec;$('undo').disabled=!past.length||!!rec||lock;$('reset').disabled=!!rec||lock;document.body.classList.toggle('lock',lock);
   const on=!!(main||queue)&&!rec;{const say=on?'Stop':'Play',b=$('play');b.innerHTML=on?STOP:PLAY;b.setAttribute('aria-label',say);b.title=say;b.classList.toggle('on',on)}$('play').disabled=!!rec||!on&&(pl?!list.items.length:!d.tracks.some(sounding));
   $('rec').innerHTML=rec?STOP:REC;$('rec').title=rec?'Stop recording':'Record';$('rec').setAttribute('aria-label',$('rec').title);loopDraw(pl?list:d);$('loop').disabled=!!rec;
-  {const n=t.times||1,x=document.activeElement;if(x!==$('reps'))$('reps').value=n;$('repsdown').disabled=n<2;$('partbox').hidden=n<2;$('every').hidden=!d.bpm;$('everys').hidden=!!d.bpm;if(n>1){if(d.bpm){const q=60/d.bpm,min=Math.round(least(d,t)/q),now=Math.round(t.every/q);build('every',[min,now,d.beats,d.bpm],()=>{const ks=new Set([now]);for(let k=1;k<d.beats;k++)ks.add(k);for(let b=1;b*d.beats*q*2<=room(d)+1e-6;b++)ks.add(b*d.beats);return[...ks].sort((a,b)=>a-b).map(k=>{const o=opt(k,span(k*q)+(k<min?' (too short)':''));o.disabled=k<min;return o})});$('every').value=now}else if(x!==$('everysec'))$('everysec').value=+t.every.toFixed(2)}$('twin').disabled=d.tracks.length>=LAYERS;$('twin').title=$('twin').disabled?'A ding can hold '+LAYERS+' layers':'';$('takeout').disabled=!d.tracks.some(o=>o.hits.length)}
+  {const n=t.times||1,x=document.activeElement;if(x!==$('reps'))$('reps').value=n;$('repsdown').disabled=n<2;$('partbox').hidden=n<2;$('every').hidden=!d.bpm;$('everys').hidden=!!d.bpm;if(n>1){if(d.bpm){const q=60/d.bpm,min=Math.round(least(d,t)/q),now=Math.round(t.every/q);build('every',[min,now,d.beats,d.bpm],()=>{const ks=new Set([now]);for(let k=1;k<d.beats;k++)ks.add(k);for(let b=1;b*d.beats*q*2<=room(d)+1e-6;b++)ks.add(b*d.beats);return[...ks].sort((a,b)=>a-b).map(k=>{const o=opt(k,span(k*q)+(k<min?' (too short)':''));o.disabled=k<min;return o})});$('every').value=now}else if(x!==$('everysec'))$('everysec').value=+t.every.toFixed(2)}}
   document.body.classList.toggle('recording',!!rec);for(const i of['top','panel','lib','modes'])$(i).inert=!!rec;
   const names=d.tracks.map(nameOf);
   const gone=mutedBy(),count=gone.reduce((a,x)=>a+x[1],0);if(!count)fitted=false;$('fit').hidden=pl||!count||fitted;$('cancelscale').hidden=undoScale!==past.length||locked();put($('fitsay'),`${count} strike${count>1?'s don’t':' doesn’t'} fit ${scaleName()}${d.tracks.some(o=>o.hits.some(h=>h[2]?.[0]==='R'))?' or the keys on show':''}, so ${count>1?'they’re':'it’s'} muted`+(d.tracks.length>1?' ('+gone.map(([i,c])=>c+' in layer '+tag(i)).join(', ')+').':'.'));
@@ -679,14 +683,16 @@ function draw(){homes();
   if(document.activeElement!==$('lay'))$('lay').value=names[cur];[...$('colors').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===t.color));$('fill').hidden=!!t.hits.length||!t.part||!d.bpm||!!guide;
   reach();$('guideme').hidden=!!guide;$('guide').inert=!!rec;guideDraw();
   put($('which'),d.tracks.length>1?'For layer '+tag(cur):'');
-  build('layers',[lock,cur,d.len,d.tracks.map(o=>[o.kind,o.tone,o.hits,o.times,o.every,o.mute,o.name,o.color,o.part])],()=>d.tracks.map((o,i)=>{
+  for(const o of ticked)if(!d.tracks.includes(o))ticked.delete(o);if(binned!==past.at(-1))$('laysay').textContent='';
+  {const n=ticked.size,all=d.tracks.length,space=LAYERS-all;$('allticks').checked=n===all;$('allticks').indeterminate=n>0&&n<all;$('ticksay').textContent=!n?'Tick layers to remove, duplicate or copy them':n+' ticked'+(n>space?space?`. There’s room to duplicate ${space}`:'. No room to duplicate: '+LAYERS+' layers is the most':'');$('bin').disabled=!n||lock;$('twin').disabled=!n||n>space;$('takeout').disabled=![...ticked].some(o=>o.hits.length)}
+  build('layers',[lock,cur,d.len,d.tracks.map(o=>ticked.has(o)),d.tracks.map(o=>[o.kind,o.tone,o.hits,o.times,o.every,o.mute,o.name,o.color,o.part])],()=>d.tracks.map((o,i)=>{
     const a=btn('','l'+i,'',()=>{cur=i;sel=-1;draw();aim()}),low=Math.min(...o.hits.map(h=>h[1])),span=Math.max(11,Math.max(...o.hits.map(h=>h[1]))-low);a.innerHTML=`<span class="sw" style="--c:${COLORS[o.color]}"></span>${esc(names[i])} <small>${esc(called(o))}, ${o.hits.length||'no'} strike${o.hits.length===1?'':'s'}${o.times>1?' ×'+o.times:''}</small>`;a.setAttribute('aria-pressed',i===cur);a.setAttribute('aria-keyshortcuts','F2 Alt+ArrowUp Alt+ArrowDown');
     const s=document.createElement('span');s.className='strip';s.innerHTML=spread(o).map(([t,n])=>`<i style="left:${t/d.len*98}%;top:${(1-(n-low)/span)*11}px"></i>`).join('');a.append(s);
     const m=btn('','m'+i,'Mute layer “'+names[i]+'”',()=>{mark();o=d.tracks[i];o.mute=!o.mute;changed()});m.className='mute';m.title=o.mute?'Muted':'Mute';m.innerHTML=o.mute?OFF:ON;m.setAttribute('aria-pressed',o.mute);
-    const x=btn('×','x'+i,'Remove layer “'+names[i]+'”',()=>{mark();d.tracks.splice(i,1);cur=clamp(cur-(i<cur),0,d.tracks.length-1);sel=-1;changed()});x.className='x';x.disabled=lock||d.tracks.length<2;
-    const g=btn('','g'+i,'Move layer “'+names[i]+'”. Up and down arrow keys move it',()=>{});g.className='grip';g.title='Drag to reorder';g.innerHTML=GRIP;g.hidden=d.tracks.length<2;const l=li(g,a,m,x);l.classList.toggle('off',o.mute);return l}));
+    const c=document.createElement('input'),x=document.createElement('label');c.type='checkbox';c.checked=ticked.has(o);c.dataset.k='c'+i;c.setAttribute('aria-label','Tick layer “'+names[i]+'”');c.onchange=()=>{o=d.tracks[i];c.checked?ticked.add(o):ticked.delete(o);draw()};x.className='tick0';x.append(c);
+    const g=btn('','g'+i,'Move layer “'+names[i]+'”. Up and down arrow keys move it',()=>{});g.className='grip';g.title='Drag to reorder';g.innerHTML=GRIP;g.hidden=d.tracks.length<2;const l=li(x,a,m,g);l.classList.toggle('off',o.mute);return l}));
   document.querySelectorAll('#list .x,#list .ed').forEach(b=>b.disabled=lock||!!b.end);
-  savedDraw();$('add').disabled=d.tracks.length>=LAYERS;hintDraw();
+  savedDraw();$('add').disabled=$('plus').disabled=d.tracks.length>=LAYERS;hintDraw();
   const val=valueOf(t),here=[...new Set(d.tracks.map(valueOf))].filter(v=>v.startsWith('h:'));      // sounds that came with this ding
   build('kind',[prefs.favs,mine,here,val,called(t)],()=>{const g=(label,ks)=>{const o=document.createElement('optgroup');o.label=label;o.append(...ks.map(v=>{const x=fromValue(v);return opt(v,v===val?called(t):soundName(x.kind,x.name))}));return ks.length?[o]:[]},rest=ks=>ks.filter(k=>!prefs.favs.includes(k)),all=rest(Object.keys(KINDS));
     return[...g('★ Favourites',prefs.favs),...g('My sounds',rest(mine.map(m=>'s:'+m.name))),...g('Came with this ding',here),...g(prefs.favs.length||mine.length||here.length?'More sounds':'Sounds',all)]});
@@ -941,19 +947,28 @@ function repeat(n,every){const t=T(),who='your layer '+tag(cur),b=d.bpm&&bar(d);
   say((m<n?`Y${who.slice(1)} can play ${m} times at most, because ${long}.`:'')+(d.len>was+.001?`${m<n?' ':''}The ding is now ${span(d.len)} long, to make room.`:''))}
 stepper('reps',()=>T().times||1,n=>repeat(n));$('every').onchange=()=>repeat(T().times,+$('every').value*60/d.bpm);
 $('everysec').onchange=()=>{const v=+$('everysec').value,min=least(d,T());if(v)repeat(T().times,Math.max(min,v));if(v&&v<min)say('It can’t be shorter than its last strike.');$('everysec').value=+(T().every||0).toFixed(2)};
-// The copy goes right under the original, with its own name and colour.
-function twin(){if(rec||d.tracks.length>=LAYERS)return;const t=T(),from=nameOf(t,cur),base=from.replace(/ \d+$/,'').slice(0,17),used=d.tracks.map(nameOf);let n=2;while(used.includes(base+' '+n))n++;
-  const c=COLORS.findIndex((_,i)=>!d.tracks.some(t=>t.color===i));mark();d.tracks.forEach((t,i)=>{if(i>cur&&!t.part&&!t.name)t.name='Layer '+(i+1)});
-  d.tracks.splice(cur+1,0,{...copy(t),name:base+' '+n,color:c<0?t.color:c});cur++;sel=-1;picks.clear();changed(true);aim();live();say(`Layer ${tag(cur)} is a copy of ${tag(cur-1)}, strikes and sound included. They play together until you change one.`)}
-$('twin').onclick=twin;
+// Each copy goes right under its original, with its own name and colour.
+function twin(list){list=d.tracks.filter(t=>list.includes(t));if(rec||!list.length||d.tracks.length+list.length>LAYERS)return;mark();
+  d.tracks.forEach((t,i)=>{if(!t.part&&!t.name)t.name='Layer '+(i+1)});let to;
+  for(const t of list){const at=d.tracks.indexOf(t),base=nameOf(t,at).replace(/ \d+$/,'').slice(0,17),used=d.tracks.map(nameOf),c=COLORS.findIndex((_,i)=>!d.tracks.some(t=>t.color===i));let n=2;while(used.includes(base+' '+n))n++;
+    d.tracks.splice(at+1,0,to={...copy(t),name:base+' '+n,color:c<0?t.color:c})}
+  cur=d.tracks.indexOf(to);sel=-1;picks.clear();ticked.clear();changed(true);aim();live();
+  say(list.length>1?`${list.length} layers duplicated. Each copy plays along with its original until you change one.`:`Layer ${tag(cur)} is a copy of ${tag(cur-1)}, strikes and sound included. They play together until you change one.`)}
+$('twin').onclick=()=>twin([...ticked]);$('bin').innerHTML=BIN;
+$('allticks').onchange=()=>{const on=$('allticks').checked;ticked.clear();if(on)for(const t of d.tracks)ticked.add(t);draw()};
+// Removes the ticked layers. A ding always has a layer, so removing them all leaves an empty one.
+$('bin').onclick=()=>{if(!ticked.size||rec||locked())return;const names=d.tracks.map((t,i)=>ticked.has(t)?'“'+nameOf(t,i)+'”':0).filter(Boolean),all=names.length===d.tracks.length;mark();const on=T(),was=cur;
+  d.tracks.forEach((t,i)=>{if(!all&&!t.part&&!t.name)t.name='Layer '+(i+1)});d.tracks=d.tracks.filter(t=>!ticked.has(t));if(all)d.tracks.push(clean({tracks:[{kind:'bell',hits:[]}]}).tracks[0]);ticked.clear();
+  cur=d.tracks.includes(on)?d.tracks.indexOf(on):clamp(was,0,d.tracks.length-1);sel=-1;changed(true);aim();binned=past.at(-1);const e=$('laysay');
+  e.textContent=(names.length>1?names.slice(0,-1).join(', ')+' and ':'')+names.at(-1)+' removed.'+(all?' Here’s an empty layer to start from.':'');e.append(btn('Undo','','Undo removing layers',()=>{if(past.at(-1)!==binned)return;if(locked())stop();$('undo').onclick()}))};
 // Copies some layers into a new ding. The one they come from is saved first, so it is safe to leave.
 const kept=isSaved;
-$('takeout').onclick=()=>{if(!any())return;const name=title()||fresh();$('cplist').replaceChildren(...d.tracks.map((t,i)=>{const l=document.createElement('label'),c=document.createElement('input'),sw=document.createElement('span');l.className='check';c.type='checkbox';c.checked=true;sw.className='sw';sw.style.setProperty('--c',COLORS[t.color]);l.append(c,sw,nameOf(t,i));return l}));
+$('takeout').onclick=()=>{if(!any())return;const name=title()||fresh();const list=d.tracks.filter(t=>ticked.has(t));if(!list.some(t=>t.hits.length))return;put($('cplist'),'Copying '+someTags(list)+'.');
   $('cpname').value=free(name);if($('cpname').value===name)$('cpname').value=free(name.replace(/ \d+$/,'').slice(0,26)+' 2');
   $('cpsay').textContent=kept()?name+' is saved and stays as it is.':open&&open===title()?name+' will be saved first, with the changes you’ve made.':name+' will be saved first, so you can come back to it.';$('cp').showModal()};
 $('cpno').onclick=()=>$('cp').close();
-$('cp').querySelector('form').onsubmit=e=>{e.preventDefault();const on=[...$('cplist').querySelectorAll('input')].map(c=>c.checked),name=$('cpname').value.trim();
-  if(!on.some(Boolean))return $('cpsay').textContent='Tick at least one layer.';if(!name)return $('cpsay').textContent='Give the new ding a name.';
+$('cp').querySelector('form').onsubmit=e=>{e.preventDefault();const on=d.tracks.map(t=>ticked.has(t)),name=$('cpname').value.trim();
+  if(!name)return $('cpsay').textContent='Give the new ding a name.';
   const names=d.tracks.map(nameOf),piece=bare(d);piece.tracks=piece.tracks.filter((t,i)=>on[i]&&((t.name||JOBS[t.part]||(t.name=names[i])),true));
   $('cp').close();stop();if(!kept())$('save').onclick();const from=open,next=free(name),n=piece.tracks.length,full=piece.tracks.some(t=>t.hits.length);
   let ok=true;if(full){shelf.unshift({name:next,d:copy(piece)});ok=write('ding.shelf',shelf)}load(piece,next,full?next:null);mode='compose';draw();shelfDraw();up();
@@ -977,7 +992,8 @@ $('kind').onchange=()=>choose($('kind').value);
 $('fav').onclick=()=>{const v=valueOf(T()),x=fromValue(v),i=prefs.favs.indexOf(v);if(v.startsWith('h:'))return;i<0?prefs.favs.push(v):prefs.favs.splice(i,1);write('ding.prefs',prefs);draw();say(soundName(x.kind,x.name)+(i<0?' is now at the top of the sounds list.':' is no longer a favourite.'))};
 function newLayer(job){const j=JOBS[job],used=d.tracks.map(valueOf),x=fromValue([...prefs.favs,...Object.keys(KINDS)].find(k=>!used.includes(k))||'bell');
   d.tracks.push(clean({tracks:[{...(j?.[1]||{clang:.3,...x,name:'',tone:x.name}),hits:[],part:j?job:'',color:COLORS.findIndex((_,i)=>!d.tracks.some(t=>t.color===i))}]}).tracks[0]);cur=d.tracks.length-1;sel=-1}
-$('add').onchange=()=>{const job=$('add').value;$('add').value='';if(!job)return;mark();newLayer(job);changed(true);aim();say(`Layer ${tag(cur)} added, with the ${called(T())} sound. Press Record to play it over the others, or place strikes on the keys.`)};
+$('plus').onclick=()=>addLayer('blank');$('add').onchange=()=>{const job=$('add').value;$('add').value='';if(job)addLayer(job)};
+function addLayer(job){mark();newLayer(job);changed(true);aim();say(`Layer ${tag(cur)} added, with the ${called(T())} sound. Press Record to play it over the others, or place strikes on the keys.`)}
 function setName(i,v){const t=d.tracks[i];v=v.trim();if(v===nameOf(t,i))return;mark();t.name=v===(JOBS[t.part]?.[0]||'Layer '+(i+1))?'':v.slice(0,20);changed(true)}
 $('lay').onchange=()=>{setName(cur,$('lay').value);$('lay').value=nameOf(T(),cur)};
 // ---- moving and renaming layers ----
@@ -992,7 +1008,7 @@ function rename(i){if(rec||!d.tracks[i])return;if(cur!==i){cur=i;sel=-1;draw();a
 {const ul=$('layers');let g=null,skip=false;const rows=()=>[...ul.children];
 const drop=go=>{if(!g)return;const o=g;g=null;clearTimeout(o.hold);o.li.classList.remove('held','lift');ul.classList.remove('sort');for(const l of rows())l.style.transform='';
   if(go&&o.to!=null){skip=true;moveLayer(o.i,o.to)}else if(go&&o.long){skip=true;rename(o.i)}setTimeout(()=>skip=false)};
-ul.addEventListener('pointerdown',e=>{const l=e.target.closest('li');if(g||!l||e.button||!e.isPrimary||rec||e.target.closest('input,.mute,.x'))return;const grip=!!e.target.closest('.grip');
+ul.addEventListener('pointerdown',e=>{const l=e.target.closest('li');if(g||!l||e.button||!e.isPrimary||rec||e.target.closest('input,.mute,.tick0'))return;const grip=!!e.target.closest('.grip');
   g={id:e.pointerId,li:l,i:rows().indexOf(l),x:e.clientX,y:e.clientY,drag:grip||e.pointerType==='mouse',to:null,long:false};
   if(!grip)g.hold=setTimeout(()=>{if(g){g.long=true;g.li.classList.add('held');navigator.vibrate?.(15)}},500)});
 addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dy=e.clientY-g.y;
@@ -1008,12 +1024,12 @@ let was=null;ul.addEventListener('click',e=>{const l=e.target.closest('li');if(!
 ul.addEventListener('keydown',e=>{const l=e.target.closest('li'),i=rows().indexOf(l),by={ArrowUp:-1,ArrowDown:1}[e.key],grip=e.target.matches('.grip'),row=e.target.matches('[aria-keyshortcuts]');if(i<0||rec)return;
   if(by&&(grip||row&&e.altKey)){e.preventDefault();const to=clamp(i+by,0,d.tracks.length-1);moveLayer(i,to);rows()[to].querySelector(grip?'.grip':'[aria-keyshortcuts]').focus()}
   else if(row&&e.key==='F2'){e.preventDefault();rename(i)}
-  else if(row&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){e.preventDefault();cur=i;twin();rows()[cur].querySelector('[aria-keyshortcuts]').focus()}})}
+  else if(row&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){e.preventDefault();cur=i;twin([d.tracks[i]]);rows()[cur].querySelector('[aria-keyshortcuts]').focus()}})}
 // ---- a hint with the controls for the way the page is being used, which can change on a laptop with a touch screen ----
 let hand=matchMedia('(pointer:fine)').matches?'mouse':'touch';
 function hintDraw(){const many=d.tracks.length>1,off=prefs.hints?.[hand];$('hint').hidden=!!off;if(off)return;const alt=/Mac/.test(navigator.platform)?'Option':'Alt';
   const key=/Mac/.test(navigator.platform)?'Cmd':'Ctrl';
-  $('hintsay').textContent=(hand==='touch'?['Hold a layer to rename it.'+(many?' Drag the dots beside it to change the order.':''),'Press Select under the keys to move, copy or remove several strikes together.']
+  $('hintsay').textContent=(hand==='touch'?['Hold a layer to rename it.'+(many?' Drag the dots at its right to change the order.':''),'Press Select under the keys to move, copy or remove several strikes together.']
     :[`Layers: double-click to rename${many?', drag to change the order':''}. With a layer chosen, F2 renames it, ${key} D duplicates it${many?` and ${alt} with ↑ or ↓ moves it`:''}.`,`Strikes: hold Shift and drag to select several. Arrow keys move them, Delete removes them, and ${key} C and ${key} V copy and paste.`,'Recording: the number keys play the notes.']).join('\n')}
 const handed=h=>{if(h===hand)return;hand=h;hintDraw()};
 addEventListener('pointerdown',e=>handed(e.pointerType==='touch'?'touch':'mouse'),true);addEventListener('keydown',e=>{if(!e.target.matches?.('input,textarea,select'))handed('mouse')},true);
