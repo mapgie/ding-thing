@@ -199,7 +199,7 @@ dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
 // bpm is 0 when the piece isn't counted in beats.
 // loop means it goes round until it is stopped. Otherwise it plays `times` times, left out when that is 1.
 // A layer can repeat inside the piece: its first `every` seconds are played `times` times. Both are left out when it plays once. Only the first time round is stored, so the repeats follow every change to it.
-const SPAN=1.6,RATE=44100,MAX=128,LAYERS=6,SHORTEST=.2,LONGEST=16,QUEUE=40;
+const SPAN=1.6,RATE=44100,MAX=128,LAYERS=12,SHORTEST=.2,LONGEST=16,QUEUE=40;
 // A strike is [seconds, note], with notes numbered by semitone: 60 is middle C. One muted by a change of scale or range has a third part, described at refit.
 // USUAL is the keys this page began with. Dings from before there were scales hold a place in this list (0 to 11) in place of a note.
 const USUAL=[64,67,69,72,74,76,79,81,84,86,88,91],LOWEST=28,HIGHEST=115;
@@ -406,6 +406,12 @@ function strikeOf(d,n,rate,take=0){
   const key=[d.kind,d.pitch,d.soft,d.ring,d.clang,n,rate,take].join();let x=notes.get(key);
   if(x)notes.delete(key);else x=soundOf(d.kind||'marimba')(440*Math.pow(2,(n-69+d.pitch)/12),d,rate,take);
   notes.set(key,x);if(notes.size>64)notes.delete(notes.keys().next().value);return x}
+// Layers already worked out, newest last, so a change to one doesn't mean working them all out again. There is room for a full ding of the longest kind.
+const layersMade=new Map();let madeSize=0;
+function layerOf(t,rate){const key=JSON.stringify([t.kind,t.pitch,t.soft,t.ring,t.clang,t.strum,t.times,t.every,t.hits,rate]);let x=layersMade.get(key);
+  if(x)layersMade.delete(key);else{x=voice(t,rate);madeSize+=x.length}
+  layersMade.set(key,x);for(const[k,v]of layersMade){if(madeSize<=14e6||v===x)break;layersMade.delete(k);madeSize-=v.length}
+  return x}
 // One layer. Notes placed together can be strummed, low string first. A guitar never plays the same note the same way twice running.
 const STRUM=.017;
 function voice(d,rate=RATE){
@@ -421,7 +427,7 @@ function voice(d,rate=RATE){
   level(.85*loudness(d.kind));return out}
 // The whole piece. A loop comes out exactly as long as the piece, with what is still ringing at the end carried round to the start.
 function mix(p,rate=RATE){
-  const on=p.tracks.filter(sounding).map(t=>[voice(t,rate),t.vol??1]);
+  const on=p.tracks.filter(sounding).map(t=>[layerOf(t,rate),t.vol??1]);
   const n=p.loop?Math.max(1,Math.round(p.len*rate)):Math.max(1,...on.map(([v])=>v.length)),out=new Float32Array(n);
   for(const[v,vol]of on)for(let k=0;k<v.length;k++)out[k%n]+=v[k]*vol;
   let peak=0;for(const x of out)peak=Math.max(peak,Math.abs(x));
@@ -477,7 +483,7 @@ function starter(job,p,turn=0,take=0){
   return out.length>MAX&&take%3?starter(job,p,turn,0):out.slice(0,MAX)}
 // ---- links and files: pure, also run by the tests ----
 // Layer colours, dark enough to show on every key, and where a layer's keys can start: E in each octave.
-const COLORS=['#2a1848','#a3123f','#1c3f94','#0b5d3b','#7b1fa2','#8a3b00','#006672','#4a4a4a'],RANGES=[28,40,52,64,76];
+const COLORS=['#2a1848','#a3123f','#1c3f94','#0b5d3b','#7b1fa2','#8a3b00','#006672','#4a4a4a','#b5129a','#5a6600','#0070c0','#c93a0a'],RANGES=[28,40,52,64,76];
 // Makes a safe piece out of anything that looks like one, including single dings from before there were layers. Gives null if it can't.
 function clean(o){try{
   const num=(v,lo,hi,or)=>v!=null&&v!==''&&Number.isFinite(+v)?Math.min(hi,Math.max(lo,+v)):or;
@@ -495,7 +501,8 @@ function clean(o){try{
 // Version 2 added the kind of sound, layers, loops and beats. Version 3 added scales, layer names, colours and ranges, and holds true notes, where the earlier ones hold places on the usual keys. It also holds instruments people made.
 // Version 4 added how many times a ding plays, and layers that repeat. A ding with neither still goes out as version 3, so pages that were open before can read it.
 // A plain marimba ding on the usual keys still goes out as version 1, which says all there is to say about it.
-const LINK=4,repeats=p=>p.tracks.some(t=>t.times>1),version=p=>runs(p)>1||repeats(p)?4:3;
+// Version 5 added more than 6 layers and 4 more colours, and is only used by dings that have them, so an older page says it can't open one instead of dropping layers.
+const LINK=5,repeats=p=>p.tracks.some(t=>t.times>1),version=p=>p.tracks.length>6||p.tracks.some(t=>t.color>7)?5:runs(p)>1||repeats(p)?4:3;
 function toLink(name,p){
   const r=v=>+v.toFixed(3),safe=x=>encodeURIComponent(x.toWellFormed?.()??x).replace(/[!'()*_~]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
   const t=p.tracks[0],old=p.tracks.length===1&&t.kind==='marimba'&&!t.tone&&t.vol===1&&!t.mute&&!t.part&&!t.name&&!t.color&&!t.strum&&t.low===64&&t.octs===2&&t.hits.length&&t.hits.length<=16&&t.hits.every(h=>USUAL.includes(h[1])&&!h[2])&&!p.loop&&version(p)<4&&!p.bpm&&p.len===SPAN&&p.scale==='pent'&&!p.root;
@@ -1013,10 +1020,12 @@ addEventListener('keydown',e=>{if(mode!=='compose'||rec||document.querySelector(
   if(!caps&&e.key?.toLowerCase()==='e'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&!e.target.matches?.('input:not([type=checkbox],[type=range]),textarea,select')){e.preventDefault();$('arrange').onclick();$('lays').scrollIntoView({block:'nearest'});$('arrange').focus()}
   else if(e.key==='Escape'&&arranging&&!e.target.matches?.('input[type=text]')&&!picks.size&&!selecting){arranging=false;draw()}});
 // Each copy goes right under its original, with its own name and colour.
+// The first colour no layer has, or the one the fewest have.
+const nextColor=()=>{const n=COLORS.map((_,i)=>d.tracks.filter(t=>t.color===i).length);return n.indexOf(Math.min(...n))};
 function twin(list){list=d.tracks.filter(t=>list.includes(t));if(rec||!list.length)return;if(d.tracks.length+list.length>LAYERS)return full0(list.length);seal();const made=[];
   d.tracks.forEach((t,i)=>{if(!t.part&&!t.name)t.name='Layer '+(i+1)});let to;
-  for(const t of list){const at=d.tracks.indexOf(t),base=nameOf(t,at).replace(/ \d+$/,'').slice(0,17),used=d.tracks.map(nameOf),c=COLORS.findIndex((_,i)=>!d.tracks.some(t=>t.color===i));let n=2;while(used.includes(base+' '+n))n++;
-    d.tracks.splice(at+1,0,to={...copy(t),id:++ids,name:base+' '+n,color:c<0?t.color:c});made.push(to)}
+  for(const t of list){const at=d.tracks.indexOf(t),base=nameOf(t,at).replace(/ \d+$/,'').slice(0,17),used=d.tracks.map(nameOf),c=nextColor();let n=2;while(used.includes(base+' '+n))n++;
+    d.tracks.splice(at+1,0,to={...copy(t),id:++ids,name:base+' '+n,color:c});made.push(to)}
   noted('duplicate',{k:'add',ids:made.map(t=>t.id),had:Object.fromEntries(made.map(t=>[t.id,copy(t.hits)]))});
   cur=d.tracks.indexOf(to);sel=-1;picks.clear();ticked.clear();changed(true);aim();live();
   told(list.length>1?`${list.length} layers duplicated. Each copy plays along with its original until you change one.`:`Layer ${tag(cur)} is a copy of ${tag(cur-1)}, strikes and sound included. They play together until you change one.`)}
@@ -1063,7 +1072,7 @@ function choose(v){const t=T(),x=fromValue(v);if(!x)return;mark();const own=x.so
 $('kind').onchange=()=>choose($('kind').value);
 $('fav').onclick=()=>{const v=valueOf(T()),x=fromValue(v),i=prefs.favs.indexOf(v);if(v.startsWith('h:'))return;i<0?prefs.favs.push(v):prefs.favs.splice(i,1);write('ding.prefs',prefs);draw();say(soundName(x.kind,x.name)+(i<0?' is now at the top of the sounds list.':' is no longer a favourite.'))};
 function newLayer(job){const j=JOBS[job],used=d.tracks.map(valueOf),x=fromValue([...prefs.favs,...Object.keys(KINDS)].find(k=>!used.includes(k))||'bell');
-  d.tracks.push(clean({tracks:[{...(j?.[1]||{clang:.3,...x,name:'',tone:x.name}),hits:[],part:j?job:'',color:COLORS.findIndex((_,i)=>!d.tracks.some(t=>t.color===i))}]}).tracks[0]);cur=d.tracks.length-1;sel=-1}
+  d.tracks.push(clean({tracks:[{...(j?.[1]||{clang:.3,...x,name:'',tone:x.name}),hits:[],part:j?job:'',color:nextColor()}]}).tracks[0]);cur=d.tracks.length-1;sel=-1}
 $('plus').onclick=()=>addLayer('blank');$('add').onchange=()=>{const job=$('add').value;$('add').value='';if(job)addLayer(job)};
 function addLayer(job){seal();newLayer(job);homes();noted('add layer',{k:'add',ids:[T().id],had:{}});changed(true);aim();say(`Layer ${tag(cur)} added, with the ${called(T())} sound. Press Record to play it over the others, or place strikes on the keys.`)}
 function setName(i,v){const t=d.tracks[i];v=v.trim();if(v===nameOf(t,i))return;noted('rename',{k:'set',id:t.id,field:'name',was:t.name});t.name=v===(JOBS[t.part]?.[0]||'Layer '+(i+1))?'':v.slice(0,20);changed(true)}
@@ -1086,7 +1095,7 @@ const drop=go=>{if(!g)return;const o=g;g=null;clearTimeout(o.hold);o.li.classLis
   else if(go&&slid?.li===o.li){skip=true;shut()}
   else if(go&&o.to!=null){skip=true;moveLayer(o.i,o.to)}else if(go&&o.long)skip=true;setTimeout(()=>skip=false)};
 ul.addEventListener('pointerdown',e=>{const l=e.target.closest('li');if(g||!l||e.button||!e.isPrimary||rec||e.target.closest('input,.tick0,.act')||e.target.closest('.mute')&&e.pointerType!=='touch')return;const grip=!!e.target.closest('.grip');
-  g={id:e.pointerId,li:l,i:rows().indexOf(l),x:e.clientX,y:e.clientY,drag:grip||e.pointerType==='mouse',finger:e.pointerType!=='mouse'&&!arranging,base:slid?.li===l?slid.x:0,to:null,long:false};
+  g={id:e.pointerId,li:l,i:rows().indexOf(l),x:e.clientX,y:e.clientY,sy:scrollY,drag:grip||e.pointerType==='mouse',finger:e.pointerType!=='mouse'&&!arranging,base:slid?.li===l?slid.x:0,to:null,long:false};
   if(!g.drag&&!g.base&&d.tracks.length>1)g.hold=setTimeout(()=>{if(g){g.long=g.drag=true;g.li.classList.add('held','lift');navigator.vibrate?.(15)}},400)});
 // Once a layer is picked up, the page stays still under the finger.
 ul.addEventListener('touchmove',e=>{if(g&&(g.long||g.to!=null)&&e.cancelable)e.preventDefault()},{passive:false});
@@ -1095,8 +1104,12 @@ addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dy=e.c
   if(g.swipe){e.preventDefault();g.at=clamp(g.base+dx,-WIDE,WIDE);return slideTo(g.li,g.at)}
   if(g.to==null){if(Math.hypot(dx,dy)<8)return;clearTimeout(g.hold);if(!g.drag||d.tracks.length<2)return drop();
     g.li.classList.remove('held');g.to=g.i;g.tops=rows().map(l=>l.offsetTop);g.high=rows().map(l=>l.offsetHeight);g.li.classList.add('lift');ul.classList.add('sort')}
-  e.preventDefault();const mid=g.tops[g.i]+g.high[g.i]/2+dy;g.to=g.tops.filter((t,j)=>j!==g.i&&mid>t+g.high[j]/2).length;
-  rows().forEach((l,j)=>{l.style.transform=j===g.i?`translateY(${dy}px)`:j>g.i&&j<=g.to?`translateY(${-g.high[g.i]-4}px)`:j<g.i&&j>=g.to?`translateY(${g.high[g.i]+4}px)`:''})},{passive:false});
+  e.preventDefault();g.at=e.clientY;place();if(!g.edge)edge0()},{passive:false});
+function place(){const dy=g.at-g.y+scrollY-g.sy,mid=g.tops[g.i]+g.high[g.i]/2+dy;g.to=g.tops.filter((t,j)=>j!==g.i&&mid>t+g.high[j]/2).length;
+  rows().forEach((l,j)=>{l.style.transform=j===g.i?`translateY(${dy}px)`:j>g.i&&j<=g.to?`translateY(${-g.high[g.i]-4}px)`:j<g.i&&j>=g.to?`translateY(${g.high[g.i]+4}px)`:''})}
+// Dragging near the top or bottom of the screen scrolls, as far as the list goes.
+function edge0(){const o=g,step=()=>{if(g!==o)return;const b=ul.getBoundingClientRect(),near=70,up=g.at<near&&b.top<near,down=g.at>innerHeight-near&&b.bottom>innerHeight-near;g.edge=up||down;
+  if(g.edge){scrollBy({top:up?-9:9,behavior:'instant'});place();requestAnimationFrame(step)}};step()}
 addEventListener('pointerup',e=>{if(g&&e.pointerId===g.id)drop(true)});addEventListener('pointercancel',e=>{if(g&&e.pointerId===g.id)drop()});
 ul.addEventListener('click',e=>{if(skip){skip=false;e.stopPropagation();e.preventDefault()}},true);
 // Some phones swallow a tap made just after a swipe, so if an uncovered button is tapped and no click follows, it is clicked here.

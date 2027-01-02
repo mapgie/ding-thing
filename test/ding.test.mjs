@@ -29,7 +29,7 @@ test('a link cut short anywhere is refused',()=>{for(const link of[toLink('Ding'
 
 test('damaged and newer links are refused, other addresses are ignored',()=>{const link=toLink('Ding',clean(BELL));
   for(const[a,b]of[['hits=0-5','hits=x-5'],['pitch=0','pitch='],['soft=0.5','soft=loud'],['v=1','v=0']])assert.equal(fromLink(link.replace(a,b)).bad,'broken',b);
-  assert.equal(fromLink(link.replace('v=1','v=5')).bad,'newer');
+  assert.equal(fromLink(link.replace('v=1','v=6')).bad,'newer');
   assert.equal(fromLink(''),null);assert.equal(fromLink('#shelf'),null)});
 
 test('every kind of sound plays cleanly at every slider extreme, and survives a link',()=>{
@@ -57,7 +57,7 @@ test('files and copied text come back the same, and old recipes still open',()=>
   assert.deepEqual(fromText(toText(list,true)),{dings:list,many:true});assert.deepEqual(fromText(toText(list.slice(0,1))).dings[0],list[0]);
   assert.deepEqual(fromText('Listen: https://x.test/'+toLink('Band',BAND)+' nice?').dings[0],fromLink(toLink('Band',BAND)));
   for(const t of['','hello','null','[]','{}','{"tracks":[]}','{"dings":[{"name":"x"}]}'])assert.equal(fromText(t).bad,'broken',t);
-  assert.equal(fromText('{"v":5,"tracks":[]}').bad,'newer')});
+  assert.equal(fromText('{"v":6,"tracks":[]}').bad,'newer')});
 
 test('a loop is exactly its length, joins without a click, and leaves out muted layers and the metronome',()=>{
   const x=mix(BAND),other=clean(BAND);other.tracks[1].hits=[[1,1]];
@@ -165,3 +165,11 @@ test('loop counts and repeats travel in links and files, and pieces without them
   const fast=clean({...p,bpm:140,len:60/140*16,tracks:[{...p.tracks[0],every:60/140*4}]});assert.deepEqual(fromLink(toLink('x',fast)).d.tracks[0].every,fast.tracks[0].every);
   const many=fromText(toText([{name:'A',d:BAND}],true,{name:'L',loop:false,times:5,items:[0]}));assert.equal(many.playlist.times,5);
   assert.deepEqual([runs(p),runs(BAND),runs(clean(BELL))],[3,1,1])});
+
+test('a ding holds 12 layers, and one with more than 6 says it is too new for older pages',()=>{
+  const kinds=Object.keys(KINDS),big=n=>clean({len:4,loop:true,bpm:120,beats:4,tracks:Array.from({length:n},(_,i)=>({...BELL,kind:kinds[i%kinds.length],name:'L'+i,color:i}))});
+  const p=big(12),link=toLink('Big',p);assert.equal(p.tracks.length,12);assert.equal(big(13).tracks.length,12);assert.equal(new Set(p.tracks.map(t=>t.color)).size,12);
+  assert.match(link,/&v=5$/);assert.deepEqual(fromLink(link).d,p);assert.match(toText([{name:'Big',d:p}]),/^\{"v":5/);assert.deepEqual(fromText(toText([{name:'Big',d:p}])).dings[0].d,p);
+  assert.match(toLink('Six',big(6)),/&v=3$/);assert.match(toLink('Seven',big(7)),/&v=5$/);
+  const x=mix(p);assert.ok(x.every(v=>Math.abs(v)<=.8501));mix(big(7));assert.deepEqual(mix(p),x);
+  const q=big(12);q.tracks[3].hits[0][1]+=2;assert.notDeepEqual(mix(q),x);assert.deepEqual(mix(p),x)});
