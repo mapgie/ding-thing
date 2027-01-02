@@ -578,51 +578,56 @@ function cleanSound(o){if(!o||!isKind(o.kind))return null;const t=clean({tracks:
 const soundsText=list=>JSON.stringify({v:LINK,sounds:list});
 // Overtones as [times the note, loudness]. Y runs from 0, tidy, to 1, clashing.
 function overtones(type,y){const mid=(a,b)=>a.map((v,i)=>v+(b[i]-v)*y),list=(a,f)=>a.map((v,i)=>[v,f(i,v)]);
-  if(type==='strings')return Array.from({length:26},(_,i)=>{const k=i+1,b=.00002+.006*y**3;return[k*Math.sqrt((1+b*k*k)/(1+b)),Math.abs(Math.sin(Math.PI*k*(.31-.2*y)))/k**(1.5-.95*y)]});
+  if(type==='strings')return Array.from({length:48},(_,i)=>{const k=i+1,b=.00001+.004*y**3;return[k*Math.sqrt((1+b*k*k)/(1+b)),Math.hypot(Math.sin(Math.PI*k*(.37-.24*y)),.2)/k**(1.12-.4*y)]});
   if(type==='keys')return list(mid([1,3.98,9.9,16.2,22],[1,2.756,5.404,8.933,13.34]),i=>[1,.35,.16,.08,.04][i]*(1+y*3.5*(i>0)));
   if(type==='drum')return list(mid([1,1.5,2,2.44,2.98,3.5,4,4.5,5,5.5],[1,1.594,2.136,2.653,2.918,3.6,4.06,4.83,5.55,6.4]),i=>1/(1+i*(1.3-y*.9)));
   if(type==='wind')return Array.from({length:18},(_,i)=>{const k=i+1,reed=Math.max(0,1-Math.abs(y-.56)*4);return[k,1/k**(3-2.5*y)*(k%2?1:1-.9*reed)]});
   return list(mid([.5,1,2,3,4.02,5.1,6.3,8.2],[.57,1,1.47,2.09,2.56,3.39,4.6,6.13]),i=>[.25,1,.6,.4,.3,.22,.16,.1][i]*(1+y*2*(i>1)))}
+// The wood behind a string lifts some parts of the sound a little: [middle, width, how much], in hertz.
+const WOOD=[[190,60,.5],[290,80,.3],[420,110,.45],[640,160,.25],[980,260,.35],[2100,700,.3]];
 function made(kind){const{type,play,x,y:up}=parts(kind),[,,,lo,hi,sooner]=MADE[type];return(freq,d,rate)=>{
-  const h=hiss(Math.round(freq*5)+1),y=Math.min(1,Math.max(0,up/100+(d.clang-.5)*.6)),lasts=Math.min(8,Math.max(.03,lo*(hi/lo)**(x/100)*longer(d)*(262/freq)**.3));
-  const reach={twang:-.35,tap:.9,bang:-.1,scrape:-.5,strum:.1,blow:.45}[play]+(d.soft-.5)*2.4;            // what a soft fingertip leaves out and a hard edge brings out
-  const modes=overtones(type,y).map(([ratio,a])=>[freq*ratio,a/ratio**reach,Math.max(.02,lasts/(1+sooner*Math.max(0,ratio-1)))]).filter(([f,a])=>f<rate*.42&&f>25&&a>.0005);
+  const h=hiss(Math.round(freq*5)+1),y=Math.min(1,Math.max(0,up/100+(d.clang-.5)*.6)),lasts=Math.min(8,Math.max(.03,lo*(hi/lo)**(x/100)*longer(d)*(262/freq)**.3)),string=type==='strings';
+  const reach={twang:0,tap:.55,bang:-.15,scrape:0,strum:0,blow:.45}[play]+(d.soft-.5)*1.6;                   // what a soft fingertip leaves out and a hard edge brings out
+  const edge={twang:4200,tap:2000,bang:6500,scrape:5200,strum:5000,blow:9000}[play]*2**((.5-d.soft)*2.5);  // and where the top gives out, in hertz
+  const modes=overtones(type,y).map(([ratio,a])=>{const f=freq*ratio;return[f,a/ratio**reach*Math.exp(-f/edge)*(string?WOOD.reduce((g,[m,w,by])=>g+by/(1+((f-m)/w)**2),1):1),
+    Math.max(.02,lasts/(1+sooner*Math.max(0,ratio-1)+(string?(f/2600)**1.5*(1.2-y):0)))]}).filter(([f,a])=>f<rate*.42&&f>25&&a>.0003);
   const hold=play==='blow'?Math.min(5,(.16+.9*x/100)*longer(d)):play==='scrape'?Math.min(3,(.22+.4*x/100)*Math.sqrt(longer(d))):0,n=Math.ceil(Math.min(9,hold+.16+lasts*1.2)*rate),out=new Float32Array(n);
+  const most=v=>{let p=0;for(const a of v)p=Math.max(p,Math.abs(a));return p||1};
   if(play==='blow'){
     for(const[f,a,t]of modes){const w=TAU*f/rate,rise=rate*(.025+.03*d.soft+Math.min(.05,f/freq*.006)),end=hold*rate,fall=Math.pow(.001,1/(Math.min(t,.9)*rate));let env=0,p=0;
-      for(let k=0;k<n;k++){if(k<end)env+=(1-env)/rise;else{env*=fall;if(env<.0005)break}p+=w*(1+.0045*Math.min(1,k/rate/.5)*Math.sin(TAU*5.2*k/rate));out[k]+=a*env*Math.sin(p)}}
-    // breath, kept near the note
-    const breath=(type==='wind'?.5*(1-y)+.06:.12)*(1.3-d.soft*.6),c=2*.985*Math.cos(TAU*Math.min(freq*2,rate*.3)/rate);let y1=0,y2=0,e=0;
-    for(let k=0;k<n;k++){e+=((k<hold*rate?1:0)-e)/(rate*.02);const v=.06*h()+c*y1-.970225*y2;y2=y1;y1=v;out[k]+=breath*e*v}
+      for(let k=0;k<n;k++){if(k<end)env+=(1-env)/rise;else{env*=fall;if(env<.0005)break}p+=w*(1+.0025*Math.min(1,k/rate/.5)*Math.sin(TAU*5.2*k/rate));out[k]+=a*env*Math.sin(p)}}
+    // breath, a soft band around the note, always in the same proportion to it however low or high it is
+    const air=new Float32Array(n),c1=1-Math.exp(-TAU*Math.min(freq*4,9000)/rate),c2=1-Math.exp(-TAU*freq*.8/rate);let a=0,b=0,e=0,tone=0,puff=0;
+    for(let k=0;k<n;k++){e+=((k<hold*rate?1:0)-e)/(rate*.02);a+=c1*(h()-a);b+=c2*(a-b);air[k]=e*(a-b);tone+=out[k]**2;puff+=air[k]**2}
+    const breath=(type==='wind'?.2*(1-y)+.03:.03)*(1.3-d.soft*.6)*Math.sqrt(tone/(puff||1));for(let k=0;k<n;k++)out[k]+=breath*air[k];
   }else{
-    // what sets it off: one hit, a run of them, or the ridges under a scraping stick
-    const hit=new Float32Array(Math.min(n,Math.ceil((hold+.15)*rate))),knock=(at,a,ms,grit)=>{const s=Math.round(at*rate),m=Math.max(2,Math.round(ms/1000*rate));for(let i=0;i<m&&s+i<hit.length;i++)hit[s+i]+=a*Math.sin(Math.PI*(i+.5)/m)*(1+grit*h())/m*6};
-    if(play==='twang')knock(0,1,.12,0);
-    if(play==='tap')knock(0,1,.9+d.soft*1.6,.1);
-    if(play==='bang')knock(0,1,3,2.5);
-    if(play==='strum')for(let i=0;i<6;i++)knock(i*.021*(1+.3*d.soft),[.55,.7,.8,.9,.95,1][i]*(1+.1*h()),.25,.4);
-    if(play==='scrape')for(let t=0,i=0;t<hold;i++){const q=t/hold;knock(t,(.35+.65*q)*(.8+.3*h()),.5,1.5);t+=(.046-.024*q)*(1+.18*h())}
-    for(const[f,a,t]of modes){const w=TAU*f/rate,g=Math.pow(.001,1/(t*rate)),c=2*g*Math.cos(w),g2=g*g,m=Math.min(n,hit.length+Math.ceil(t*1.2*rate)),b=a*Math.sin(w);let y1=0,y2=0;
-      for(let k=0;k<m;k++){const v=(k<hit.length?b*hit[k]:0)+c*y1-g2*y2;y2=y1;y1=v;out[k]+=v}}
-    let peak=0;for(const v of out)peak=Math.max(peak,Math.abs(v));
-    // the stick itself, heard over the ring
-    if(play==='scrape'){let e=0,lp=0;for(let k=0;k<hit.length;k++){e=Math.max(Math.abs(hit[k])*.3,e*(1-90/rate));const v=h();lp+=.35*(v-lp);out[k]+=peak*.25*(1.2-d.soft)*Math.min(1,e*4)*(v-lp)}}
-    if(play==='bang'){let lp=0;for(let k=0;k<rate*.05&&k<n;k++){lp+=.3*(h()-lp);out[k]+=peak*.8*(1.2-d.soft)*lp*Math.exp(-k/rate*90)}
-      const low=TAU*Math.max(50,freq/2)/rate;for(let k=0;k<rate*.3&&k<n;k++)out[k]+=peak*.5*Math.sin(low*k)*Math.exp(-k/rate*26);   // the thing under it taking the blow
-      for(let k=0;k<n;k++)out[k]=peak*Math.tanh(out[k]/peak*2.2)}
+    // what sets it off: one stroke, a few, or the ridges under a scraping stick, as [when, how hard]
+    const strokes=play==='strum'?[.55,.75,.9,1].map((a,i)=>[Math.round(i*.024*(1+.3*d.soft)*rate),a]):[[0,1]];
+    if(play==='scrape'){strokes.length=0;for(let t=0;t<hold;){const q=t/hold;strokes.push([Math.round(t*rate),(.4+.6*q)*(.85+.15*h())]);t+=(.046-.022*q)*(1+.12*h())}}
+    // Each overtone keeps swinging in step through every stroke, which only tops it up. Started afresh, one stroke would cancel parts of the one before, and a different part on every note.
+    // Most of a string fades fast and the rest lingers a hair out of tune, as its two ways of swinging do.
+    const last=strokes.at(-1)[0],apart=play==='strum'?1.0008:1.0003;
+    for(const[f,a,t]of modes)for(const[share,bend,stay]of play==='strum'?[[.7,1/apart,.8],[.3,apart,1]]:string?[[.65,1/apart,.5],[.35,apart,1]]:[[1,1,1]]){
+      const w=TAU*f*bend/rate,c=2*Math.cos(w),g=Math.pow(.001,1/(t*stay*rate)),m=Math.min(n,last+Math.ceil(t*stay*1.2*rate));let y1=0,y2=-Math.sin(w),e=0,i=0;
+      for(let k=0;k<m;k++){while(i<strokes.length&&strokes[i][0]===k){e=e*.5+a*share*strokes[i][1];i++}out[k]+=e*y1;e*=g;const v=c*y1-y2;y2=y1;y1=v}}
+    const peak=most(out);
+    // the stick itself, just heard over the ring
+    if(play==='scrape'){let e=0,lp=0,i=0;for(let k=0;k<last+rate*.05&&k<n;k++){while(i<strokes.length&&strokes[i][0]===k)e=strokes[i++][1];const v=h();lp+=.35*(v-lp);out[k]+=peak*.07*(1.2-d.soft)*e*(v-lp);e*=1-110/rate}}
+    if(play==='bang'){let lp=0;for(let k=0;k<rate*.05&&k<n;k++){lp+=.2*(h()-lp);out[k]+=peak*.55*(1.2-d.soft)*lp*Math.exp(-k/rate*110)}
+      if(type==='drum'){const low=TAU*Math.max(50,freq/2)/rate;for(let k=0;k<rate*.3&&k<n;k++)out[k]+=peak*.35*Math.sin(low*k)*Math.exp(-k/rate*26)}   // the shell under it taking the blow
+      const push=type==='drum'?1.3:.8;for(let k=0;k<n;k++)out[k]=peak*Math.tanh(out[k]/peak*push)/push}
   }
-  let peak=0;for(const v of out)peak=Math.max(peak,Math.abs(v));if(!peak)peak=1;
+  const peak=most(out);
   // a hollow pipe puffs when it is struck
-  if(type==='wind'&&play!=='blow'){let a=0,b=0;const c=Math.min(.6,TAU*freq*3/rate);for(let k=0;k<n&&k<rate*.12;k++){const v=h();a+=c*(v-a);b+=c*.3*(a-b);out[k]+=peak*.9*(1.1-y*.7)*(a-b)*Math.exp(-k/rate*45)*Math.min(1,k/rate/.003)}}
+  if(type==='wind'&&play!=='blow'){let a=0,b=0;const c=Math.min(.6,TAU*freq*3/rate);for(let k=0;k<n&&k<rate*.12;k++){const v=h();a+=c*(v-a);b+=c*.3*(a-b);out[k]+=peak*.4*(1.1-y*.7)*(a-b)*Math.exp(-k/rate*45)*Math.min(1,k/rate/.003)}}
   // loose bits: the wires under a snare, a string against the frets, the paper in a kazoo
-  if(type==='drum'&&y>.45){let e=0,lp=0;const fall=Math.pow(.001,1/(Math.max(.12,Math.min(.5,lasts))*rate));for(let k=0;k<n;k++){e=Math.max(Math.abs(out[k])/peak,e*fall);const v=h();lp+=.3*(v-lp);out[k]+=peak*(y-.45)*1.3*(1.2-d.soft*.7)*e*(v-lp)}}
-  if((type==='wind'||type==='strings')&&y>.6){const push=1+(y-.6)*9;for(let k=0;k<n;k++)out[k]=peak*Math.tanh(out[k]/peak*push+.15*(y-.6))/Math.tanh(push)}
-  // a twanged or banged thing starts sharp and settles, so time runs a little fast at first
-  const bend={twang:.05+.05*y,bang:type==='drum'?.45:.05}[play];
-  let sound=out;if(bend){const k=play==='twang'?16:24;sound=new Float32Array(n);for(let i=0;i<n;i++){const t=i+bend*(1-Math.exp(-i/rate*k))/k*rate,j=Math.floor(t);if(j+1>=n)break;sound[i]=out[j]+(out[j+1]-out[j])*(t-j)}}
-  peak=0;let mean=0;for(const v of sound)mean+=v/n;for(let i=0;i<n;i++){sound[i]-=type==='wind'||type==='strings'?mean*Math.exp(-i/rate):0}
+  if(type==='drum'&&y>.45){let e=0,lp=0;const fall=Math.pow(.001,1/(Math.max(.12,Math.min(.5,lasts))*rate));for(let k=0;k<n;k++){e=Math.max(Math.abs(out[k])/peak,e*fall);const v=h();lp+=.3*(v-lp);out[k]+=peak*(y-.45)*1.1*(1.2-d.soft*.7)*e*(v-lp)}}
+  if((type==='wind'||string)&&y>.6){const push=1+(y-.6)*(string?2.5:7);for(let k=0;k<n;k++)out[k]=peak*Math.tanh(out[k]/peak*push)/Math.tanh(push)}
+  // a hard-hit drum starts sharp and settles, and so, only just, does a slack wire. Anything else starts in tune.
+  const bend=play==='bang'&&type==='drum'?.3:play==='twang'&&string?Math.max(0,y-.3)*.015:0;
+  let sound=out;if(bend){const k=type==='drum'?24:16;sound=new Float32Array(n);for(let i=0;i<n;i++){const t=i+bend*(1-Math.exp(-i/rate*k))/k*rate,j=Math.floor(t);if(j+1>=n)break;sound[i]=out[j]+(out[j+1]-out[j])*(t-j)}}
   ends(sound,(play==='tap'?.0004:.0001)*rate*Math.pow(8,d.soft),rate);
-  for(const v of sound)peak=Math.max(peak,Math.abs(v));if(peak)for(let i=0;i<n;i++)sound[i]/=peak;
+  const top=most(sound);for(let i=0;i<n;i++)sound[i]/=top;
   return sound}}
 const soundOf=kind=>Object.hasOwn(KINDS,kind)?KINDS[kind][1]:made(kind),loudness=kind=>{const p=parts(kind);return p?PLAYED[p.play][2]:1};
 const notes=new Map();                                         // strikes already worked out, newest last
@@ -646,7 +651,7 @@ function voice(d,rate=RATE){
   for(const[s,b]of hits)for(let k=0;k<b.length;k++)out[s+k]+=b[k];
   const level=to=>{let p=0;for(const x of out)p=Math.max(p,Math.abs(x));if(p)for(let k=0;k<out.length;k++)out[k]*=to/p};
   level(1);
-  const push=Math.max(0,.5-d.soft)*8;
+  const push=parts(d.kind)?0:Math.max(0,.5-d.soft)*8;           // a made instrument is already sharper when it is less soft, and pushing chords would only distort them
   if(push)for(let k=0;k<out.length;k++)out[k]=Math.tanh(out[k]*push)/push;
   level(.85*loudness(d.kind));return out}
 // The whole piece. A loop comes out exactly as long as the piece, with what is still ringing at the end carried round to the start.
