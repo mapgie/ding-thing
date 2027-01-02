@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 
 // The first script in the page is pure, so it can run here as it is.
 const page=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE}')();
+const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS}')();
 
 const BELL={hits:[[0,5],[.15,5],[.55,5],[.7,5]],pitch:0,soft:.5,ring:.5,clang:.5};
 const SPOON={hits:[[0,8],[.3,11],[.6,11],[1.2,11],[1.5,9]],pitch:-2,soft:.610450006673149,ring:.4759812336395395,clang:.1};
@@ -65,3 +65,8 @@ test('a loop is exactly its length, joins without a click, and leaves out muted 
   const ring=mix(clean({...BELL,kind:'bell',ring:1,loop:true,len:1}));let big=0;for(let k=1;k<ring.length;k++)big=Math.max(big,Math.abs(ring[k]-ring[k-1]));
   assert.ok(Math.abs(ring[0]-ring.at(-1))<=big);assert.ok(ring.reduce((p,v)=>Math.max(p,Math.abs(v)),0)<=.8501);
   assert.equal(ticks(BAND).length,x.length)});
+
+test('the sample songs open whole, loop, and stay within the limits',()=>{
+  assert.equal(SONGS.length,4);
+  for(const[name,,link]of SONGS){const{d}=fromLink(link);assert.ok(d.loop&&d.tracks.length>3,name);assert.ok(name.length<=30,name);
+    assert.deepEqual(clean(d).tracks,d.tracks,name);assert.ok(d.len<=16,name);assert.ok(Math.abs(clean(d).len-d.len)<.001,name)}});

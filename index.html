@@ -5,27 +5,31 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#191028);--top:light-dark(#ffd23f,#2d1c52);--ink:light-dark(#2a1848,#fff3cf);--dim:light-dark(#66557f,#bfb0de);--box:light-dark(#2a1848,#3b2468);--card:light-dark(#ffffff,#271a42);--soft:light-dark(#f3e9cf,#3a2a5e);--on:light-dark(#fff3cf,#2a1848);--line:light-dark(#d9caa4,#56437f);--edge:light-dark(#8a7350,#9c86cf);--rec:light-dark(#c8202f,#ff8089)}
+:root{color-scheme:light dark;--bg:light-dark(#fff8e6,#170e26);--top:light-dark(#ffd23f,#2d1c52);--ink:light-dark(#2a1848,#fff3cf);--dim:light-dark(#66557f,#bfb0de);--box:light-dark(#2a1848,#3b2468);--card:light-dark(#ffffff,#241839);--soft:light-dark(#f3e9cf,#3a2a5e);--on:light-dark(#fff3cf,#2a1848);--line:light-dark(#d9caa4,#56437f);--edge:light-dark(#8a7350,#9c86cf);--rec:light-dark(#c8202f,#ff8089);--track:light-dark(#a8926b,#7a66ab);--shade:light-dark(#2a184816,#00000055)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Fredoka,ui-rounded,"Trebuchet MS",sans-serif;overflow-x:clip}
-h1{font-size:20px;font-weight:600;margin:0;flex:none}
-h2{font-size:18px;font-weight:600;margin:0}
+h1{font-size:22px;font-weight:600;margin:0;flex:none;display:flex;align-items:center;gap:8px}h1 svg{width:26px;height:26px;fill:currentColor}
+h3{font-size:15px;font-weight:500;color:var(--dim);margin:0}
+h2{font-size:19px;font-weight:600;margin:0}
 p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
-button{min-height:44px;padding:6px 14px;border:0;border-radius:10px;background:var(--soft);font-weight:500;cursor:pointer;touch-action:manipulation}
+button{min-height:44px;padding:6px 14px;border:0;border-radius:12px;background:var(--soft);font-weight:500;cursor:pointer;touch-action:manipulation;transition:background .15s}
+@media(hover:hover){button:hover:not(:disabled,#play,#rec,[aria-pressed=true]){background:color-mix(in srgb,var(--soft) 88%,var(--ink))}}
 button.plain{background:none;padding:6px 10px}
 button:disabled{opacity:.45;cursor:default}
 button:active:not(:disabled){transform:translateY(1px)}
 button svg{width:18px;height:18px;vertical-align:-3px;fill:currentColor;margin-right:6px}
 :focus-visible{outline:3px solid var(--edge);outline-offset:2px}
-input[type=text],input[type=number],select,textarea{min-height:44px;border:1px solid var(--edge);border-radius:10px;background:var(--card);padding:6px 10px;width:100%}
+input[type=text],input[type=number],select,textarea{min-height:44px;border:1px solid var(--edge);border-radius:10px;background:var(--card);padding:6px 12px;width:100%}
+select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:linear-gradient(45deg,#0000 50%,var(--edge) 50%),linear-gradient(-45deg,#0000 50%,var(--edge) 50%);background-size:7px 7px;background-position:right 19px center,right 12px center;background-repeat:no-repeat;text-overflow:ellipsis}
 input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--ink)}
 header{background:var(--top)}
-.in{max-width:1080px;margin:auto;padding:10px 16px}
+.in{max-width:1080px;margin:auto;padding:10px 16px}main.in{padding:16px 16px 48px}
 header .in{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#name{flex:1 1 120px;font-weight:500;background:var(--card)}
+#name{flex:1 1 120px;max-width:420px;font-weight:500;background:light-dark(#ffffffb0,#ffffff14);border-color:#0000}
+#filebox{margin-left:auto}#file{background:light-dark(#ffffffb0,#ffffff14)}
 #filebox{position:relative}
 #menu{position:absolute;right:0;top:50px;z-index:5;width:250px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px #0004}
 #menu button{display:block;width:100%;text-align:left;background:none}
@@ -34,44 +38,46 @@ header .in{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .seg{display:flex;background:var(--soft);border-radius:10px;padding:3px}
 .seg button{min-height:38px;background:none;border-radius:8px}
 .seg [aria-pressed=true]{background:var(--ink);color:var(--on)}
-main{display:grid;gap:14px 24px;grid-template-columns:minmax(0,1fr)}
+main{display:grid;gap:18px 24px;grid-template-columns:minmax(0,1fr)}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#play{background:var(--ink);color:var(--on);font-weight:600;font-size:18px;min-height:52px;flex:1 1 110px}
-#rec{min-height:52px;flex:1 1 110px;font-weight:600}
+#play{background:var(--ink);color:var(--on);font-weight:600;font-size:20px;min-height:56px;border-radius:14px;flex:1 1 110px}
+#rec{min-height:56px;border-radius:14px;flex:1 1 110px;font-weight:600}
 #rec svg{fill:var(--rec)}
 .recording #rec{background:var(--rec);color:light-dark(#fff,#2a1848)}.recording #rec svg{fill:currentColor}
-#loop{min-height:52px}
+#loop{min-height:56px;border-radius:14px}
 #loop[aria-pressed=true]{background:var(--ink);color:var(--on)}
 #say{min-height:23px;overflow-wrap:anywhere}#say button{min-height:30px;padding:2px 10px;margin-left:6px}
 #from{background:var(--soft);border-radius:10px;padding:8px 12px;overflow-wrap:anywhere}#from:empty{display:none}
-#box{background:var(--box);border-radius:16px;padding:10px}
+#box{background:var(--box);border-radius:20px;padding:12px 12px 10px;box-shadow:0 8px 24px var(--shade)}
 .recording #box{outline:3px solid var(--rec)}
 #pad{position:relative;height:clamp(300px,46vh,430px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;overflow:hidden}
-.bar{position:absolute;border-radius:8px;color:#2a1848;font-size:14px;font-weight:600;display:flex;align-items:center;padding-left:9px;box-shadow:inset 0 -3px #2a184833;pointer-events:none}
+.bar{position:absolute;border-radius:9px;transition:filter .2s;color:#2a1848;font-size:14px;font-weight:600;display:flex;align-items:center;padding-left:9px;box-shadow:inset 0 -3px #2a184830,inset 0 2px #ffffff55;pointer-events:none}
 .bar.hit{filter:brightness(1.2)}
-.tick{position:absolute;top:0;bottom:0;width:1px;background:#2a184855;pointer-events:none}.tick.big{width:3px;background:#2a1848aa}
+.tick{position:absolute;top:0;bottom:0;width:1px;background:#2a184838;pointer-events:none}.tick.big{width:2px;background:#2a184890}
 .dot,.ghost{position:absolute;border-radius:50%;pointer-events:none}
-.dot{width:28px;height:28px;min-height:0;margin:-14px 0 0 -14px;padding:0;border:3px solid #2a1848;background:#fff7df}
-.long .dot{width:20px;height:20px;margin:-10px 0 0 -10px}
-.ghost{width:10px;height:10px;margin:-5px 0 0 -5px;background:#2a1848;opacity:.6}
+.dot{width:28px;height:28px;min-height:0;margin:-14px 0 0 -14px;padding:0;border:3px solid #2a1848;background:#fff7df;box-shadow:0 2px 4px #2a184855}
+.long .dot{width:20px;height:20px;margin:-10px 0 0 -10px}.full .dot{width:14px;height:14px;margin:-7px 0 0 -7px;border-width:2px}.full .ghost{width:6px;height:6px;margin:-3px 0 0 -3px}
+.ghost{width:10px;height:10px;margin:-5px 0 0 -5px;background:#2a1848;opacity:.45}
 .dot.sel{background:#2a1848;border-color:#fff}
 .dot.hit{animation:hit .35s}
 @keyframes hit{30%{scale:1.5}}
 #head{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:#fff;border-radius:2px;display:none;pointer-events:none}
 .under{display:flex;align-items:center;gap:8px;min-height:44px;color:#fff3cf;font-size:15px;padding:6px 4px 0}
 .under span{flex:1}.under button{min-height:38px;background:#fff3cf22}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px;align-content:start}
-.side{display:grid;gap:14px;align-content:start}
+.card{background:var(--card);border-radius:18px;padding:16px;display:grid;gap:12px;align-content:start;box-shadow:0 1px 2px var(--shade),0 6px 20px var(--shade)}
+.side{display:grid;gap:16px;align-content:start}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .f{display:grid;gap:3px;font-size:15px}
 .check{display:flex;align-items:center;gap:8px;min-height:44px}
 #beat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-ul{list-style:none;margin:0;padding:0}
+ul{list-style:none;margin:0;padding:0}ul:empty{display:none}
 li{display:flex;align-items:center;border-top:1px solid var(--line)}
 li:first-child{border-top:0}
 li button{background:none;padding:6px 8px;border-radius:8px}
-li button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}
-#layers li{border:0}#layers [aria-pressed=true]{background:var(--soft)}
+li button:first-child{flex:1;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;overflow-wrap:anywhere}li small{font-size:14px;font-weight:400;color:var(--dim);text-align:right}
+#layers li{border:0}#layers li+li{margin-top:4px}#layers li button:first-child{display:block}
+.strip{display:block;position:relative;height:14px;margin-top:4px;border-radius:4px;background:light-dark(#2a18480d,#ffffff12)}.strip i{position:absolute;width:3px;height:3px;border-radius:2px;background:currentColor}
+#layers [aria-pressed=true]{background:var(--soft)}
 #layers .mute[aria-pressed=true]{text-decoration:line-through}
 .x{width:44px;flex:none;font-size:20px;line-height:1}
 #fav{width:48px;padding:0;flex:none}#fav svg{margin:0;width:24px;height:24px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8}#fav[aria-pressed=true] svg{fill:#ffc61a}
@@ -79,18 +85,18 @@ li button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}
 .s.compose{grid-column:1/-1}
 .s span{display:flex;justify-content:space-between;font-size:15px}.s output{color:var(--dim)}
 input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:36px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--edge)}
-input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--edge)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--ink)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ink) var(--p),var(--track) var(--p))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ink) var(--p),var(--track) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--ink);border:4px solid var(--card);box-shadow:0 0 0 2px var(--ink)}
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:var(--ink)}
 .dim{color:var(--dim);font-size:15px}
-#lib{display:grid;gap:14px 24px}
+#lib{display:grid;gap:18px 24px;align-items:start}
 dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(440px,calc(100vw - 32px));padding:18px}dialog::backdrop{background:#0008}
 dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
-@media(min-width:860px){main{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}#lib{grid-column:1/-1;grid-template-columns:1fr 1fr}#pad{height:430px}}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}main{grid-template-rows:auto 1fr}#panel{grid-column:2;grid-row:1/3}#lib{align-content:start}#pad{height:430px}}
 @media(prefers-reduced-motion:reduce){.dot.hit{animation:none;background:#ffd23f}button:active:not(:disabled){transform:none}}
 </style></head><body>
-<header id="top"><div class="in"><h1>Ding maker</h1><input type="text" id="name" maxlength="30" aria-label="Name of this ding" autocomplete="off">
+<header id="top"><div class="in"><h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a2 2 0 0 0-2 2v.6C7 5.500 5 8.200 5 11.500V16l-2 2v1h18v-1l-2-2v-4.500c0-3.300-2-6-5-6.900V4a2 2 0 0 0-2-2zM9.500 20.500a2.500 2.500 0 0 0 5 0z"/></svg>Ding maker</h1><input type="text" id="name" maxlength="30" aria-label="Name of this ding" autocomplete="off">
 <div id="filebox"><button id="file" aria-expanded="false" aria-controls="menu">File ▾</button>
 <div id="menu" hidden><button id="save">Save in this browser</button>
 <p>Export</p><button id="share">Share a link</button><button id="wav">Sound file (.wav)</button><button id="json">Ding file (.json)</button><button id="all">All saved dings (.json)</button><button id="copy">Copy as text</button>
@@ -113,10 +119,10 @@ dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
 <label class="check"><input type="checkbox" id="usebeat">Use beats and bars</label>
 <label class="f" id="secs">Length in seconds<input type="number" id="length" min="0.2" max="16" step="0.1" inputmode="decimal"></label>
 <div id="beat"><label class="f">BPM<input type="number" id="bpm" min="40" max="240" step="1" inputmode="numeric"></label><label class="f">Beats in a bar<select id="beats"></select></label><label class="f">Bars<select id="bars"></select></label></div>
-<label class="check" id="clickbox"><input type="checkbox" id="click">Metronome. It never goes into your sound files.</label></section>
+<label class="check" id="clickbox"><input type="checkbox" id="click">Metronome while recording, with one bar to count you in</label></section>
 </div>
 <div id="lib"><section class="card" aria-labelledby="vh"><h2 id="vh">Saved dings</h2><ul id="shelf"></ul><p id="none" class="dim">Nothing saved yet. Saved dings stay in this browser. To move one, export it or share its link.</p></section>
-<section class="card" aria-labelledby="eh"><h2 id="eh">Start from an example</h2><ul id="pre"></ul></section></div>
+<section class="card" aria-labelledby="eh"><h2 id="eh">Start from an example</h2><h3>Songs in layers</h3><ul id="songs"></ul><h3>Quick dings</h3><ul id="pre"></ul></section></div>
 </main>
 <dialog id="dlg" aria-labelledby="dh"><form method="dialog"><h2 id="dh">Import a ding</h2><label class="f">Paste a share link or copied text<textarea id="paste"></textarea></label><p id="bad" role="status"></p>
 <div class="row"><button type="button" id="pick">Choose a file</button><span style="flex:1"></span><button type="button" class="plain" id="cancel">Cancel</button><button type="button" id="ok">Import</button></div><input type="file" id="picker" accept=".json,.txt,application/json,text/plain" hidden></form></dialog>
@@ -253,6 +259,12 @@ function fromLink(hash){
   const top={...PLAIN};
   if(v>1){for(const k of['len','loop','bpm','beats']){const x=num(q.get(k));if(Number.isNaN(x))return broken;top[k]=x}top.len/=1000;top.loop=!!top.loop}
   return{name:q.get('ding').trim().slice(0,30),d:{tracks,...top}}}
+// Sample songs, arranged for this page from tunes long out of copyright. Each is an ordinary share link, so to change one, open it, edit it and share it again.
+// The keys have no F or B, so some tunes are split over two or three layers of the same sound at different pitches.
+const SONGS=[["The Entertainer", "Joplin", "#ding=The%20Entertainer&len=16000&loop=1&bpm=180&beats=4&kind=pluck&hits=0-9.167-10.333-8.500-7.1000-6.1333-4.1500-5.1667-3.1833-2.2333-1.4000-1.4000-6.5000-4.5333-5.5500-8.5833-5.6000-8.6333-5.6500-8.7500-8.7667-9.8000-10.8167-8.8333-9.8500-10.9000-9.9333-8.10333-4.10667-5.10833-8.11167-5.11333-8.11667-5.11833-8.13000-7.13167-6.13500-7.13667-8.13833-10.14167-9.14333-8.14500-7.14667-9&pitch=0&soft=0.4&ring=0.45&clang=0.25&vol=1&mute=0&kind=pluck&hits=833-8.2167-3.5167-5.7833-10.8833-8.10500-5.13333-6&pitch=-1&soft=0.4&ring=0.45&clang=0.25&vol=1&mute=0&kind=pluck&hits=2667-4.2833-5.3000-3.3167-2.3667-2.4000-1.5333-3.6000-1.6667-2.7333-3.8000-1.8667-1.9333-3.10000-1.10667-3.11333-1.12000-2.12667-3.13333-4.14000-2.14667-1.15333-4&pitch=-12&soft=0.65&ring=0.4&clang=0.1&vol=0.8&mute=0&kind=pluck&hits=3500-1.3833-0&pitch=-8&soft=0.65&ring=0.4&clang=0.1&vol=0.8&mute=0&kind=marimba&hits=5667-0.5667-3.6333-0.6333-3.7000-2.7000-3.7667-2.7667-3.8333-0.8333-3.9000-1.9000-4.9667-0.9667-3.10333-0.10333-3.11000-0.11000-3.11667-0.11667-3.12333-2.12333-3.13000-2.13000-3.13667-2.13667-3.14333-2.14333-3.15000-1.15000-4.15667-1.15667-4&pitch=0&soft=0.6&ring=0.2&clang=0.2&vol=0.4&mute=0&kind=knock&hits=5667-2.6333-2.7000-2.7667-2.8333-2.9000-2.9667-2.10333-2.11000-2.11667-2.12333-2.13000-2.13667-2.14333-2.15000-2.15667-2&pitch=0&soft=0.6&ring=0.2&clang=0.1&vol=0.3&mute=0&v=2"],
+ ["Hall of the Mountain King", "Grieg", "#ding=Hall%20of%20the%20Mountain%20King&len=13714&loop=1&bpm=140&beats=4&kind=pluck&hits=0-2.429-3.643-4.857-5.1071-3.1286-5.2571-4.3000-4.3429-2.3857-3.4071-4.4286-5.4500-3.4714-5.4929-7.5143-6.5357-5.5571-3.5786-5.6000-6.6857-2.7286-3.7500-4.7714-5.7929-3.8143-5.9429-4.9857-4.10286-2.10714-3.10929-4.11143-5.11357-3.11571-5.11786-7.12000-6.12214-5.12429-3.12643-5.12857-6&pitch=-5&soft=0.55&ring=0.25&clang=0.15&vol=1&mute=0&kind=pluck&hits=214-3.1714-5.1929-3.2143-5.3643-3.7071-3.8571-5.8786-3.9000-5.10500-3&pitch=-6&soft=0.55&ring=0.25&clang=0.15&vol=1&mute=0&kind=pluck&hits=2786-2.9643-2&pitch=-4&soft=0.55&ring=0.25&clang=0.15&vol=1&mute=0&kind=marimba&hits=0-4.429-2.857-4.1286-2.1714-4.2143-4.2571-4.3000-4.3429-4.3857-2.4286-4.4714-2.5143-4.5571-2.6000-4.6429-2.6857-4.7286-2.7714-4.8143-2.8571-4.9000-4.9429-4.9857-4.10286-4.10714-2.11143-4.11571-2.12000-4.12429-2.12857-4.13286-2&pitch=-10&soft=0.6&ring=0.3&clang=0.1&vol=0.55&mute=0&kind=glass&hits=7286-3.7286-5.8143-3.8143-5.9000-2.9000-3.9857-2.9857-3.10714-3.10714-5.11571-3.11571-5.12429-3.12429-5.13286-3.13286-5&pitch=-5&soft=0.6&ring=0.2&clang=0.2&vol=0.25&mute=0&kind=knock&hits=6857-0.7714-0.8357-0.8571-0.9429-0.10071-0.10286-0.11143-0.11786-0.12000-0.12857-0.13500-0&pitch=0&soft=0.5&ring=0.3&clang=0.1&vol=0.5&mute=0&v=2"],
+ ["Ode to Joy", "Beethoven", "#ding=Ode%20to%20Joy&len=16000&loop=1&bpm=120&beats=4&kind=glass&hits=0-5.500-5.1500-6.2000-6.3000-5.3500-4.4000-3.4500-3.5000-4.5500-5.6000-5.6750-4.7000-4.8000-5.8500-5.9500-6.10000-6.11000-5.11500-4.12000-3.12500-3.13000-4.13500-5.14000-4.14750-3.15000-3&pitch=0&soft=0.5&ring=0.55&clang=0.2&vol=1&mute=0&kind=glass&hits=1000-5.2500-5.9000-5.10500-5&pitch=1&soft=0.5&ring=0.55&clang=0.2&vol=1&mute=0&kind=pluck&hits=0-3.250-1.500-5.750-1.1000-3.1250-1.1500-5.1750-1.2000-4.2250-1.2500-6.2750-1.3000-4.3250-1.3500-6.3750-1.4000-3.4250-1.4500-5.4750-1.5000-3.5250-1.5500-5.5750-1.6000-3.6250-1.6500-5.6750-1.7000-4.7250-1.7500-6.7750-1.8000-3.8250-1.8500-5.8750-1.9000-3.9250-1.9500-5.9750-1.10000-4.10250-1.10500-6.10750-1.11000-4.11250-1.11500-6.11750-1.12000-3.12250-1.12500-5.12750-1.13000-3.13250-1.13500-5.13750-1.14000-4.14250-1.14500-6.14750-1.15000-3.15250-1.15500-5.15750-1&pitch=0&soft=0.75&ring=0.4&clang=0.05&vol=0.45&mute=0&kind=pluck&hits=0-3.1000-3.2000-1.3000-1.4000-3.5000-3.6000-3.7000-1.8000-3.9000-3.10000-1.11000-1.12000-3.13000-3.14000-1.15000-3&pitch=-12&soft=0.7&ring=0.65&clang=0.1&vol=0.75&mute=0&kind=bell&hits=0-3.8000-3&pitch=0&soft=0.7&ring=0.6&clang=0.3&vol=0.3&mute=0&v=2"],
+ ["When the Saints Go Marching In", "Traditional", "#ding=When%20the%20Saints%20Go%20Marching%20In&len=16000&loop=1&bpm=240&beats=4&kind=whistle&hits=250-3.500-5.1000-6.2250-3.2500-5.3000-6.4250-3.4500-5.5000-6.5500-5.6000-3.6500-5.7000-4.8250-5.8500-5.8750-4.9000-3.9750-3.10000-5.10500-6.10750-6.12500-5.13000-6.13500-5.14000-3.14500-4.15000-3&pitch=0&soft=0.45&ring=0.55&clang=0.05&vol=1&mute=0&kind=whistle&hits=750-5.2750-5.4750-5.11000-5.12750-5&pitch=1&soft=0.45&ring=0.55&clang=0.05&vol=1&mute=0&kind=pluck&hits=0-3.500-1.1000-3.1500-1.2000-3.2500-1.3000-3.3500-1.4000-3.4500-1.5000-3.5500-1.6000-3.6500-1.7000-1.7500-4.8000-3.8500-1.9000-3.9500-1.10000-3.10500-1.11000-2.11500-3.12000-2.12500-3.13000-3.13500-1.14000-1.14500-4.15000-3.15500-1&pitch=-12&soft=0.55&ring=0.4&clang=0.1&vol=0.85&mute=0&kind=pluck&hits=250-0.250-1.750-0.750-1.1250-0.1250-1.1750-0.1750-1.2250-0.2250-1.2750-0.2750-1.3250-0.3250-1.3750-0.3750-1.4250-0.4250-1.4750-0.4750-1.5250-0.5250-1.5750-0.5750-1.6250-0.6250-1.6750-0.6750-1.7250-1.7250-4.7750-1.7750-4.8250-0.8250-1.8750-0.8750-1.9250-0.9250-1.9750-0.9750-1.10250-0.10250-1.10750-0.10750-1.11250-2.11250-3.11750-2.11750-3.12250-2.12250-3.12750-2.12750-3.13250-0.13250-1.13750-0.13750-1.14250-1.14250-4.14750-1.14750-4.15250-0.15250-1.15750-0.15750-1&pitch=0&soft=0.5&ring=0.15&clang=0.1&vol=0.4&mute=0&kind=knock&hits=250-3.750-3.918-5.1250-3.1750-3.1918-5.2250-3.2750-3.2918-5.3250-3.3750-3.3918-5.4250-3.4750-3.4918-5.5250-3.5750-3.5918-5.6250-3.6750-3.6918-5.7250-3.7750-3.7918-5.8250-3.8750-3.8918-5.9250-3.9750-3.9918-5.10250-3.10750-3.10918-5.11250-3.11750-3.11918-5.12250-3.12750-3.12918-5.13250-3.13750-3.13918-5.14250-3.14750-3.14918-5.15250-3.15750-3.15918-5&pitch=0&soft=0.35&ring=0.1&clang=0.1&vol=0.35&mute=0&v=2"]];
 // A ding file, or the copied text, is one ding as JSON. A file of several has them in a list called dings.
 function toText(dings,many=false){
   const flat=({name,d})=>({name,...d,tracks:d.tracks.map(t=>({...t,hits:t.hits.map(([s,n])=>[+s.toFixed(3),n])}))});
@@ -276,10 +288,7 @@ const PRE={
  'Microwave':one('beep',[[0,10],[.45,10],[.9,10]],5,.15,.1,.05),
  'Raindrops':one('bubble',[[0,10],[.2,7],[.33,9],[.6,5],[.95,11]],5,.9,.3,.3),
  'Ta-da':one('pluck',[[0,3],[.13,5],[.26,6],[.42,8],[.42,5]],0,.55,.65,.35),
- 'Grumpy clock':one('bell',[[0,0],[.6,0]],-9,.3,.8,1),
- 'Please hold (layers, looping)':{len:4,loop:true,bpm:120,beats:4,tracks:[
-  {kind:'knock',hits:[[0,2],[.75,2],[1,5],[2,2],[2.75,2],[3,5],[3.5,5]],pitch:0,soft:.5,ring:.4,clang:.2,vol:.7,mute:false},
-  {kind:'glass',hits:[[0,3],[.5,5],[1,6],[1.5,8],[2,7],[2.5,5],[3,4]],pitch:0,soft:.6,ring:.5,clang:.2,vol:.8,mute:false}]}};
+ 'Grumpy clock':one('bell',[[0,0],[.6,0]],-9,.3,.8,1)};
 const SL=[['pitch','Pitch',-12,12,1],['soft','Softness',0,1,.01],['ring','Ring length',0,1,.01],['clang','Clang',0,1,.01],['vol','Volume',0,1,.01]];
 const HUES=['#ff7468','#ffa24d','#ffe05c','#4fd6a8','#6cc0ff'],N=NOTES.length;
 const NAMES=['Pocket bell','Toast is up','Small triumph','Polite cough','Spoon on glass','Oven gossip','Bright idea','Tea time','Lost marble','Good news'];
@@ -310,7 +319,10 @@ const note=n=>NOTES[n][0]+(NOTES[n][1]<72?4:NOTES[n][1]<84?5:6);
 // ---- drawing ----
 $('sliders').innerHTML=SL.map(([k,name,lo,hi,st])=>`<label class="s${k==='vol'?' compose':''}"><span>${name}<output id="${k}o"></output></span><input type="range" id="${k}" min="${lo}" max="${hi}" step="${st}"></label>`).join('');
 $('beats').innerHTML=[2,3,4,5,6,7].map(b=>`<option>${b}</option>`).join('');
-for(const k of[...Object.keys(PRE),'Surprise me']){const li=document.createElement('li'),b=document.createElement('button');b.textContent=k;b.onclick=()=>k==='Surprise me'?surprise():load(PRE[k],k.split(' (')[0]);li.append(b);$('pre').append(li)}
+const row=(list,name,more,act)=>{const l=document.createElement('li'),b=document.createElement('button'),m=document.createElement('small');b.append(name,m);m.textContent=more;b.onclick=act;l.append(b);$(list).append(l)};
+for(const[name,by,link]of SONGS)row('songs',name,by,()=>{load(clean(fromLink(link).d),name.slice(0,30));$('top').scrollIntoView();say('Choose a layer to see its strikes, or mute the others to hear it alone.')});
+for(const k in PRE)row('pre',k,KINDS[PRE[k].tracks[0].kind][0],()=>load(PRE[k],k));
+row('pre','Surprise me','Anything',()=>surprise());
 for(let i=0;i<N;i++){const b=document.createElement('div');b.className='bar';b.id='bar'+i;b.textContent=NOTES[i][0];
   const inset=i*.45;b.style.cssText=`left:${inset}%;right:${inset}%;top:calc(${(N-1-i)*100/N}% + 2px);height:calc(${100/N}% - 4px);background:${HUES[i%5]}`;$('pad').insertBefore(b,$('lines'))}
 const pad=$('pad'),EDGE=40,wide=()=>pad.clientWidth-EDGE-28;   // room for the note names on the left
@@ -325,13 +337,13 @@ function draw(){
   let dots=[...pad.querySelectorAll('.dot')];
   while(dots.length<t.hits.length){const b=document.createElement('button');b.className='dot';b.type='button';pad.append(b);dots.push(b)}
   while(dots.length>t.hits.length)dots.pop().remove();
-  pad.classList.toggle('long',d.len>3);
+  pad.classList.toggle('long',d.len>3);pad.classList.toggle('full',d.len>8);
   t.hits.forEach(([s,n],i)=>{const b=dots[i];b.style.left=xOf(s)+'px';b.style.top=yOf(n)+'px';b.classList.toggle('sel',i===sel);b.setAttribute('aria-label',`Strike ${i+1}: ${note(n)} at ${s.toFixed(2)} seconds. Arrow keys move it, Delete removes it.`)});
   const step=d.bpm?60/d.bpm:d.len>4?1:.5;let html='';
   for(let i=1;i*step<d.len-.001;i++)html+=`<div class="tick${d.bpm&&i%d.beats===0?' big':''}" style="left:${xOf(i*step)}px"></div>`;
   d.tracks.forEach((o,i)=>{if(i!==cur&&!o.mute)for(const[s,n]of o.hits)html+=`<div class="ghost" style="left:${xOf(s)}px;top:${yOf(n)}px"></div>`});
   $('lines').innerHTML=html;
-  for(const[k]of SL){$(k).value=t[k];$(k+'o').textContent=k==='pitch'?(t[k]>0?'+':'')+t[k]:Math.round(t[k]*100)+'%'}
+  for(const[k]of SL){$(k).value=t[k];$(k).style.setProperty('--p',(t[k]-$(k).min)/($(k).max-$(k).min)*100+'%');$(k+'o').textContent=k==='pitch'?(t[k]>0?'+':'')+t[k]:Math.round(t[k]*100)+'%'}
   document.querySelectorAll('.compose').forEach(e=>e.hidden=!comp);
   for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.mode===mode);
   const n=t.hits.length;$('len').textContent=(n===1?'1 strike':n+' strikes')+(d.bpm?`, ${barsOf(d)} bar${barsOf(d)>1?'s':''}`:`, ${+d.len.toFixed(1)} seconds`);
@@ -341,8 +353,9 @@ function draw(){
   document.body.classList.toggle('recording',!!rec);for(const i of['top','panel','lib','modes'])$(i).inert=!!rec;
   const names=d.tracks.map(o=>KINDS[o.kind][0]);
   $('which').textContent=d.tracks.length>1?'Layer '+(cur+1)+' of '+d.tracks.length:'';
-  build('layers',[cur,d.tracks.map(o=>[o.kind,o.hits.length,o.mute])],()=>d.tracks.map((o,i)=>{
+  build('layers',[cur,d.len,d.tracks.map(o=>[o.kind,o.hits,o.mute])],()=>d.tracks.map((o,i)=>{
     const a=btn(`${i+1}. ${names[i]}, ${o.hits.length||'no'} strike${o.hits.length===1?'':'s'}`,'l'+i,'',()=>{cur=i;sel=-1;draw()});a.setAttribute('aria-pressed',i===cur);
+    const s=document.createElement('span');s.className='strip';s.innerHTML=o.hits.map(([t,n])=>`<i style="left:${t/d.len*98}%;top:${11-n}px"></i>`).join('');a.append(s);
     const m=btn('Mute','m'+i,'Mute layer '+(i+1),()=>{mark();o=d.tracks[i];o.mute=!o.mute;changed()});m.className='mute';m.setAttribute('aria-pressed',o.mute);
     const x=btn('×','x'+i,'Remove layer '+(i+1),()=>{mark();d.tracks.splice(i,1);cur=clamp(cur-(i<cur),0,d.tracks.length-1);sel=-1;changed()});x.className='x';x.disabled=d.tracks.length<2;
     return li(a,m,x)}));
@@ -369,10 +382,10 @@ function fade(v,at=ctx.currentTime){if(!v)return;v.g.gain.setValueAtTime(1,at);v
 function preview(n,ring){const s=mix({...d,loop:false,tracks:[{...T(),mute:false,hits:[[0,n]]}]});ready(()=>{if(!ring)fade(shot);shot=source(s,0);glow($('bar'+n))})}
 const glow=e=>{if(!e)return;e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('hit'),350)};
 // Starts the whole piece, no sooner than `at`. Given the time an earlier run started, it picks up where that one would be by now.
-// The metronome is a second sound beside it, so it can't reach an export.
+// The metronome is a second sound beside a recording, so it can't reach an export.
 function begin(piece,keep=null,at=0){
-  const audio=mix(piece),clicks=piece.bpm&&prefs.click?ticks(piece):null,loop=piece.loop,when=Math.max(at,ctx.currentTime+.03),offset=keep==null?0:Math.max(0,when-keep)%piece.len;
-  return{parts:[source(audio,when,offset,loop),...(clicks?[source(clicks,when,offset,loop||!!rec)]:[])],when,start:when-offset,loop,end:last(piece)+.25}}
+  const audio=mix(piece),clicks=rec&&piece.bpm&&prefs.click?ticks(piece):null,loop=piece.loop,when=Math.max(at,ctx.currentTime+.03),offset=keep==null?0:Math.max(0,when-keep)%piece.len;
+  return{parts:[source(audio,when,offset,loop),...(clicks?[source(clicks,when,offset,true)]:[])],when,start:when-offset,loop,end:last(piece)+.25}}
 const halt=at=>{main?.parts.forEach(p=>fade(p,at));main=null;cancelAnimationFrame(raf);$('head').style.display='none'};
 function stop(){turn++;clearTimeout(soon);halt();if(ctx)fade(shot);shot=null;draw()}
 function play(keep=null){if(!d.tracks.some(t=>t.hits.length&&!t.mute))return stop();clearTimeout(soon);
@@ -435,7 +448,7 @@ function openLink(){const l=fromLink(location.hash);if(!l)return;if(rec)finish()
 let drag=null;
 const at=e=>{const r=pad.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return{x,y,t:clamp((x-EDGE-8)/(wide()-8)*d.len,0,d.len),n:clamp(N-1-Math.floor(y/r.height*N),0,N-1)}};
 pad.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();const p=at(e);if(rec)return tap(p.n,e.timeStamp);if(drag)return;
-  const hits=T().hits;let best=-1,far=d.len>3?18:24;
+  const hits=T().hits;let best=-1,far=d.len>8?12:d.len>3?18:24;
   hits.forEach(([t,n],i)=>{const q=Math.hypot(xOf(t)-p.x,yOf(n)-p.y);if(q<far){far=q;best=i}});
   const isNew=best<0,before=copy(d);
   if(isNew){if(hits.length>=MAX)return say('That’s the most strikes one layer can hold: '+MAX+'.');mark();hits.push([p.t,p.n]);best=hits.length-1;changed()}
@@ -485,7 +498,7 @@ $('beats').onchange=()=>{const want=+$('beats').value,next={...d,beats:want};mar
   if(Math.ceil((last(d)-.005)/bar(next))>most(next)){past.pop();draw();return say('There isn’t room for the last strike with bars that size.')}
   const bars=barsOf(d);d.beats=want;fit(d,bars);changed(true);if(main)heard()};
 $('bars').onchange=()=>{const want=+$('bars').value;mark();fit(d,want);changed(true);if(main)heard();say(barsOf(d)>want?'There are strikes in bar '+barsOf(d)+', so it can’t be shorter than that.':'')};
-$('click').onchange=()=>{prefs.click=$('click').checked;write('ding.prefs',prefs);if(main)heard()};
+$('click').onchange=()=>{prefs.click=$('click').checked;write('ding.prefs',prefs)};
 function surprise(){const R=Math.random,k=2+Math.floor(R()*4),gap=pick([.12,.16,.22,.3]);let t=0,n=3+Math.floor(R()*7);const hits=[];
   for(let i=0;i<k;i++){hits.push([Math.min(SPAN,t),n]);t+=gap*pick([1,1,2]);n=clamp(n+pick([-3,-2,-1,1,2,3]),0,N-1)}
   load(one(pick(Object.keys(KINDS)),hits,Math.round(R()*14-7),.25+R()*.7,.15+R()*.7,R()*.9),fresh())}

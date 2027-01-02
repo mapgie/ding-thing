@@ -5,7 +5,7 @@ A tool for designing short notification sounds.
 It is one page, `index.html`, with no build step. Dings you save stay in your browser.
 
 - **Ding** mode is for a quick sound: place strikes on the keys, pick a sound, shape it.
-- **Compose** mode adds recording at the speed you tap, up to 6 layers, loops, BPM and bars, and a metronome. Taps are never moved to fit the beat. The metronome is never exported.
+- **Compose** mode adds recording at the speed you tap, up to 6 layers, loops, BPM and bars, and a metronome. Taps are never moved to fit the beat. The metronome only sounds while recording.
 
 Both modes work on the same ding.
 
