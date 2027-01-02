@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 
 // The first script in the page is pure, so it can run here as it is.
 const page=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf}')();
+const {voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts}=new Function(page.match(/<script>([\s\S]*?)<\/script>/)[1]+';return{voice,mix,ticks,toLink,fromLink,clean,toText,fromText,KINDS,RATE,SONGS,WHOLE,SCALES,JOBS,USUAL,chain,chord,starter,refit,shift,keysOf,MADE,PLAYED,parts}')();
 
 const BELL={hits:[[0,5],[.15,5],[.55,5],[.7,5]],pitch:0,soft:.5,ring:.5,clang:.5};
 const SPOON={hits:[[0,8],[.3,11],[.6,11],[1.2,11],[1.5,9]],pitch:-2,soft:.610450006673149,ring:.4759812336395395,clang:.1};
@@ -110,3 +110,19 @@ test('guitars strum low string first, in tune, and repeat themselves exactly',()
   const t=clean({kind:'steel',strum:true,hits:[[0,76],[0,52],[0,64]]}).tracks[0],first=voice({...t,strum:true,hits:[[0,52]]}),x=voice({...t,strum:true});
   const ratio=x[300]/first[300];for(const i of[100,300,600])assert.ok(Math.abs(x[i]-first[i]*ratio)<1e-5);
   assert.deepEqual(voice(t),voice({...t,hits:t.hits.toReversed()}))});
+
+test('every made instrument can be played every way, and sounds the same each time',()=>{
+  const seen=new Set();
+  for(const type in MADE)for(const play in PLAYED)for(const[x,y]of[[0,0],[50,40],[100,100]])for(const n of[30,72,110]){
+    const kind=`my-${type}-${play}-${x}-${y}`,t=clean({kind,tone:'Mine',soft:n%3/2,ring:.3,clang:.6,hits:[[0,n]]}).tracks[0],s=voice(t);
+    assert.equal(t.kind,kind);assert.ok(s.every(Number.isFinite),kind);const peak=s.reduce((m,v)=>Math.max(m,Math.abs(v)),0);assert.ok(peak>.3&&peak<=.8501,kind+' peaks at '+peak);
+    if(n===72&&x===50){const sum=s.reduce((a,v,i)=>a+Math.abs(v)*(i%97),0).toFixed(6);assert.ok(!seen.has(sum),kind);seen.add(sum)}}
+  assert.equal(seen.size,30)});
+
+test('made instruments travel in links and files, name and all',()=>{
+  const d=clean({len:2,tracks:[{kind:'my-drum-strum-30-80',tone:'Bin & lid <b>',hits:[[0,60]]},{kind:'bell',tone:'ignored',hits:[[.5,64]]}]});
+  assert.equal(d.tracks[0].tone,'Bin & lid <b>');assert.ok(!('tone'in d.tracks[1]));
+  assert.deepEqual(fromLink(toLink('Odd',d)).d,d);assert.deepEqual(fromText(toText([{name:'Odd',d}])).dings[0].d,d);
+  for(const bad of['my-drum-strum-30-101','my-drum-strum-030-1','my-toString-tap-1-1','my-drum-constructor-1-1','my-drum-tap-1'])assert.equal(parts(bad),null);
+  assert.equal(fromLink(toLink('Odd',d).replace('my-drum-strum-30-80','my-drum-eat-30-80')).bad,'broken');
+  assert.ok(!toLink('Plain',clean({...d,tracks:[d.tracks[1]]})).includes('tone'))});

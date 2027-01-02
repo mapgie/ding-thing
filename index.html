@@ -73,6 +73,12 @@ main{display:grid;gap:18px 24px;grid-template-columns:minmax(0,1fr)}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .f{display:grid;gap:3px;font-size:15px}
 .check{display:flex;align-items:center;gap:8px;min-height:44px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#gridbox{display:grid;gap:4px;font-size:14px;color:var(--dim);width:min(100%,40vh,320px);margin:auto}#gridbox .ends{display:flex;justify-content:space-between}#gy1{text-align:center}
+#grid{position:relative;aspect-ratio:1;border-radius:14px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;background:linear-gradient(var(--line) 1px,#0000 1px) 0 -1px/100% 25%,linear-gradient(90deg,var(--line) 1px,#0000 1px) -1px 0/25% 100%,var(--soft)}
+#marks span{position:absolute;transform:translate(-50%,50%);white-space:nowrap;font-size:13px;color:var(--ink);opacity:.8;pointer-events:none}
+#spot{position:absolute;width:32px;height:32px;min-height:0;padding:0;margin:0 0 -16px -16px;border-radius:50%;background:var(--rec);border:3px solid var(--card);box-shadow:0 0 0 2px var(--ink);touch-action:none}#spot:active{transform:none}
+.go{background:var(--ink);color:var(--on)}#mk form{display:grid;gap:10px}
 #beat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 ul,ol{list-style:none;margin:0;padding:0}ol:empty,ul:empty{display:none}
 li{display:flex;align-items:center;border-top:1px solid var(--line)}
@@ -134,6 +140,7 @@ dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
 <section class="card compose" aria-labelledby="lh"><div class="head"><h2 id="lh">Layers</h2><select id="add" aria-label="Add a layer"></select></div><ul id="layers"></ul><div class="row" id="look"><input type="text" id="lay" maxlength="20" aria-label="Name of this layer" autocomplete="off"><div id="colors" role="group" aria-label="Colour of this layer"></div></div><button id="fill" hidden>Give me a pattern to start from</button></section>
 <section class="card" aria-labelledby="sh"><div class="head"><h2 id="sh">Sound</h2><span class="dim" id="which"></span></div>
 <div class="row" style="flex-wrap:nowrap"><select id="kind" aria-labelledby="sh"></select><button id="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.2L12 17.1l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg></button></div>
+<button id="maker">Make an instrument</button>
 <div id="sliders"></div><label class="check"><input type="checkbox" id="strum">Strum notes placed together, like a guitar</label></section>
 <section class="card compose" aria-labelledby="th"><h2 id="th">Timing</h2>
 <label class="check"><input type="checkbox" id="usebeat">Use beats and bars</label>
@@ -146,6 +153,12 @@ dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
 </main>
 <dialog id="dlg" aria-labelledby="dh"><form method="dialog"><h2 id="dh">Import</h2><label class="f">Paste a share link or copied text<textarea id="paste"></textarea></label><p id="bad" role="status"></p>
 <div class="row"><button type="button" id="pick">Choose a file</button><span style="flex:1"></span><button type="button" class="plain" id="cancel">Cancel</button><button type="button" id="ok">Import</button></div><input type="file" id="picker" accept=".json,.txt,application/json,text/plain" hidden></form></dialog>
+<dialog id="mk" aria-labelledby="mh"><form method="dialog"><h2 id="mh">Make an instrument</h2>
+<div class="two"><label class="f">It’s made of<select id="mtype"></select></label><label class="f">You<select id="mplay"></select></label></div>
+<div id="gridbox"><span id="gy1"></span><div id="grid" role="group" aria-label="Shape of the sound"><div id="marks" aria-hidden="true"></div><button type="button" id="spot"></button></div><span class="ends"><span>Short</span><span id="gy0"></span><span>Ringing</span></span></div>
+<p class="dim">Drag the dot. The names are rough directions.</p>
+<label class="f">Name<input type="text" id="mname" maxlength="20" autocomplete="off"></label>
+<div class="row"><button type="button" id="mhear">Hear it</button><button type="button" class="plain" id="mdel">Remove</button><span style="flex:1"></span><button type="button" class="plain" id="mno">Cancel</button><button type="button" id="mok" class="go">Save</button></div></form></dialog>
 <script>
 // ---- sound: pure, also run by the tests ----
 // A piece is {tracks,len,loop,bpm,beats}. Each track is a layer with its own sound and strikes. SPAN is how long a plain ding is, in seconds.
@@ -271,10 +284,73 @@ function guitar(g){return(freq,d,rate,take=0)=>{
   return ends(out,g.ease*Math.pow(4,d.soft)*rate,rate)}}
 // The names on the left go into links, so they can't change. Dings from before there was a choice are marimba.
 const KINDS={bell:['Bell',strike(BELL)],nylon:['Nylon guitar',guitar(GUITARS.nylon)],steel:['Steel guitar',guitar(GUITARS.steel)],glass:['Glass',strike(GLASS,8)],pluck:['Pluck',pluck],beep:['Beep',beep],bubble:['Bubble',bubble],whistle:['Whistle',whistle],knock:['Knock',knock],marimba:['Marimba',strike(MARIMBA)]};
+// Instruments people make. What it is made of gives the overtones, how it is played gives what sets them off, and a spot on a grid does the rest:
+// across is how long it rings, and up is how far the overtones pull away from a clean note. Any way of playing goes with any instrument, sensible or not.
+// Each type: [name, what one is called, the two ends of the grid going up, shortest and longest ring in seconds, how much sooner high overtones fade, landmarks]
+const MADE={
+ strings:['Strings','strings',['Pure','Wiry'],.15,6,.22,[['Rubber band',10,18],['Guitar',58,30],['Harp',82,10],['Banjo',26,62],['Loose wire',84,84]]],
+ keys:['Keys','keys',['Woody','Metallic'],.05,4,.5,[['Woodblock',8,38],['Marimba',36,12],['Vibraphone',84,20],['Toy piano',46,66],['Iron pipe',82,86]]],
+ drum:['Drum','drum',['Round','Rattly'],.06,1.8,.35,[['Bongo',18,16],['Tom',50,32],['Kettledrum',86,10],['Snare',26,82],['Oil drum',80,76]]],
+ wind:['Wind','flute',['Breathy','Buzzy'],.05,1.2,.3,[['Panpipe',22,12],['Flute',66,24],['Clarinet',56,56],['Kazoo',28,88]]],
+ bells:['Bells','bells',['Clear','Clashing'],.2,8,.14,[['Hand bell',46,16],['Triangle',86,34],['Cowbell',14,64],['Church bell',70,60],['Gong',88,90]]]};
+const PLAYED={twang:['Twang','Twanged',1],tap:['Tap','Tapped',1],bang:['Bang','Banged',.9],scrape:['Scrape','Scraped',.7],strum:['Strum','Strummed',.85],blow:['Blow','Blown',.5]};   // last is how loud, so a held sound isn't a shock after a short one
+// The whole instrument is in its name, such as my-drum-strum-50-32, so it goes wherever the ding goes.
+function parts(kind){const m=/^my-([a-z]+)-([a-z]+)-(\d|[1-9]\d|100)-(\d|[1-9]\d|100)$/.exec(kind);return m&&Object.hasOwn(MADE,m[1])&&Object.hasOwn(PLAYED,m[2])?{type:m[1],play:m[2],x:+m[3],y:+m[4]}:null}
+const isKind=k=>Object.hasOwn(KINDS,k)||!!parts(k),plainName=({type,play})=>PLAYED[play][1]+' '+MADE[type][1];
+const soundName=(kind,tone)=>Object.hasOwn(KINDS,kind)?KINDS[kind][0]:tone||plainName(parts(kind));
+// Overtones as [times the note, loudness]. Y runs from 0, tidy, to 1, clashing.
+function overtones(type,y){const mid=(a,b)=>a.map((v,i)=>v+(b[i]-v)*y),list=(a,f)=>a.map((v,i)=>[v,f(i,v)]);
+  if(type==='strings')return Array.from({length:26},(_,i)=>{const k=i+1,b=.00002+.006*y**3;return[k*Math.sqrt((1+b*k*k)/(1+b)),Math.abs(Math.sin(Math.PI*k*(.31-.2*y)))/k**(1.5-.95*y)]});
+  if(type==='keys')return list(mid([1,3.98,9.9,16.2,22],[1,2.756,5.404,8.933,13.34]),i=>[1,.35,.16,.08,.04][i]*(1+y*3.5*(i>0)));
+  if(type==='drum')return list(mid([1,1.5,2,2.44,2.98,3.5,4,4.5,5,5.5],[1,1.594,2.136,2.653,2.918,3.6,4.06,4.83,5.55,6.4]),i=>1/(1+i*(1.3-y*.9)));
+  if(type==='wind')return Array.from({length:18},(_,i)=>{const k=i+1,reed=Math.max(0,1-Math.abs(y-.56)*4);return[k,1/k**(3-2.5*y)*(k%2?1:1-.9*reed)]});
+  return list(mid([.5,1,2,3,4.02,5.1,6.3,8.2],[.57,1,1.47,2.09,2.56,3.39,4.6,6.13]),i=>[.25,1,.6,.4,.3,.22,.16,.1][i]*(1+y*2*(i>1)))}
+function made(kind){const{type,play,x,y:up}=parts(kind),[,,,lo,hi,sooner]=MADE[type];return(freq,d,rate)=>{
+  const h=hiss(Math.round(freq*5)+1),y=Math.min(1,Math.max(0,up/100+(d.clang-.5)*.6)),lasts=Math.min(8,Math.max(.03,lo*(hi/lo)**(x/100)*longer(d)*(262/freq)**.3));
+  const reach={twang:-.35,tap:.9,bang:-.1,scrape:-.5,strum:.1,blow:.45}[play]+(d.soft-.5)*2.4;            // what a soft fingertip leaves out and a hard edge brings out
+  const modes=overtones(type,y).map(([ratio,a])=>[freq*ratio,a/ratio**reach,Math.max(.02,lasts/(1+sooner*Math.max(0,ratio-1)))]).filter(([f,a])=>f<rate*.42&&f>25&&a>.0005);
+  const hold=play==='blow'?Math.min(5,(.16+.9*x/100)*longer(d)):play==='scrape'?Math.min(3,(.22+.4*x/100)*Math.sqrt(longer(d))):0,n=Math.ceil(Math.min(9,hold+.16+lasts*1.2)*rate),out=new Float32Array(n);
+  if(play==='blow'){
+    for(const[f,a,t]of modes){const w=TAU*f/rate,rise=rate*(.025+.03*d.soft+Math.min(.05,f/freq*.006)),end=hold*rate,fall=Math.pow(.001,1/(Math.min(t,.9)*rate));let env=0,p=0;
+      for(let k=0;k<n;k++){if(k<end)env+=(1-env)/rise;else{env*=fall;if(env<.0005)break}p+=w*(1+.0045*Math.min(1,k/rate/.5)*Math.sin(TAU*5.2*k/rate));out[k]+=a*env*Math.sin(p)}}
+    // breath, kept near the note
+    const breath=(type==='wind'?.5*(1-y)+.06:.12)*(1.3-d.soft*.6),c=2*.985*Math.cos(TAU*Math.min(freq*2,rate*.3)/rate);let y1=0,y2=0,e=0;
+    for(let k=0;k<n;k++){e+=((k<hold*rate?1:0)-e)/(rate*.02);const v=.06*h()+c*y1-.970225*y2;y2=y1;y1=v;out[k]+=breath*e*v}
+  }else{
+    // what sets it off: one hit, a run of them, or the ridges under a scraping stick
+    const hit=new Float32Array(Math.min(n,Math.ceil((hold+.15)*rate))),knock=(at,a,ms,grit)=>{const s=Math.round(at*rate),m=Math.max(2,Math.round(ms/1000*rate));for(let i=0;i<m&&s+i<hit.length;i++)hit[s+i]+=a*Math.sin(Math.PI*(i+.5)/m)*(1+grit*h())/m*6};
+    if(play==='twang')knock(0,1,.12,0);
+    if(play==='tap')knock(0,1,.9+d.soft*1.6,.1);
+    if(play==='bang')knock(0,1,3,2.5);
+    if(play==='strum')for(let i=0;i<6;i++)knock(i*.021*(1+.3*d.soft),[.55,.7,.8,.9,.95,1][i]*(1+.1*h()),.25,.4);
+    if(play==='scrape')for(let t=0,i=0;t<hold;i++){const q=t/hold;knock(t,(.35+.65*q)*(.8+.3*h()),.5,1.5);t+=(.046-.024*q)*(1+.18*h())}
+    for(const[f,a,t]of modes){const w=TAU*f/rate,g=Math.pow(.001,1/(t*rate)),c=2*g*Math.cos(w),g2=g*g,m=Math.min(n,hit.length+Math.ceil(t*1.2*rate)),b=a*Math.sin(w);let y1=0,y2=0;
+      for(let k=0;k<m;k++){const v=(k<hit.length?b*hit[k]:0)+c*y1-g2*y2;y2=y1;y1=v;out[k]+=v}}
+    let peak=0;for(const v of out)peak=Math.max(peak,Math.abs(v));
+    // the stick itself, heard over the ring
+    if(play==='scrape'){let e=0,lp=0;for(let k=0;k<hit.length;k++){e=Math.max(Math.abs(hit[k])*.3,e*(1-90/rate));const v=h();lp+=.35*(v-lp);out[k]+=peak*.25*(1.2-d.soft)*Math.min(1,e*4)*(v-lp)}}
+    if(play==='bang'){let lp=0;for(let k=0;k<rate*.05&&k<n;k++){lp+=.3*(h()-lp);out[k]+=peak*.8*(1.2-d.soft)*lp*Math.exp(-k/rate*90)}
+      const low=TAU*Math.max(50,freq/2)/rate;for(let k=0;k<rate*.3&&k<n;k++)out[k]+=peak*.5*Math.sin(low*k)*Math.exp(-k/rate*26);   // the thing under it taking the blow
+      for(let k=0;k<n;k++)out[k]=peak*Math.tanh(out[k]/peak*2.2)}
+  }
+  let peak=0;for(const v of out)peak=Math.max(peak,Math.abs(v));if(!peak)peak=1;
+  // a hollow pipe puffs when it is struck
+  if(type==='wind'&&play!=='blow'){let a=0,b=0;const c=Math.min(.6,TAU*freq*3/rate);for(let k=0;k<n&&k<rate*.12;k++){const v=h();a+=c*(v-a);b+=c*.3*(a-b);out[k]+=peak*.9*(1.1-y*.7)*(a-b)*Math.exp(-k/rate*45)*Math.min(1,k/rate/.003)}}
+  // loose bits: the wires under a snare, a string against the frets, the paper in a kazoo
+  if(type==='drum'&&y>.45){let e=0,lp=0;const fall=Math.pow(.001,1/(Math.max(.12,Math.min(.5,lasts))*rate));for(let k=0;k<n;k++){e=Math.max(Math.abs(out[k])/peak,e*fall);const v=h();lp+=.3*(v-lp);out[k]+=peak*(y-.45)*1.3*(1.2-d.soft*.7)*e*(v-lp)}}
+  if((type==='wind'||type==='strings')&&y>.6){const push=1+(y-.6)*9;for(let k=0;k<n;k++)out[k]=peak*Math.tanh(out[k]/peak*push+.15*(y-.6))/Math.tanh(push)}
+  // a twanged or banged thing starts sharp and settles, so time runs a little fast at first
+  const bend={twang:.05+.05*y,bang:type==='drum'?.45:.05}[play];
+  let sound=out;if(bend){const k=play==='twang'?16:24;sound=new Float32Array(n);for(let i=0;i<n;i++){const t=i+bend*(1-Math.exp(-i/rate*k))/k*rate,j=Math.floor(t);if(j+1>=n)break;sound[i]=out[j]+(out[j+1]-out[j])*(t-j)}}
+  peak=0;let mean=0;for(const v of sound)mean+=v/n;for(let i=0;i<n;i++){sound[i]-=type==='wind'||type==='strings'?mean*Math.exp(-i/rate):0}
+  ends(sound,(play==='tap'?.0004:.0001)*rate*Math.pow(8,d.soft),rate);
+  for(const v of sound)peak=Math.max(peak,Math.abs(v));if(peak)for(let i=0;i<n;i++)sound[i]/=peak;
+  return sound}}
+const soundOf=kind=>Object.hasOwn(KINDS,kind)?KINDS[kind][1]:made(kind),loudness=kind=>{const p=parts(kind);return p?PLAYED[p.play][2]:1};
 const notes=new Map();                                         // strikes already worked out, newest last
 function strikeOf(d,n,rate,take=0){
   const key=[d.kind,d.pitch,d.soft,d.ring,d.clang,n,rate,take].join();let x=notes.get(key);
-  if(x)notes.delete(key);else x=KINDS[d.kind||'marimba'][1](440*Math.pow(2,(n-69+d.pitch)/12),d,rate,take);
+  if(x)notes.delete(key);else x=soundOf(d.kind||'marimba')(440*Math.pow(2,(n-69+d.pitch)/12),d,rate,take);
   notes.set(key,x);if(notes.size>64)notes.delete(notes.keys().next().value);return x}
 // One layer. Notes placed together can be strummed, low string first. A guitar never plays the same note the same way twice running.
 const STRUM=.017;
@@ -288,7 +364,7 @@ function voice(d,rate=RATE){
   level(1);
   const push=Math.max(0,.5-d.soft)*8;
   if(push)for(let k=0;k<out.length;k++)out[k]=Math.tanh(out[k]*push)/push;
-  level(.85);return out}
+  level(.85*loudness(d.kind));return out}
 // The whole piece. A loop comes out exactly as long as the piece, with what is still ringing at the end carried round to the start.
 function mix(p,rate=RATE){
   const on=p.tracks.filter(sounding).map(t=>[voice(t,rate),t.vol??1]);
@@ -350,7 +426,7 @@ const COLORS=['#2a1848','#a3123f','#1c3f94','#0b5d3b','#7b1fa2','#8a3b00','#0066
 function clean(o){try{
   const num=(v,lo,hi,or)=>v!=null&&v!==''&&Number.isFinite(+v)?Math.min(hi,Math.max(lo,+v)):or;
   const list=Array.isArray(o.tracks)?o.tracks:[o];if(!list.length)return null;
-  const tracks=list.slice(0,LAYERS).map((t,i)=>({kind:Object.hasOwn(KINDS,t.kind)?t.kind:'marimba',
+  const tracks=list.slice(0,LAYERS).map((t,i)=>({kind:isKind(t.kind)?t.kind:'marimba',...(parts(t.kind)?{tone:String(t.tone??'').trim().slice(0,20)}:{}),
     hits:t.hits.slice(0,MAX).map(([s,n,m])=>[num(s,0,LONGEST,0),+n>=USUAL.length?Math.round(num(n,LOWEST,HIGHEST,USUAL[0])):USUAL[Math.round(num(n,0,USUAL.length-1,0))]??USUAL[0],...(typeof m==='string'&&/^R?[a-z]+\d{1,2}$/.test(m)&&Object.hasOwn(SCALES,m.replace(/^R|\d+/g,''))?[m]:[])]),
     pitch:num(t.pitch,-12,12,0),soft:num(t.soft,0,1,.5),ring:num(t.ring,0,1,.5),clang:num(t.clang,0,1,.5),vol:num(t.vol,0,1,1),mute:!!t.mute,part:Object.hasOwn(JOBS,t.part)?t.part:'',
     name:String(t===o?'':t.name??'').trim().slice(0,20),color:Math.round(num(t.color,0,COLORS.length-1,i%COLORS.length)),strum:!!t.strum,low:RANGES.includes(+t.low)?+t.low:64,octs:Math.round(num(t.octs,1,4,2))}));
@@ -360,7 +436,7 @@ function clean(o){try{
   return{tracks,len,loop:!!o.loop,bpm,beats,scale:Object.hasOwn(SCALES,o.scale)?o.scale:'pent',root:Math.round(num(o.root,0,11,0))}}catch{return null}}
 // The whole ding sits after the # in the address, so it is never sent to the server. README.md describes the format.
 // The version comes last, so a link that was cut short has none and is refused.
-// Version 2 added the kind of sound, layers, loops and beats. Version 3 added scales, layer names, colours and ranges, and holds true notes, where the earlier ones hold places on the usual keys.
+// Version 2 added the kind of sound, layers, loops and beats. Version 3 added scales, layer names, colours and ranges, and holds true notes, where the earlier ones hold places on the usual keys. It also holds instruments people made.
 // A plain marimba ding on the usual keys still goes out as version 1, which says all there is to say about it.
 const LINK=3;
 function toLink(name,p){
@@ -368,7 +444,8 @@ function toLink(name,p){
   const t=p.tracks[0],old=p.tracks.length===1&&t.kind==='marimba'&&t.vol===1&&!t.mute&&!t.part&&!t.name&&!t.color&&!t.strum&&t.low===64&&t.octs===2&&t.hits.length&&t.hits.length<=16&&t.hits.every(h=>USUAL.includes(h[1])&&!h[2])&&!p.loop&&!p.bpm&&p.len===SPAN&&p.scale==='pent'&&!p.root;
   const layer=(t,f)=>`&hits=${t.hits.map(([s,n,m])=>Math.round(s*1000)+'-'+f(n)+(m?'-'+m:'')).join('.')}&pitch=${r(t.pitch)}&soft=${r(t.soft)}&ring=${r(t.ring)}&clang=${r(t.clang)}`;
   if(old)return`#ding=${safe(name)}${layer(t,n=>USUAL.indexOf(n))}&v=1`;
-  return`#ding=${safe(name)}&len=${Math.round(p.len*1000)}&loop=${+p.loop}&bpm=${p.bpm}&beats=${p.beats}&scale=${p.scale}&root=${p.root}${p.tracks.map(t=>`&kind=${t.kind}${layer(t,n=>n)}&vol=${r(t.vol)}&mute=${+t.mute}&part=${t.part}&layer=${safe(t.name)}&color=${t.color}&strum=${+t.strum}&low=${t.low}&octs=${t.octs}`).join('')}&v=${LINK}`}
+  const mine=p.tracks.some(t=>parts(t.kind));
+  return`#ding=${safe(name)}&len=${Math.round(p.len*1000)}&loop=${+p.loop}&bpm=${p.bpm}&beats=${p.beats}&scale=${p.scale}&root=${p.root}${p.tracks.map(t=>`&kind=${t.kind}${mine?'&tone='+safe(t.tone??''):''}${layer(t,n=>n)}&vol=${r(t.vol)}&mute=${+t.mute}&part=${t.part}&layer=${safe(t.name)}&color=${t.color}&strum=${+t.strum}&low=${t.low}&octs=${t.octs}`).join('')}&v=${LINK}`}
 // Gives null when there is no ding in the address, {bad} when there is one that can't be opened, or {name,d}.
 function fromLink(hash){
   if(!hash.startsWith('#ding='))return null;
@@ -376,13 +453,13 @@ function fromLink(hash){
   if(!(v>=1))return broken;
   if(v>LINK)return{bad:'newer'};
   const all=k=>q.getAll(k),num=x=>x&&Number.isFinite(+x)?+x:NaN,count=all('hits').length,want=['pitch','soft','ring','clang',...(v>1?['vol','mute']:[]),...(v>2?['color','strum','low','octs']:[])],words=v>2?['part','layer']:[];
-  if(!count||want.some(k=>all(k).length!==count||all(k).some(x=>Number.isNaN(num(x))))||words.some(k=>all(k).length!==count))return broken;
+  if(!count||want.some(k=>all(k).length!==count||all(k).some(x=>Number.isNaN(num(x))))||words.some(k=>all(k).length!==count)||![0,count].includes(all('tone').length))return broken;
   const tracks=[];
   for(let i=0;i<count;i++){const hits=all('hits')[i],t={kind:v>1?all('kind')[i]:'marimba'};
-    if(!Object.hasOwn(KINDS,t.kind)||!(v>1&&hits===''||/^\d+-\d+(-R?[a-z]+\d+)?(\.\d+-\d+(-R?[a-z]+\d+)?)*$/.test(hits)))return broken;
+    if(!isKind(t.kind)||!(v>1&&hits===''||/^\d+-\d+(-R?[a-z]+\d+)?(\.\d+-\d+(-R?[a-z]+\d+)?)*$/.test(hits)))return broken;
     t.hits=hits?hits.split('.').map(h=>{const[s,n,m]=h.split('-');return m?[s/1000,+n,m]:[s/1000,+n]}):[];
     for(const k of want)t[k]=num(all(k)[i]);
-    if(v>2){t.part=all('part')[i];t.name=all('layer')[i]}
+    if(v>2){t.part=all('part')[i];t.name=all('layer')[i];t.tone=all('tone')[i]}
     tracks.push(t)}
   const top={};
   if(v>1){for(const k of['len','loop','bpm','beats']){const x=num(q.get(k));if(Number.isNaN(x))return broken;top[k]=x}top.len/=1000}
@@ -446,7 +523,9 @@ let open=typeof now?.open==='string'?now.open:null;             // the saved din
 let shelf=was?.shelf||read('ding.shelf');shelf=(Array.isArray(shelf)?shelf:[]).map(s=>({name:String(s?.name||'Ding').slice(0,30),d:clean(s?.d)})).filter(s=>s.d);
 shelf.forEach((s,i)=>{const n=s.name;for(let k=2;shelf.slice(0,i).some(o=>o.name===s.name);k++)s.name=n.slice(0,26)+' '+k});   // a playlist finds its dings by name, so names can't repeat
 let list=was?.list||read('ding.list');list={name:String(list?.name||'My playlist').slice(0,30),loop:!!list?.loop,items:(Array.isArray(list?.items)?list.items:[]).filter(n=>shelf.some(s=>s.name===n)).slice(0,QUEUE)};
-let prefs={favs:[],click:true,...read('ding.prefs')};prefs.favs=(Array.isArray(prefs.favs)?prefs.favs:[]).filter(k=>Object.hasOwn(KINDS,k));
+let prefs={favs:[],click:true,...read('ding.prefs')};prefs.favs=(Array.isArray(prefs.favs)?prefs.favs:[]).filter(isKind);
+let mine=read('ding.instruments');mine=(Array.isArray(mine)?mine:[]).filter(m=>parts(m?.kind)).map(m=>({kind:m.kind,name:String(m.name||plainName(parts(m.kind))).slice(0,20)}));   // instruments made here
+const toneOf=k=>mine.find(m=>m.kind===k)?.name||d.tracks.find(t=>t.kind===k)?.tone||'',called=t=>soundName(t.kind,t.tone);
 const simple=p=>p.tracks.length===1&&!p.tracks[0].name&&!p.loop&&!p.bpm&&p.len===SPAN;
 const seen={};let drag=null,undoScale=0,K=[],tapAs='one',fitted=false,guide=null;                     // K is the keys on show, lowest first
 let mode=['ding','compose','playlist'].includes(prefs.mode)?prefs.mode:simple(d)?'ding':'compose',queue=null,cur=0,past=[],sel=-1,linked=false,ctx,rec=null,main=null,shot=null,turn=0,raf=0,soon=0;
@@ -469,7 +548,7 @@ $('sliders').innerHTML=SL.map(([k,name,lo,hi,st])=>`<label class="s${k==='vol'?'
 $('beats').innerHTML=[2,3,4,5,6,7].map(b=>`<option>${b}</option>`).join('');
 const row=(list,name,more,act)=>{const l=document.createElement('li'),b=document.createElement('button'),m=document.createElement('small');b.append(name,m);m.textContent=more;b.onclick=act;l.append(b);$(list).append(l)};
 for(const[name,by,link]of SONGS)row('songs',name,by,()=>{if(mode==='playlist')return borrow(name,clean(fromLink(link).d));load(clean(fromLink(link).d),name);$('top').scrollIntoView();say('Choose a layer to see its strikes, or mute the others to hear it alone.')});
-for(const k in PRE)row('pre',k,KINDS[PRE[k].tracks[0].kind][0],()=>mode==='playlist'?borrow(k,clean(PRE[k])):load(PRE[k],k));
+for(const k in PRE)row('pre',k,called(PRE[k].tracks[0]),()=>mode==='playlist'?borrow(k,clean(PRE[k])):load(PRE[k],k));
 row('pre','Surprise me','Anything',()=>surprise());$('pre').lastChild.className='edit';
 for(const[name,by,dings,items]of WHOLE)row('whole',name,by+', '+items.length+' sections',()=>{openList({dings:dings.map(([name,l])=>({name,d:clean(fromLink(l).d)})),playlist:{name,loop:false,items}});$('top').scrollIntoView();play0()});
 $('scale').innerHTML=Object.entries(SCALES).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');$('root').innerHTML=PITCHES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
@@ -518,17 +597,19 @@ function draw(){
   if(document.activeElement!==$('lay'))$('lay').value=names[cur];[...$('colors').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===t.color));$('fill').hidden=!!t.hits.length||!t.part||!d.bpm||!!guide;
   $('guideme').hidden=!!guide||mode==='ding';$('guide').inert=!!rec;guideDraw();
   $('which').textContent=d.tracks.length>1?names[cur]:'';
-  build('layers',[lock,cur,d.len,d.tracks.map(o=>[o.kind,o.hits,o.mute,o.name,o.color,o.part])],()=>d.tracks.map((o,i)=>{
-    const a=btn('','l'+i,'',()=>{cur=i;sel=-1;draw();aim()}),low=Math.min(...o.hits.map(h=>h[1])),span=Math.max(11,Math.max(...o.hits.map(h=>h[1]))-low);a.innerHTML=`<span class="sw" style="--c:${COLORS[o.color]}"></span>${esc(names[i])} <small>${KINDS[o.kind][0]}, ${o.hits.length||'no'} strike${o.hits.length===1?'':'s'}</small>`;a.setAttribute('aria-pressed',i===cur);
+  build('layers',[lock,cur,d.len,d.tracks.map(o=>[o.kind,o.tone,o.hits,o.mute,o.name,o.color,o.part])],()=>d.tracks.map((o,i)=>{
+    const a=btn('','l'+i,'',()=>{cur=i;sel=-1;draw();aim()}),low=Math.min(...o.hits.map(h=>h[1])),span=Math.max(11,Math.max(...o.hits.map(h=>h[1]))-low);a.innerHTML=`<span class="sw" style="--c:${COLORS[o.color]}"></span>${esc(names[i])} <small>${esc(called(o))}, ${o.hits.length||'no'} strike${o.hits.length===1?'':'s'}</small>`;a.setAttribute('aria-pressed',i===cur);
     const s=document.createElement('span');s.className='strip';s.innerHTML=o.hits.map(([t,n])=>`<i style="left:${t/d.len*98}%;top:${(1-(n-low)/span)*11}px"></i>`).join('');a.append(s);
     const m=btn('','m'+i,'Mute '+names[i],()=>{mark();o=d.tracks[i];o.mute=!o.mute;changed()});m.className='mute';m.title=o.mute?'Muted':'Mute';m.innerHTML=o.mute?OFF:ON;m.setAttribute('aria-pressed',o.mute);
     const x=btn('×','x'+i,'Remove '+names[i],()=>{mark();d.tracks.splice(i,1);cur=clamp(cur-(i<cur),0,d.tracks.length-1);sel=-1;changed()});x.className='x';x.disabled=lock||d.tracks.length<2;
     const l=li(a,m,x);l.classList.toggle('off',o.mute);return l}));
   document.querySelectorAll('#list .x,#list .ed,#shelf .x').forEach(b=>b.disabled=lock||!!b.end);
   $('add').disabled=d.tracks.length>=LAYERS;
-  build('kind',prefs.favs,()=>{const g=(label,ks)=>{const o=document.createElement('optgroup');o.label=label;o.append(...ks.map(k=>opt(k,KINDS[k][0])));return o},rest=Object.keys(KINDS).filter(k=>!prefs.favs.includes(k));
-    return prefs.favs.length?[g('★ Favourites',prefs.favs),...(rest.length?[g('More sounds',rest)]:[])]:rest.map(k=>opt(k,KINDS[k][0]))});
-  $('strum').checked=t.strum;$('kind').value=t.kind;const f=prefs.favs.includes(t.kind);$('fav').setAttribute('aria-pressed',f);$('fav').setAttribute('aria-label','Favourite: '+KINDS[t.kind][0]);$('fav').title=f?'Remove from favourites':'Add to favourites';
+  const here=d.tracks.filter(o=>parts(o.kind)&&!mine.some(m=>m.kind===o.kind)).map(o=>o.kind);      // instruments that came with this ding
+  build('kind',[prefs.favs,mine,here,d.tracks.map(o=>o.tone)],()=>{const g=(label,ks)=>{const o=document.createElement('optgroup');o.label=label;o.append(...ks.map(k=>opt(k,soundName(k,toneOf(k)))));return ks.length?[o]:[]},rest=ks=>[...new Set(ks)].filter(k=>!prefs.favs.includes(k)),all=rest(Object.keys(KINDS));
+    return prefs.favs.length||mine.length||here.length?[...g('★ Favourites',prefs.favs),...g('My instruments',rest(mine.map(m=>m.kind))),...g('Came with this ding',rest(here)),...g(prefs.favs.length?'More sounds':'Sounds',all)]:all.map(k=>opt(k,KINDS[k][0]))});
+  $('maker').textContent=parts(t.kind)?'Change this instrument':'Make an instrument';$('maker').disabled=!!rec;
+  $('strum').checked=t.strum;$('kind').value=t.kind;const f=prefs.favs.includes(t.kind);$('fav').setAttribute('aria-pressed',f);$('fav').setAttribute('aria-label','Favourite: '+called(t));$('fav').title=f?'Remove from favourites':'Add to favourites';
   $('usebeat').checked=!!d.bpm;$('secs').hidden=!!d.bpm;$('beat').hidden=$('clickbox').hidden=!d.bpm;$('click').checked=prefs.click;
   if(document.activeElement!==$('length'))$('length').value=+d.len.toFixed(2);
   if(d.bpm){if(document.activeElement!==$('bpm'))$('bpm').value=d.bpm;$('beats').value=d.beats;build('bars',most(d),()=>Array.from({length:most(d)},(_,i)=>opt(i+1)));$('bars').value=barsOf(d)}}
@@ -686,11 +767,11 @@ $('reset').onclick=()=>{load(one('bell',[],0,.5,.5,.5),fresh());say('Here’s a 
 $('modes').onclick=e=>{const m=e.target.closest('button')?.dataset.mode;if(!m||m===mode)return;if(queue||m==='playlist')stop();mode=prefs.mode=m;write('ding.prefs',prefs);draw();
   say(m==='ding'&&!simple(d)?`You’re placing strikes on layer ${cur+1}. Its other layers and timing are kept, and are under Compose.`:'')};
 $('strum').onchange=()=>{mark();T().strum=$('strum').checked;changed(true);if(sounding(T()))heard()};
-$('kind').onchange=()=>{mark();T().kind=$('kind').value;if(GUITARS[T().kind])T().strum=true;changed(true);sounding(T())?heard():preview(K[K.length>>1])};
-$('fav').onclick=()=>{const k=T().kind,i=prefs.favs.indexOf(k);i<0?prefs.favs.push(k):prefs.favs.splice(i,1);write('ding.prefs',prefs);draw();say(KINDS[k][0]+(i<0?' is now at the top of the sounds list.':' is no longer a favourite.'))};
+$('kind').onchange=()=>{mark();const k=$('kind').value;T().tone=parts(k)?toneOf(k):undefined;T().kind=k;if(GUITARS[T().kind])T().strum=true;changed(true);sounding(T())?heard():preview(K[K.length>>1])};
+$('fav').onclick=()=>{const k=T().kind,i=prefs.favs.indexOf(k);i<0?prefs.favs.push(k):prefs.favs.splice(i,1);write('ding.prefs',prefs);draw();say(soundName(k,toneOf(k))+(i<0?' is now at the top of the sounds list.':' is no longer a favourite.'))};
 function newLayer(job){const j=JOBS[job],used=d.tracks.map(t=>t.kind),kind=[...prefs.favs,...Object.keys(KINDS)].find(k=>!used.includes(k))||'bell';
-  d.tracks.push(clean({tracks:[{kind,hits:[],clang:.3,...j?.[1],part:j?job:'',color:COLORS.findIndex((_,i)=>!d.tracks.some(t=>t.color===i))}]}).tracks[0]);cur=d.tracks.length-1;sel=-1}
-$('add').onchange=()=>{const job=$('add').value;$('add').value='';if(!job)return;mark();newLayer(job);changed(true);aim();say(`${nameOf(T(),cur)} added, with the ${KINDS[T().kind][0]} sound. Press Record to play it over the others, or place strikes on the keys.`)};
+  d.tracks.push(clean({tracks:[{kind,tone:toneOf(kind),hits:[],clang:.3,...j?.[1],part:j?job:'',color:COLORS.findIndex((_,i)=>!d.tracks.some(t=>t.color===i))}]}).tracks[0]);cur=d.tracks.length-1;sel=-1}
+$('add').onchange=()=>{const job=$('add').value;$('add').value='';if(!job)return;mark();newLayer(job);changed(true);aim();say(`${nameOf(T(),cur)} added, with the ${called(T())} sound. Press Record to play it over the others, or place strikes on the keys.`)};
 $('lay').onchange=()=>{const v=$('lay').value.trim(),t=T();mark();t.name=v===(JOBS[t.part]?.[0]||'Layer '+(cur+1))?'':v;changed(true);$('lay').value=nameOf(t,cur)};
 $('colors').onclick=e=>{const i=[...$('colors').children].indexOf(e.target);if(i<0)return;mark();T().color=i;changed(true)};
 let takes=0;const pattern=()=>{mark();T().hits=starter(T().part,d,guide?.turn||0,takes++);sel=-1;changed(true);aim();play()};
@@ -802,6 +883,39 @@ $('copy').onclick=()=>{if(any())clip(toText([{name:title(),d}]),'Copied. Import 
 $('share').onclick=async()=>{if(!any())return;const url=location.href.split('#')[0]+toLink(title(),d),long=url.length>2000?' It’s a long link, and some apps cut those short, so a ding file is safer.':'';
   if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:title()||'Ding',url});return say(long.trim())}catch(e){if(e.name==='AbortError')return}
   clip(url,'Link copied. Anyone who opens it can play and change their own copy.'+long)};
+// ---- making an instrument ----
+let mk=null;const mkind=()=>`my-${mk.type}-${mk.play}-${Math.round(mk.x)}-${Math.round(mk.y)}`;
+$('mtype').append(...Object.entries(MADE).map(([k,m])=>opt(k,m[0])));$('mplay').append(...Object.entries(PLAYED).map(([k,m])=>opt(k,m[0]+' it')));
+function mkDraw(fresh){const m=MADE[mk.type],near=m[6].map(([n,x,y])=>[Math.hypot(x-mk.x,y-mk.y),n]).sort((a,b)=>a[0]-b[0])[0];
+  $('mtype').value=mk.type;$('mplay').value=mk.play;$('gy0').textContent=m[2][0];$('gy1').textContent=m[2][1];
+  if(fresh)$('marks').innerHTML=m[6].map(([n,x,y])=>`<span style="left:${clamp(x,14,86)}%;bottom:${clamp(y,5,95)}%">${n}</span>`).join('');
+  $('spot').style.left=mk.x+'%';$('spot').style.bottom=mk.y+'%';
+  $('spot').setAttribute('aria-label',`Ring ${Math.round(mk.x)} of 100, ${m[2][1].toLowerCase()} ${Math.round(mk.y)} of 100, nearest to ${near[1]}. Arrow keys move it.`);
+  if(!mk.named)$('mname').value=plainName(mk)}
+function mkHear(ns=[K[K.length>>1]]){mk.heard=[mk.x,mk.y,performance.now()];const s=mix({...d,loop:false,tracks:[{...T(),kind:mkind(),mute:false,vol:1,strum:false,hits:ns.map((n,i)=>[i*.45,n])}]});ready(()=>{fade(shot);shot=source(s,0)})}
+$('maker').onclick=()=>{if(rec)return;stop();const t=T(),p=parts(t.kind);mk=p?{...p,from:t.kind,named:true}:{type:'strings',play:'twang',x:58,y:30,named:false};if(p)$('mname').value=called(t);
+  $('mh').textContent=p?'Change this instrument':'Make an instrument';$('mdel').hidden=!mine.some(m=>m.kind===t.kind);mkDraw(true);$('mk').showModal()};
+$('mtype').onchange=()=>{mk.type=$('mtype').value;mkDraw(true);mkHear()};$('mplay').onchange=()=>{mk.play=$('mplay').value;mkDraw();mkHear()};
+$('mname').oninput=()=>mk.named=!!$('mname').value.trim();
+{const g=$('grid'),to=e=>{const b=g.getBoundingClientRect();mk.x=clamp(Math.round((e.clientX-b.left)/b.width*100),0,100);mk.y=clamp(Math.round((b.bottom-e.clientY)/b.height*100),0,100);mkDraw()};let on=null;
+g.onpointerdown=e=>{if(on!==null||e.button)return;e.preventDefault();on=e.pointerId;g.setPointerCapture(on);$('spot').focus({focusVisible:false});to(e);mkHear()};
+g.onpointermove=e=>{if(e.pointerId!==on)return;to(e);const[x,y,t]=mk.heard;if(Math.hypot(mk.x-x,mk.y-y)>6&&performance.now()-t>170)mkHear()};
+g.onpointerup=e=>{if(e.pointerId!==on)return;on=null;const[x,y]=mk.heard;if(x!==mk.x||y!==mk.y)mkHear()};g.onpointercancel=g.onlostpointercapture=()=>{on=null}}
+$('spot').onkeydown=e=>{const m={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[e.key];if(!m)return;e.preventDefault();mk.x=clamp(mk.x+m[0],0,100);mk.y=clamp(mk.y+m[1],0,100);mkDraw();mkHear()};
+$('spot').onclick=e=>{if(!e.detail)mkHear()};
+$('mhear').onclick=()=>mkHear([K[0],K[K.length>>1],K[K.length-1]]);
+const quiet=()=>{if(shot)fade(shot);shot=null;$('mk').close()};
+$('mno').onclick=quiet;$('mk').addEventListener('cancel',()=>{if(shot)fade(shot);shot=null});
+const keepMine=()=>write('ding.instruments',mine);
+// Saving over a name changes that instrument. Dings already saved keep the sound they were made with.
+function mkSave(){const kind=mkind(),name=$('mname').value.trim()||plainName(mk),old=mine.find(m=>m.name.toLowerCase()===name.toLowerCase());
+  if(old&&old.kind!==kind)prefs.favs=[...new Set(prefs.favs.map(k=>k===old.kind?kind:k))];
+  const i=old?mine.indexOf(old):mine.findIndex(m=>m.kind===kind);mine=mine.filter((m,j)=>j===i||m.kind!==kind);const at=old?mine.indexOf(old):i;at<0?mine.push({kind,name}):mine[at]={kind,name};
+  const stored=keepMine();write('ding.prefs',prefs);quiet();mark();const was=T().kind;T().kind=kind;T().tone=name;for(const t of d.tracks)if(t.kind===kind)t.tone=name;changed(true);
+  say(stored?`${name} is ${old||was===kind?'updated':'in your sounds list'}.`:`This layer now uses ${name}, but this browser wouldn’t keep it in the list.`)}
+$('mok').onclick=mkSave;$('mk').querySelector('form').onsubmit=e=>{e.preventDefault();mkSave()};
+$('mdel').onclick=()=>{const i=mine.findIndex(m=>m.kind===mk.from),gone=mine[i],fav=prefs.favs.slice();if(!gone)return;mine.splice(i,1);prefs.favs=fav.filter(k=>k!==gone.kind);keepMine();write('ding.prefs',prefs);quiet();draw();
+  say(`${gone.name} is off your list. Dings that use it still sound the same.`,'Put it back',()=>{mine.splice(i,0,gone);prefs.favs=fav;keepMine();write('ding.prefs',prefs);draw()})};
 $('import').onclick=()=>{$('paste').value='';$('bad').textContent='';$('dlg').showModal()};
 $('cancel').onclick=()=>$('dlg').close();$('pick').onclick=()=>$('picker').click();
 // Adds dings to the saved ones, skipping any already there. Gives how many were new and the name each ended up with.

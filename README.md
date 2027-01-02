@@ -12,6 +12,8 @@ Ding and Compose work on the same ding. In Compose, "Build a song step by step" 
 
 A ding has a scale, which decides the keys on show. Changing it mutes strikes that no longer fit, and they come back if the scale does. They can also be shifted to the closest notes that fit. Each layer has its own key range.
 
+**Make an instrument** sets what it is made of, how it is played, and where it sits on a grid: across for how long it rings, up for how far it strays from a clean note. The list of made instruments stays in the browser, but each ding carries the ones it uses.
+
 Every sound is calculated in the page. There are no recordings.
 
 ## Share links
@@ -35,7 +37,8 @@ Everything else goes out as version 3. The parts from `kind` to `octs` repeat, i
 | `loop` | 1 if it loops |
 | `bpm`, `beats` | Beats a minute, 40 to 240, or 0 when it isn't counted in beats. Beats in a bar, 2 to 7. |
 | `scale`, `root` | One of `SCALES` in `index.html`, and its starting note from 0 (C) to 11 (B) |
-| `kind` | The sound, one of `KINDS` in `index.html`. Version 1 is always marimba. |
+| `kind` | The sound, one of `KINDS` in `index.html`, or a made instrument such as `my-drum-strum-50-32`: type, way of playing, across and up, each 0 to 100. Version 1 is always marimba. |
+| `tone` | The made instrument's name. Only there, on every layer, when a layer uses one. |
 | `hits` | One `time-note` pair per strike, joined by dots. Time is in milliseconds. Notes are numbered by semitone, and 60 is middle C. Up to 128 strikes. A third part marks a strike muted by a change of scale or range. |
 | `pitch` | Semitones added to every note, -12 to 12 |
 | `soft`, `ring`, `clang`, `vol` | 0 to 1 |
