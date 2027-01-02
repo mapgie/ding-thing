@@ -119,6 +119,18 @@ test('every made instrument can be played every way, and sounds the same each ti
     if(n===72&&x===50){const sum=s.reduce((a,v,i)=>a+Math.abs(v)*(i%97),0).toFixed(6);assert.ok(!seen.has(sum),kind);seen.add(sum)}}
   assert.equal(seen.size,30)});
 
+test('made instruments start in tune, mellow as they ring, and keep the note when strummed or pushed',()=>{
+  const C=261.6256,at=(x,f,from,n)=>{let a=0,b=0;for(let k=0;k<n;k++){const w=.5-.5*Math.cos(2*Math.PI*k/n),p=2*Math.PI*f*k/RATE;a+=w*x[from+k]*Math.cos(p);b+=w*x[from+k]*Math.sin(p)}return Math.hypot(a,b)};
+  const play=(kind,ns,soft=.5)=>voice(clean({tracks:[{kind,soft,ring:.5,clang:.5,hits:ns.map(n=>[0,n])}]}).tracks[0]);
+  for(const how of['twang','tap','bang','strum'])for(const spot of['strings','keys','bells']){
+    const x=play(`my-${spot}-${how}-82-10`,[60]);assert.ok(at(x,C,0,4410)>1.3*at(x,C*2**(70/1200),0,4410)||spot==='bells',how+' '+spot+' starts sharp')}
+  // one strum is the same note in every octave, not missing its lowest part on some of them
+  for(let n=45;n<80;n++){const f=440*2**((n-69)/12),x=play('my-strings-strum-82-10',[n]);assert.ok(at(x,f,0,13230)>at(x,2*f,0,13230),'strummed '+n+' is hollow')}
+  // the top of a string fades first
+  const harp=play('my-strings-twang-82-10',[60]),top=from=>at(harp,C*5,from,8192)/at(harp,C,from,8192);assert.ok(top(22050)<top(1500)*.5);
+  // a chord played less softly has no notes in it that nobody played
+  const chord=play('my-strings-twang-82-10',[60,64,67],.1);assert.ok(at(chord,C*(2-2**(4/12)),4000,16384)<.002*at(chord,C,4000,16384))});
+
 test('made instruments travel in links and files, name and all',()=>{
   const d=clean({len:2,tracks:[{kind:'my-drum-strum-30-80',tone:'Bin & lid <b>',hits:[[0,60]]},{kind:'bell',tone:'',hits:[[.5,64]]}]});
   assert.equal(d.tracks[0].tone,'Bin & lid <b>');assert.ok(!('tone'in d.tracks[1]));
