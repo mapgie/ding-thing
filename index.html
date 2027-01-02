@@ -117,7 +117,7 @@ input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:line
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--ink);border:4px solid var(--card);box-shadow:0 0 0 2px var(--ink)}
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:var(--ink)}
 .dim{color:var(--dim);font-size:15px}
-#egs{flex-wrap:nowrap}#luck{flex:none}
+#egs,#shelf{flex-wrap:nowrap}#luck,#put,#del{flex:none}#shelf select,#egs select{min-width:0;flex:1}
 #lib{display:grid;gap:18px 24px;align-items:start}
 dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(440px,calc(100vw - 32px));padding:18px}dialog::backdrop{background:#0008}
 dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
@@ -156,7 +156,7 @@ dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
 <div id="beat"><label class="f">BPM<input type="number" id="bpm" min="40" max="240" step="1" inputmode="numeric"></label><label class="f">Beats in a bar<select id="beats"></select></label><label class="f">Bars<select id="bars"></select></label></div>
 <label class="check" id="clickbox"><input type="checkbox" id="click">Metronome while recording, with one bar to count you in</label></section>
 </div>
-<div id="lib"><section class="card" aria-labelledby="vh"><h2 id="vh">Saved dings</h2><p class="dim plist" id="how">Tap one to add it to the playlist.</p><ul id="shelf"></ul><p id="none" class="dim">Nothing saved yet. Saved dings stay in this browser. To move one, export it or share its link.</p></section>
+<div id="lib"><section class="card" aria-labelledby="vh"><h2 id="vh">Saved dings</h2><div class="row" id="shelf"><select id="saved" aria-labelledby="vh"></select><button id="put" class="plist">Add</button><button id="del">Delete</button></div><p id="none" class="dim">Nothing saved yet. Saved dings stay in this browser. To move one, export it or share its link.</p></section>
 <section class="card" aria-labelledby="eh"><h2 id="eh">Start from an example</h2><div class="row" id="egs"><select id="eg" aria-labelledby="eh"></select><button id="luck" class="edit">Surprise me</button></div></section></div>
 </main>
 <dialog id="dlg" aria-labelledby="dh"><form method="dialog"><h2 id="dh">Import</h2><label class="f">Paste a share link or copied text<textarea id="paste"></textarea></label><p id="bad" role="status"></p>
@@ -624,7 +624,7 @@ function draw(){homes();
   $('lines').innerHTML=html;
   for(const[k]of SL){$(k).value=t[k];$(k).style.setProperty('--p',(t[k]-$(k).min)/($(k).max-$(k).min)*100+'%');$(k+'o').textContent=k==='pitch'?(t[k]>0?'+':'')+t[k]:Math.round(t[k]*100)+'%'}
   const pl=mode==='playlist';document.querySelectorAll('.compose,.edit,.plist').forEach(e=>{const c=e.classList;e.hidden=pl?!c.contains('plist'):c.contains('compose')?!comp:c.contains('plist')});
-  if(window.claude)$('share').hidden=true;document.body.classList.toggle('playlist',pl);$('eh').textContent=pl?'Or add an example':'Start from an example';$('how').hidden=!pl||!shelf.length;
+  if(window.claude)$('share').hidden=true;document.body.classList.toggle('playlist',pl);$('eh').textContent=pl?'Or add an example':'Start from an example';
   for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.mode===mode);
   const n=t.hits.length;$('len').textContent=(n===1?'1 strike':n+' strikes')+(d.bpm?`, ${barsOf(d)} bar${barsOf(d)>1?'s':''}`:`, ${+d.len.toFixed(1)} seconds`);
   $('rm').hidden=sel<0||locked();const lock=locked();$('locked').hidden=!lock;$('clear').hidden=sel>=0||lock;$('clear').disabled=!n||!!rec;$('undo').disabled=!past.length||!!rec||lock;$('reset').disabled=!!rec||lock;document.body.classList.toggle('lock',lock);
@@ -644,8 +644,8 @@ function draw(){homes();
     const m=btn('','m'+i,'Mute layer “'+names[i]+'”',()=>{mark();o=d.tracks[i];o.mute=!o.mute;changed()});m.className='mute';m.title=o.mute?'Muted':'Mute';m.innerHTML=o.mute?OFF:ON;m.setAttribute('aria-pressed',o.mute);
     const x=btn('×','x'+i,'Remove layer “'+names[i]+'”',()=>{mark();d.tracks.splice(i,1);cur=clamp(cur-(i<cur),0,d.tracks.length-1);sel=-1;changed()});x.className='x';x.disabled=lock||d.tracks.length<2;
     const l=li(a,m,x);l.classList.toggle('off',o.mute);return l}));
-  document.querySelectorAll('#list .x,#list .ed,#shelf .x').forEach(b=>b.disabled=lock||!!b.end);
-  $('add').disabled=d.tracks.length>=LAYERS;
+  document.querySelectorAll('#list .x,#list .ed').forEach(b=>b.disabled=lock||!!b.end);
+  savedDraw();$('add').disabled=d.tracks.length>=LAYERS;
   const val=valueOf(t),here=[...new Set(d.tracks.map(valueOf))].filter(v=>v.startsWith('h:'));      // sounds that came with this ding
   build('kind',[prefs.favs,mine,here,val,called(t)],()=>{const g=(label,ks)=>{const o=document.createElement('optgroup');o.label=label;o.append(...ks.map(v=>{const x=fromValue(v);return opt(v,v===val?called(t):soundName(x.kind,x.name))}));return ks.length?[o]:[]},rest=ks=>ks.filter(k=>!prefs.favs.includes(k)),all=rest(Object.keys(KINDS));
     return[...g('★ Favourites',prefs.favs),...g('My sounds',rest(mine.map(m=>'s:'+m.name))),...g('Came with this ding',here),...g(prefs.favs.length||mine.length||here.length?'More sounds':'Sounds',all)]});
@@ -654,11 +654,17 @@ function draw(){homes();
   $('usebeat').checked=!!d.bpm;$('secs').hidden=!!d.bpm;$('beat').hidden=$('clickbox').hidden=!d.bpm;$('click').checked=prefs.click;
   if(document.activeElement!==$('length'))$('length').value=+d.len.toFixed(2);
   if(d.bpm){if(document.activeElement!==$('bpm'))$('bpm').value=d.bpm;$('beats').value=d.beats;build('bars',most(d),()=>Array.from({length:most(d)},(_,i)=>opt(i+1)));$('bars').value=barsOf(d)}}
+// Outside a playlist, choosing a saved ding opens it, and the dropdown shows the one that is open. In a playlist it is only chosen, and Add puts it in.
+let chosen='';const isSaved=()=>{const s=shelf.find(s=>s.name===open);return!!s&&open===title()&&JSON.stringify(clean(s.d))===JSON.stringify(clean(bare(d)))};
+function savedDraw(){const pl=mode==='playlist',name=pl?chosen:open;$('saved').value=taken(name)?name:'';const none=!$('saved').value;$('put').disabled=none||!!rec;$('del').disabled=none||locked()||!!rec;$('del').setAttribute('aria-label',none?'Delete':'Delete '+name)}
+$('saved').onchange=()=>{const name=$('saved').value;if(mode==='playlist'){chosen=name;return savedDraw()}if(!name)return savedDraw();
+  const lose=d.tracks.some(t=>t.hits.length)&&!isSaved();load(pieceOf(name),name,name);if(lose)say(name+' is open. What you had before wasn’t saved, so Undo brings it back.')};
+$('put').onclick=()=>enqueue($('saved').value);
+$('del').onclick=()=>{const name=$('saved').value,i=shelf.findIndex(s=>s.name===name);if(i<0)return;const s=shelf[i],had=list.items.slice(),was=open===name;shelf.splice(i,1);write('ding.shelf',shelf);list.items=had.filter(n=>n!==name);if(was){open=null;keepNow()}chosen='';shelfDraw();listed();
+  say(name+' deleted'+(had.includes(name)?', and taken out of the playlist.':'.')+(was&&mode!=='playlist'?' It’s still on the keys until you open something else.':''),'Put it back',()=>{const same=!taken(name),back=free(name);shelf.splice(i,0,{...s,name:back});write('ding.shelf',shelf);if(was&&open===null&&title()===name){open=back;keepNow()}chosen=back;if(same&&had.includes(name)){if(queue)stop();list.items=had.filter(taken)}shelfDraw();listed()})};
 function shelfDraw(){
-  $('shelf').replaceChildren(...shelf.map((s,i)=>li(btn(s.name,'s'+i,'',()=>mode==='playlist'?enqueue(s.name):load(s.d,s.name,s.name)),
-    Object.assign(btn('×','d'+i,'Delete '+s.name,()=>{const had=list.items.slice();if(queue)stop();shelf.splice(i,1);write('ding.shelf',shelf);list.items=had.filter(n=>n!==s.name);if(open===s.name)open=null;shelfDraw();listed();
-      say(s.name+' deleted'+(had.includes(s.name)?', and taken out of the playlist.':'.'),'Put it back',()=>{const same=!taken(s.name);shelf.splice(i,0,{...s,name:free(s.name)});write('ding.shelf',shelf);if(same&&had.includes(s.name)){if(queue)stop();list.items=had.filter(taken)}shelfDraw();listed()})}),{className:'x',disabled:locked()}))));
-  $('none').hidden=!!shelf.length;$('all').disabled=!shelf.length}
+  build('saved',shelf.map(s=>s.name),()=>[opt('','Choose one'),...shelf.map(s=>opt(s.name))]);savedDraw();
+  $('shelf').hidden=!shelf.length;$('none').hidden=!!shelf.length;$('all').disabled=!shelf.length}
 
 // ---- the playlist ----
 const pieceOf=n=>shelf.find(s=>s.name===n)?.d,secs=t=>t<60?+t.toFixed(1)+' seconds':Math.floor(Math.round(t)/60)+':'+String(Math.round(t)%60).padStart(2,'0');
