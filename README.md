@@ -23,7 +23,7 @@ Every layer follows the ding's scale unless it is given its own in **Keys**. The
 
 The grid is as tall as its keys, and Play, Record, Loop and Undo stay at the bottom of the screen. On a touch screen a swipe over the grid scrolls the page. A tap adds a strike, and a strike moves when it is dragged sideways, or held for a moment first.
 
-The arrow under the grid starts a selection, and × ends it. **Group** ties the selected strikes together until **Ungroup**, and a line joins them on the grid. Touching one takes the whole group, and tapping it again takes just that one. Groups of strikes are saved with the ding, and have nothing to do with groups of layers.
+The toolbar over the grid has two tools, **Add** and **Select**, and whichever is lit stays on. The buttons beside them act on what's selected, and are greyed when nothing is. **Group** ties the selected strikes together until **Ungroup**, and a line joins them on the grid. Touching one takes the whole group, and tapping it again takes just that one. Groups of strikes are saved with the ding, and have nothing to do with groups of layers.
 
 **Snap** puts strikes on the beat, the half beat or the quarter beat as they are placed, moved and recorded. It needs beats and bars, and is off until it is picked. Strikes already there stay where they are until **Line up** is pressed.
 
