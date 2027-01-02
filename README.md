@@ -5,14 +5,16 @@ A tool for designing short notification sounds.
 It is one page, `index.html`, with no build step. Dings you save stay in your browser.
 
 - **Ding** mode is for a quick sound: place strikes on the keys, pick a sound, shape it.
-- **Compose** mode adds recording at the speed you tap, up to 6 layers, loops, BPM and bars, and a metronome. Taps are never moved to fit the beat. The metronome only sounds while recording.
-- **Playlist** mode plays saved dings one after another, up to 40, each starting exactly where the one before ends. It exports as one sound file, or as a file that Import can read back. Playlists have no share link, because it would be too long.
+- **Compose** mode adds recording at the speed you tap, up to 6 layers, loops, BPM and bars, and a metronome. Sliding across the keys records each one as it is reached. A ding plays once, a chosen number of times, or until it is stopped. A layer can repeat inside the ding, so a one-bar rhythm can sit under a four-bar melody. Only its first time round is stored, so the repeats follow every change. Layers can be reordered, renamed, and copied into a new ding. Taps are never moved to fit the beat. The metronome only sounds while recording.
+- **Playlist** mode plays saved dings one after another, up to 40, each starting exactly where the one before ends. A ding set to play more than once does so there too, and one that keeps going until it is stopped plays once. It exports as one sound file, or as a file that Import can read back. Playlists have no share link, because it would be too long.
 
 Ding and Compose work on the same ding. In Compose, "Build a song step by step" leads from a first beat to a verse, a chorus and a playlist.
 
-A ding has a scale, which decides the keys on show. Changing it mutes strikes that no longer fit, and they come back if the scale does. They can also be shifted to the closest notes that fit. Each layer has its own key range.
+A ding has a scale, which decides the keys on show. Changing it mutes strikes that no longer fit, and they come back if the scale does. They can also be shifted to the closest notes that fit. Each layer has its own key range, and changing it asks first if any strikes would fall outside it. None of this deletes a strike.
 
-**Make an instrument** sets what it is made of, how it is played, and where it sits on a grid: across for how long it rings, up for how far it strays from a clean note. The list of made instruments stays in the browser, but each ding carries the ones it uses.
+**Make an instrument** sets what it is made of, how it is played, and where it sits on a grid: across for how long it rings, up for how far it strays from a clean note. 
+
+Moving a sound's sliders marks it "(unsaved)". **Save this sound** keeps it under its own name in **My sounds**, next to made instruments, with its pitch, softness, ring length, clang and strum. Volume belongs to the layer. The list stays in the browser, each ding carries the sounds it uses, and My sounds can export one or all of them to a file and import them again.
 
 Every sound is calculated in the page. There are no recordings.
 
@@ -24,7 +26,7 @@ A share link holds the whole ding after the `#`, so there is no account or datab
 #ding=Spoon%20on%20glass&hits=0-8.300-11.600-11.1200-11.1500-9&pitch=-2&soft=0.61&ring=0.476&clang=0.1&v=1
 ```
 
-Everything else goes out as version 3. The parts from `kind` to `octs` repeat, in the same order, for each layer:
+Everything else goes out as version 3, or as version 4 if the ding plays more than once or a layer repeats. The parts from `kind` to `octs` repeat, in the same order, for each layer:
 
 ```
 #ding=Hold&len=4000&loop=1&bpm=120&beats=4&scale=pent&root=0&kind=knock&hits=0-64.750-64&pitch=0&soft=0.5&ring=0.4&clang=0.2&vol=0.7&mute=0&part=rhythm&layer=&color=0&strum=0&low=64&octs=1&v=3
@@ -34,11 +36,12 @@ Everything else goes out as version 3. The parts from `kind` to `octs` repeat, i
 | --- | --- |
 | `ding` | The name, up to 30 characters. It can be empty. |
 | `len` | Length in milliseconds, up to 16000. Version 1 is always 1600. |
-| `loop` | 1 if it loops |
+| `loop` | 1 if it keeps going until it is stopped |
+| `times` | How many times it plays, 2 to 99. Left out when it plays once or keeps going. Version 4. |
 | `bpm`, `beats` | Beats a minute, 40 to 240, or 0 when it isn't counted in beats. Beats in a bar, 2 to 7. |
 | `scale`, `root` | One of `SCALES` in `index.html`, and its starting note from 0 (C) to 11 (B) |
 | `kind` | The sound, one of `KINDS` in `index.html`, or a made instrument such as `my-drum-strum-50-32`: type, way of playing, across and up, each 0 to 100. Version 1 is always marimba. |
-| `tone` | The made instrument's name. Only there, on every layer, when a layer uses one. |
+| `tone` | The name of a saved sound or made instrument, which can be empty. Only there, on every layer, when a layer uses one. |
 | `hits` | One `time-note` pair per strike, joined by dots. Time is in milliseconds. Notes are numbered by semitone, and 60 is middle C. Up to 128 strikes. A third part marks a strike muted by a change of scale or range. |
 | `pitch` | Semitones added to every note, -12 to 12 |
 | `soft`, `ring`, `clang`, `vol` | 0 to 1 |
@@ -46,11 +49,12 @@ Everything else goes out as version 3. The parts from `kind` to `octs` repeat, i
 | `part`, `layer`, `color` | The layer's job, its name, and its colour. The first two can be empty. |
 | `strum` | 1 if notes placed together are strummed |
 | `low`, `octs` | The layer's lowest key and its range in octaves |
+| `reps`, `every` | How many times the layer plays inside the ding, and the length of the part that repeats, in milliseconds. Only there, on every layer, when a layer repeats. Version 4. |
 | `v` | The format version, always last. A link without it was cut short. |
 
 In versions 1 and 2, `hits` hold places on the usual keys, 0 to 11, in place of notes. Version 2 has no parts after `mute`, and no `scale` or `root`.
 
-Links people have already sent must keep working. If the format or the sound changes, raise `LINK` in `index.html` and keep reading the older versions. Ding files and copied text are JSON with the same parts and the same version number. A playlist file lists its dings once each, and `playlist.items` gives the order as places in that list.
+Links people have already sent must keep working. If the format or the sound changes, raise `LINK` in `index.html` and keep reading the older versions. Ding files and copied text are JSON with the same parts and the same version number. A file of sounds has them in a list called `sounds`, each with a `kind`, a `name` and its sliders. A playlist file lists its dings once each, and `playlist.items` gives the order as places in that list.
 
 ## Tests
 
