@@ -67,7 +67,8 @@ main{display:grid;gap:18px 24px;grid-template-columns:minmax(0,1fr)}
 @keyframes hit{30%{scale:1.5}}
 #head{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:#fff;border-radius:2px;display:none;pointer-events:none}
 .under{display:flex;align-items:center;gap:8px;min-height:44px;color:#fff3cf;font-size:15px;padding:6px 4px 0}
-.under span{flex:1}#locked{font-weight:500;padding-right:6px}#locked svg{width:16px;height:16px;fill:currentColor;vertical-align:-2px;margin-right:6px}.lock #pad{cursor:default}.lock .bar{filter:saturate(.75) brightness(.94)}.lock .bar.hit{filter:brightness(1.15)}.under button{min-height:38px;background:#fff3cf22}
+.under span{flex:1}#locked{font-weight:500;padding-right:6px}#locked svg{width:16px;height:16px;fill:currentColor;vertical-align:-2px;margin-right:6px}.lock #pad{cursor:default}.lock .bar{filter:saturate(.75) brightness(.94)}.lock .bar.hit{filter:brightness(1.15)}.under button{min-height:38px;background:#fff3cf22}#higher,#lower{min-width:44px;min-height:44px;padding:6px;font-size:18px}.br{display:none}#undo{margin-left:auto;min-height:44px;min-width:70px}#rm,#clear{min-height:44px;white-space:nowrap}
+@media(max-width:520px){.under{flex-wrap:wrap}.br{display:block;flex:0 0 100%;height:0;margin-top:-4px}}
 .card{background:var(--card);border-radius:18px;padding:16px;display:grid;gap:12px;align-content:start;box-shadow:0 1px 2px var(--shade),0 6px 20px var(--shade)}
 .side{display:grid;gap:16px;align-content:start}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -128,14 +129,14 @@ dialog form{display:grid;gap:12px}textarea{min-height:110px;resize:vertical}
 <main class="in">
 <div class="side">
 <p id="from" role="status"></p>
-<div class="row"><div class="seg" id="modes" role="group" aria-label="Mode"><button data-mode="ding">Ding</button><button data-mode="compose">Compose</button><button data-mode="playlist">Playlist</button></div><span style="flex:1"></span><button class="plain edit" id="undo" disabled>Undo</button><button class="plain edit" id="reset">Reset</button></div>
+<div class="row"><div class="seg" id="modes" role="group" aria-label="Mode"><button data-mode="ding">Ding</button><button data-mode="compose">Compose</button><button data-mode="playlist">Playlist</button></div><span style="flex:1"></span><button class="plain edit" id="reset">Reset</button></div>
 <button id="guideme" class="compose plist plain">New to this? Build a song step by step</button>
 <section class="card plist" aria-labelledby="ph"><div class="head"><h2 id="ph">Playlist</h2><span class="dim" id="total"></span></div><ol id="list"></ol><p id="empty" class="dim">Nothing here yet. Add dings from the lists below. They play one after another, each starting as the one before it ends, and you can use the same ding more than once.</p></section>
 <section id="guide" class="card" aria-labelledby="gh" hidden></section>
 <details id="keys" class="edit"><summary id="keysum"></summary><div class="grid"><label class="f">Scale<select id="scale"></select></label><label class="f">Starts on<select id="root"></select></label><label class="f wide">Each tap adds<select id="tap"></select></label><label class="f">Lowest key<select id="low"></select></label><label class="f">Octaves<select id="octs"><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div><p class="dim" id="rangeof"></p></details>
 <div id="fit" class="edit" role="status"><span id="fitsay"></span><div class="row"><button id="shift">Shift them to fit</button><button id="leave">Leave them muted</button><button class="plain" id="cancelscale">Cancel</button></div></div>
 <div id="box" class="edit"><div id="scroll"><div id="inner"><div id="pad" role="group" aria-label="Strikes. Time runs left to right, higher notes are at the top."><div id="lines"></div><div id="head"></div></div><div id="names"></div></div></div>
-<div class="under"><span id="len"></span><b id="locked" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.500A1.500 1.500 0 0 1 20 11.500v9a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 20.500v-9A1.500 1.500 0 0 1 5.500 10zm2.500 0h5V7a2.500 2.500 0 0 0-5 0z"/></svg>Locked while playing</b><button id="rm" hidden>Remove strike</button><button id="clear">Clear strikes</button></div></div>
+<div class="under"><span id="len"></span><button id="higher" aria-label="Show higher keys" hidden>↑</button><button id="lower" aria-label="Show lower keys" hidden>↓</button><i class="br"></i><b id="locked" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.500A1.500 1.500 0 0 1 20 11.500v9a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 20.500v-9A1.500 1.500 0 0 1 5.500 10zm2.500 0h5V7a2.500 2.500 0 0 0-5 0z"/></svg>Locked while playing</b><button id="rm" hidden>Remove strike</button><button id="clear">Clear strikes</button><button id="undo" disabled>Undo</button></div></div>
 <div class="row"><button id="play"></button><button id="rec" class="compose"></button><button id="loop" class="compose plist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg>Loop</button></div>
 <p id="say" role="status"></p>
 </div>
@@ -557,7 +558,7 @@ const simple=p=>p.tracks.length===1&&!p.tracks[0].name&&!p.loop&&!p.bpm&&p.len==
 const seen={};let drag=null,undoScale=0,K=[],tapAs='one',fitted=false,guide=null;                     // K is the keys on show, lowest first
 let mode=['ding','compose','playlist'].includes(prefs.mode)?prefs.mode:simple(d)?'ding':'compose',queue=null,cur=0,past=[],sel=-1,linked=false,ctx,rec=null,main=null,shot=null,turn=0,raf=0,soon=0;
 const T=()=>d.tracks[cur];
-// While something is playing, strikes can't be changed by a stray touch. The short replay after an edit doesn't lock, so editing keeps its flow.
+// While something is playing, strikes can't be changed by a stray touch. Undo still works unless Play was pressed, so a take that has just started to loop can be taken back. The short replay after an edit doesn't lock, so editing keeps its flow.
 const locked=()=>!rec&&!!(queue||main?.held);
 const taken=n=>shelf.some(s=>s.name===n),fresh=()=>pick(NAMES.filter(n=>!taken(n)).concat(shelf.length>=NAMES.length?['New ding']:[]))||'New ding';
 const free=n=>{if(!taken(n))return n;for(let i=2;;i++){const m=n.slice(0,26)+' '+i;if(!taken(m))return m}};
@@ -593,6 +594,9 @@ function keys(){
   K.forEach((m,i)=>{const b=document.createElement('div');b.className='bar'+(inScale(d,m)?'':' odd');b.id='bar'+m;b.textContent=PITCHES[m%12]+(n>12&&m%12===0?m/12-1:'');
     const inset=i*5.4/n;b.style.cssText=`left:${inset}%;right:${inset}%;top:calc(${(n-1-i)*100/n}% + ${n>18?1:2}px);height:calc(${100/n}% - ${n>18?2:4}px);background-color:${HUES[m%12]}`;pad.insertBefore(b,$('lines'))})}
 // Scroll the keys so the layer's strikes are in view.
+// Arrows for when the keys don't all fit. They work while recording and playing too, and never touch a strike.
+const reach=()=>{const c=$('scroll'),more=c.scrollHeight>c.clientHeight+2;$('higher').hidden=$('lower').hidden=!more;$('higher').disabled=c.scrollTop<2;$('lower').disabled=c.scrollTop+c.clientHeight>c.scrollHeight-2};
+$('scroll').addEventListener('scroll',reach,{passive:true});for(const[id,way]of[['higher',-1],['lower',1]])$(id).onclick=()=>$('scroll').scrollBy({top:way*$('scroll').clientHeight*.6,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 const aim=()=>{const c=$('scroll'),ys=T().hits.map(h=>yOf(h[1]));c.scrollTop=(ys.length?(Math.min(...ys)+Math.max(...ys))/2:pad.clientHeight*.6)-c.clientHeight/2};
                                                   // only rebuild a list when what it shows has changed, and keep the keyboard's place in it
 function build(id,key,make){key=JSON.stringify(key);if(seen[id]===key)return;seen[id]=key;const k=document.activeElement?.dataset?.k;$(id).replaceChildren(...make());if(k)document.querySelector(`[data-k="${k}"]`)?.focus()}
@@ -615,16 +619,16 @@ function draw(){homes();
   if(window.claude)$('share').hidden=true;document.body.classList.toggle('playlist',pl);$('eh').textContent=pl?'Or add an example':'Start from an example';$('how').hidden=!pl||!shelf.length;
   for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.mode===mode);
   const n=t.hits.length;$('len').textContent=(n===1?'1 strike':n+' strikes')+(d.bpm?`, ${barsOf(d)} bar${barsOf(d)>1?'s':''}`:`, ${+d.len.toFixed(1)} seconds`);
-  $('rm').hidden=sel<0||locked();const lock=locked();$('locked').hidden=!lock;$('clear').hidden=sel>=0||lock;$('clear').disabled=!n||!!rec;$('undo').disabled=!past.length||!!rec||lock;$('reset').disabled=!!rec||lock;document.body.classList.toggle('lock',lock);
+  $('rm').hidden=sel<0||locked();const lock=locked();$('locked').hidden=!lock;$('clear').hidden=sel>=0||lock;$('clear').disabled=!n||!!rec;$('undo').disabled=!past.length||!!rec||!!queue||!!main?.own;$('reset').disabled=!!rec||lock;document.body.classList.toggle('lock',lock);
   const on=!!(main||queue)&&!rec;$('play').innerHTML=(on?STOP:PLAY)+(on?'Stop':comp||pl?'Play':'Ding!');$('play').disabled=!!rec||!on&&(pl?!list.items.length:!d.tracks.some(sounding));
   $('rec').innerHTML=(rec?STOP:REC)+(rec?'Stop':'Record');$('loop').setAttribute('aria-pressed',pl?list.loop:d.loop);$('loop').disabled=!!rec;
   document.body.classList.toggle('recording',!!rec);for(const i of['top','panel','lib','modes'])$(i).inert=!!rec;
   const names=d.tracks.map(nameOf);
   const gone=mutedBy(),count=gone.reduce((a,x)=>a+x[1],0);if(!count)fitted=false;$('fit').hidden=pl||!count||fitted;$('cancelscale').hidden=undoScale!==past.length||locked();$('fitsay').textContent=`${count} strike${count>1?'s don’t':' doesn’t'} fit ${scaleName()}${d.tracks.some(o=>o.hits.some(h=>h[2]?.[0]==='R'))?' or the keys on show':''}, so ${count>1?'they’re':'it’s'} muted`+(d.tracks.length>1?' ('+gone.map(([n,c])=>n+' '+c).join(', ')+').':'.');
   $('keysum').textContent='Keys: '+scaleName()+', '+(tapAs==='one'?'one note a tap':TAPS[tapAs][0].split(' (')[0].toLowerCase());$('scale').value=d.scale;$('root').value=d.root;$('tap').value=tapAs;$('low').value=t.low;$('octs').value=t.octs;
-  $('rangeof').textContent=(d.tracks.length>1?'Lowest key and octaves are for '+names[cur]+' only. ':'')+(K.length*24>$('scroll').clientHeight?'Drag the note names up or down to see more keys.':'');$('rangeof').hidden=!$('rangeof').textContent;
+  $('rangeof').textContent=(d.tracks.length>1?'Lowest key and octaves are for '+names[cur]+' only. ':'')+(K.length*24>$('scroll').clientHeight?'To see more keys, use the arrows under them, or drag the note names up or down.':'');$('rangeof').hidden=!$('rangeof').textContent;
   if(document.activeElement!==$('lay'))$('lay').value=names[cur];[...$('colors').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===t.color));$('fill').hidden=!!t.hits.length||!t.part||!d.bpm||!!guide;
-  $('guideme').hidden=!!guide||mode==='ding';$('guide').inert=!!rec;guideDraw();
+  reach();$('guideme').hidden=!!guide||mode==='ding';$('guide').inert=!!rec;guideDraw();
   $('which').textContent=d.tracks.length>1?names[cur]:'';
   build('layers',[lock,cur,d.len,d.tracks.map(o=>[o.kind,o.tone,o.hits,o.mute,o.name,o.color,o.part])],()=>d.tracks.map((o,i)=>{
     const a=btn('','l'+i,'',()=>{cur=i;sel=-1;draw();aim()}),low=Math.min(...o.hits.map(h=>h[1])),span=Math.max(11,Math.max(...o.hits.map(h=>h[1]))-low);a.innerHTML=`<span class="sw" style="--c:${COLORS[o.color]}"></span>${esc(names[i])} <small>${esc(called(o))}, ${o.hits.length||'no'} strike${o.hits.length===1?'':'s'}</small>`;a.setAttribute('aria-pressed',i===cur);
@@ -685,9 +689,11 @@ function ready(go){const Ctx=window.AudioContext||window.webkitAudioContext;if(!
   ctx||=new Ctx();const me=++turn;ctx.state==='running'?go():ctx.resume().then(()=>{if(me===turn)go()},()=>{})}
 for(const e of['pointerup','click','keydown'])addEventListener(e,()=>{if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})},true);
 const late=()=>ctx.outputLatency||ctx.baseLatency||0;           // how long after we send a sound it is heard
-function source(samples,when,offset=0,loop=false){const b=ctx.createBuffer(1,samples.length,RATE),g=ctx.createGain(),s=ctx.createBufferSource();b.getChannelData(0).set(samples);s.buffer=b;s.loop=loop;s.connect(g).connect(ctx.destination);s.start(when,offset);return{s,g}}
+// Notes played by hand can pile up in a quick slide, so they go through a limiter.
+let calm=null;const limiter=()=>{if(!calm){calm=ctx.createDynamicsCompressor();calm.threshold.value=-4;calm.knee.value=3;calm.ratio.value=20;calm.attack.value=.002;calm.release.value=.12;calm.connect(ctx.destination)}return calm};
+function source(samples,when,offset=0,loop=false,to=ctx.destination){const b=ctx.createBuffer(1,samples.length,RATE),g=ctx.createGain(),s=ctx.createBufferSource();b.getChannelData(0).set(samples);s.buffer=b;s.loop=loop;s.connect(g).connect(to);s.start(when,offset);return{s,g}}
 function fade(v,at=ctx.currentTime){if(!v)return;v.g.gain.setValueAtTime(1,at);v.g.gain.linearRampToValueAtTime(0,at+.015);try{v.s.stop(at+.02)}catch{}}
-function preview(ns,ring){ns=[ns].flat();const s=mix({...d,loop:false,tracks:[{...T(),mute:false,hits:ns.map(n=>[0,n])}]});ready(()=>{if(!ring)fade(shot);shot=source(s,0);ns.forEach(n=>glow($('bar'+n)))})}
+function preview(ns,ring){ns=[ns].flat();const s=mix({...d,loop:false,tracks:[{...T(),mute:false,hits:ns.map(n=>[0,n])}]});ready(()=>{if(!ring)fade(shot);shot=source(s,0,0,false,ring?limiter():ctx.destination);ns.forEach(n=>glow($('bar'+n)))})}
 const glow=e=>{if(!e)return;e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('hit'),350)};
 // Starts the whole piece, no sooner than `at`. Given the time an earlier run started, it picks up where that one would be by now.
 // The metronome is a second sound beside a recording, so it can't reach an export.
@@ -697,7 +703,7 @@ function begin(piece,keep=null,at=0){
 const halt=at=>{main?.parts.forEach(p=>fade(p,at));main=null;cancelAnimationFrame(raf);$('head').style.display='none'};
 function stop(){turn++;clearTimeout(soon);halt();hush();if(ctx)fade(shot);shot=null;draw()}
 function play(keep=null,held=false){if(!d.tracks.some(sounding))return stop();clearTimeout(soon);
-  ready(()=>{const next=begin(d,keep);next.held=held||keep!=null&&!!main?.held||next.loop||next.end>3;halt(next.when);fade(shot);shot=null;main=next;if(next.held)sel=-1;run();draw()})}
+  ready(()=>{const next=begin(d,keep);next.own=held||keep!=null&&!!main?.own;next.held=held||keep!=null&&!!main?.held||next.loop||next.end>3;halt(next.when);fade(shot);shot=null;main=next;if(next.held)sel=-1;run();draw()})}
 // While a loop is going, an edit slips in without missing a beat. Otherwise it plays from the start.
 function heard(){if(main?.loop&&d.loop){clearTimeout(soon);soon=setTimeout(()=>{if(main?.loop)play(main.start)},90)}else play()}
 function run(){let before=-.001;const step=()=>{if(!main)return;let t=ctx.currentTime-late()-main.start;
@@ -719,7 +725,7 @@ function record(){
       const c=clicking&&ticks({...d,len:lead}),from=ctx.currentTime+.25;
       main=begin(back,null,from+lead);if(c)main.parts.push(source(c,from));rec.zero=performance.now()+(main.start-ctx.currentTime+late())*1000}
     else if(!d.bpm)d.len=2;
-    say((clicking?'One bar of clicks, then tap along.':others?'The other layers are starting. Tap along.':'Tap the keys. Recording starts with your first tap.')+(matchMedia('(pointer:fine)').matches?' The number keys work too.':''));
+    say((clicking?'One bar of clicks, then tap along.':others?'The other layers are starting. Tap along.':'Tap the keys, or slide across them. Recording starts when you do.')+(matchMedia('(pointer:fine)').matches?' The number keys work too.':''));
     draw();follow()})}
 const clock=at=>rec.zero==null?0:(at-rec.zero)/1000;
 function follow(){const step=()=>{if(!rec)return;const t=clock(performance.now());
@@ -731,6 +737,14 @@ function tap(n,at){const ns=chord(d,tapAs,n);
   let t=clock(at);preview(ns,true);if(t<-.15)return;              // still counting in
   t=Math.max(0,t);if(rec.wrap)t%=d.len;
   T().hits.push(...ns.slice(0,MAX-T().hits.length).map(n=>[t,n]));draw();if(T().hits.length>=MAX)finish('That’s the most strikes one layer can hold: '+MAX+'.')}
+// A finger that slides while recording plays each key it reaches, at the time it got there. It has to be a little way into the next key to count,
+// so that one resting on the line between two doesn't flutter. A fast slide skips places on the screen, so the keys in between are filled in.
+const slides=new Map(),under=e=>{const r=pad.getBoundingClientRect(),c=$('scroll').getBoundingClientRect();return(clamp(e.clientY,c.top+1,c.bottom-1)-r.top)/r.height*K.length};
+function press(e){if(e.button)return;const row=Math.floor(clamp(under(e),0,K.length-1));slides.set(e.pointerId,{row,y:row+.5,at:e.timeStamp});tap(K[K.length-1-row],e.timeStamp)}
+function slide(e){const f=slides.get(e.pointerId);if(!f||!rec)return;const all=e.getCoalescedEvents?.()||[];
+  for(const m of all.length?all:[e]){const y=clamp(under(m),0,K.length-.01),way=y>f.row+.5?1:-1,from=f.y,began=f.at;
+    while(rec&&(way>0?y>f.row+1.2:y<f.row-.2)){f.row+=way;const edge=f.row+(way>0?.2:.8),part=Math.abs(y-from)<1e-6?1:clamp((edge-from)/(y-from),0,1);tap(K[K.length-1-f.row],began+(m.timeStamp-began)*part)}
+    f.y=y;f.at=m.timeStamp}}
 let pressed=0;                                                  // when a finger went down on Stop, so a loop ends on the beat it was stopped on
 function finish(why){
   const r=rec,t=clock(pressed||performance.now()),keep=r.wrap?main?.start:null;pressed=0;rec=null;halt();const hits=T().hits.sort((a,b)=>a[0]-b[0]);
@@ -755,8 +769,8 @@ function openLink(){const l=fromLink(location.hash);if(!l)return;if(rec)finish()
 
 const at=e=>{const r=pad.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return{x,y,t:clamp((x-EDGE-8)/(wide()-8)*d.len,0,d.len),n:K[clamp(K.length-1-Math.floor(y/r.height*K.length),0,K.length-1)]}};
 // The note names sit outside the keys, so a finger there can scroll them. A tap there plays the note.
-$('names').addEventListener('click',e=>{if(!rec)preview(chord(d,tapAs,at(e).n))});$('names').addEventListener('pointerdown',e=>{if(rec&&!e.button)tap(at(e).n,e.timeStamp)});
-pad.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();const p=at(e);if(rec)return tap(p.n,e.timeStamp);if(drag)return;if(locked())return say('The keys are locked while it plays. Press Stop to change strikes.');
+$('names').addEventListener('click',e=>{if(!rec)preview(chord(d,tapAs,at(e).n))});$('names').addEventListener('pointerdown',e=>{if(rec)press(e)});
+pad.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();const p=at(e);if(rec){try{pad.setPointerCapture(e.pointerId)}catch{}return press(e)}if(drag)return;if(locked())return say('The keys are locked while it plays. Press Stop to change strikes.');
   const hits=T().hits;let best=-1,far=d.len>8?12:d.len>3?18:24;
   hits.forEach(([t,n],i)=>{const q=Math.hypot(xOf(t)-p.x,yOf(n)-p.y);if(q<far){far=q;best=i}});
   const isNew=best<0,before=copy(d),ns=chord(d,tapAs,p.n);let group=null;
@@ -770,6 +784,7 @@ pad.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;co
   changed();if(h[1]!==old&&!main?.loop)preview(drag.group?drag.group.map(([i])=>T().hits[i][1]):h[1])});
 const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const m=drag.moved;drag=null;draw();if(m&&!main?.loop)play()};
 pad.addEventListener('pointerup',drop);pad.addEventListener('pointercancel',drop);
+pad.addEventListener('pointermove',slide);for(const e of['pointerup','pointercancel'])addEventListener(e,x=>slides.delete(x.pointerId));
 const remove=()=>{if(sel<0)return;mark();T().hits.splice(sel,1);sel=-1;changed()};
 pad.addEventListener('focusin',e=>{const i=[...pad.querySelectorAll('.dot')].indexOf(e.target);if(i>=0&&!rec&&!locked()){sel=i;draw()}});
 pad.addEventListener('keydown',e=>{if(rec||locked()||sel<0||!e.target.classList.contains('dot'))return;const h=T().hits[sel],m={ArrowLeft:[-.05,0],ArrowRight:[.05,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
@@ -951,7 +966,7 @@ const tail=ok=>ok?'':' This browser won’t remember it after you close the page
 // Puts a sound in the list, over an older version if there is one, and gives it to this layer. Dings already saved keep the sound they were made with.
 function store(entry,old){const before=copy(mine);old?mine[mine.indexOf(old)]=entry:mine.push(entry);const ok=keepMine(),t=T();mark();const at=past.length;t.kind=entry.kind;t.tone=entry.name;t.home=soundIs(t);changed(true);
   if(!old)return say(entry.name+' is in your sounds list.'+tail(ok));
-  say(entry.name+' is updated. Dings you’ve already saved keep the old version.'+tail(ok),'Put it back',()=>{mine=before;keepMine();if(past.length===at&&!locked()&&!rec)$('undo').onclick();else draw();say(entry.name+' is as it was.')})}
+  say(entry.name+' is updated. Dings you’ve already saved keep the old version.'+tail(ok),'Put it back',()=>{mine=before;keepMine();if(past.length===at&&!$('undo').disabled)$('undo').onclick();else draw();say(entry.name+' is as it was.')})}
 const settings=()=>Object.fromEntries(SET.map(k=>[k,T()[k]]));
 // Under its own name, a changed instrument replaces the saved one. Under another, it is a new one.
 function mkSave(){const name=$('mname').value.trim()||plainName(mk),e=mk.from&&entryOf(T()),old=e&&e.name.toLowerCase()===name.toLowerCase()?e:null;quiet();store({kind:mkind(),name:old?old.name:freeSound(name),...settings()},old)}
