@@ -15,7 +15,9 @@ A song file holds every ding and their order, and opens as a song. In the code a
 
 A ding has a scale, which decides the keys on show. Changing it mutes strikes that no longer fit, and they come back if the scale does. They can also be shifted to the closest notes that fit. Each layer has its own key range, and changing it asks first if any strikes would fall outside it. None of this deletes a strike.
 
-**Make an instrument** sets what it is made of, how it is played, and where it sits on a grid: across for how long it rings, up for how far it strays from a clean note. 
+**Make an instrument**, the + beside the sound, opens in the Sound panel. The pencil next to it changes an instrument you've made. It sets what it is made of, how it is played, and where it sits on a grid: across for how long it rings, up for how far it strays from a clean note. 
+
+Changing the **BPM** speeds the whole ding up or down. **Only move the beat**, offered right after, puts the strikes back where they were and keeps the new beat, for lining the beat up with something you recorded freely.
 
 Moving a sound's sliders marks it "(unsaved)". **Save this sound** keeps it under its own name in **My sounds**, next to made instruments, with its pitch, softness, ring length, clang and strum. Volume belongs to the layer. The list stays in the browser, each ding carries the sounds it uses, and My sounds can export one or all of them to a file and import them again.
 
